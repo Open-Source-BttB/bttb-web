@@ -1,0 +1,215 @@
+'use client'
+import avatarImage from '@/images/avatar.jpg'
+import { Alert, AlertActions, AlertDescription } from '@/ui-components/alert'
+import { Avatar } from '@/ui-components/avatar'
+import { Button } from '@/ui-components/button'
+import {
+  Dropdown,
+  DropdownButton,
+  DropdownDivider,
+  DropdownItem,
+  DropdownLabel,
+  DropdownMenu,
+} from '@/ui-components/dropdown'
+import { Heading } from '@/ui-components/heading'
+import { NavbarItem } from '@/ui-components/navbar'
+import { Text } from '@/ui-components/text'
+import {
+  ArrowRightEndOnRectangleIcon,
+  Bars3Icon,
+  Cog6ToothIcon,
+  LightBulbIcon,
+  ShieldCheckIcon,
+  UsersIcon,
+} from '@heroicons/react/16/solid'
+import clsx from 'clsx'
+import { useTheme } from 'next-themes'
+import Link from 'next/link'
+import { useEffect, useMemo, useState } from 'react'
+import { useAuth } from './auth/AuthContext'
+// import { SunDimIcon, MoonIcon } from "lucide-react";
+
+const menuItems = [
+  {
+    label: 'My profile',
+    href: '/my-profile',
+    icon: UsersIcon,
+  },
+  {
+    label: 'Settings',
+    href: '/admin',
+    icon: Cog6ToothIcon,
+  },
+  {
+    label: 'Survey',
+    href: '/survey',
+    icon: ShieldCheckIcon,
+  },
+  {
+    label: 'Workout',
+    href: '/workout',
+    icon: LightBulbIcon,
+  },
+  {},
+  {
+    label: 'Sign out',
+    href: '/logout',
+    icon: ArrowRightEndOnRectangleIcon,
+  },
+]
+
+function SunDimIcon(props: React.ComponentPropsWithoutRef<'svg'>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M8 12.25A4.25 4.25 0 0 1 12.25 8v0a4.25 4.25 0 0 1 4.25 4.25v0a4.25 4.25 0 0 1-4.25 4.25v0A4.25 4.25 0 0 1 8 12.25v0Z" />
+      <path
+        d="M12.25 3v1.5M21.5 12.25H20M18.791 18.791l-1.06-1.06M18.791 5.709l-1.06 1.06M12.25 20v1.5M4.5 12.25H3M6.77 6.77 5.709 5.709M6.77 17.73l-1.061 1.061"
+        fill="none"
+      />
+    </svg>
+  )
+}
+
+function MoonIcon(props: React.ComponentPropsWithoutRef<'svg'>) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <path
+        d="M17.25 16.22a6.937 6.937 0 0 1-9.47-9.47 7.451 7.451 0 1 0 9.47 9.47ZM12.75 7C17 7 17 2.75 17 2.75S17 7 21.25 7C17 7 17 11.25 17 11.25S17 7 12.75 7Z"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ThemeToggle() {
+  let { resolvedTheme, setTheme } = useTheme()
+  let otherTheme = resolvedTheme === 'dark' ? 'light' : 'dark'
+  let [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  return (
+    <button
+      type="button"
+      aria-label={mounted ? `Switch to ${otherTheme} theme` : 'Toggle theme'}
+      className="group rounded-full p-2"
+      onClick={() => setTheme(otherTheme)}
+    >
+      <SunDimIcon className="h-6 w-6 fill-zinc-100 stroke-zinc-500 transition group-hover:fill-zinc-200 group-hover:stroke-zinc-700 dark:hidden [@media(prefers-color-scheme:dark)]:fill-teal-50 [@media(prefers-color-scheme:dark)]:stroke-teal-500 [@media(prefers-color-scheme:dark)]:group-hover:fill-teal-50 [@media(prefers-color-scheme:dark)]:group-hover:stroke-teal-600" />
+      <MoonIcon className="hidden h-6 w-6 fill-zinc-700 stroke-zinc-500 transition not-[@media_(prefers-color-scheme:dark)]:fill-teal-400/10 not-[@media_(prefers-color-scheme:dark)]:stroke-teal-500 dark:block [@media(prefers-color-scheme:dark)]:group-hover:stroke-zinc-400" />
+    </button>
+  )
+}
+
+export function Header() {
+  const { user, isAdmin, logout } = useAuth()
+
+  const [isAuthenticated, setIsAuthenticated] = useState(true)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
+  const [userName, setUserName] = useState('Marius')
+
+  const initials = useMemo(() => {
+    const name = (user?.first_name?.[0] || '') + (user?.last_name?.[0] || '')
+    return `${name || user?.email?.[0] + '@'}`
+  }, [user])
+
+  useEffect(() => {
+    function onScroll() {
+      setIsScrolled(window.scrollY > 0)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
+  return (
+    <header
+      className={clsx(
+        'sticky top-0 z-50 flex flex-none flex-wrap items-center justify-between bg-white px-4 py-3 shadow-md shadow-zinc-900/5 transition duration-500 sm:px-6 lg:px-8 dark:shadow-none',
+        isScrolled
+          ? 'dark:bg-slate-900/95 dark:backdrop-blur-sm dark:[@supports(backdrop-filter:blur(0))]:bg-zinc-900/75'
+          : 'dark:bg-transparent'
+      )}
+    >
+      <div className="relative flex grow basis-0 items-center">
+        <Link href="/" className="flex items-center space-x-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-400">
+            <span className="text-sm font-bold text-white">B</span>
+          </div>
+          <Text className="text-xl font-bold text-gray-900">bttb.ai</Text>
+        </Link>
+      </div>
+
+      <div className="relative flex basis-0 items-center justify-end gap-2 sm:gap-3 md:grow">
+        <ThemeToggle />
+
+        {!user && (
+          <>
+            <Button plain className="whitespace-nowrap" onClick={() => setIsOpen(true)}>
+              Get Started
+            </Button>
+
+            {isOpen && (
+              <Alert open={isOpen} onClose={setIsOpen}>
+                <AlertDescription>
+                  <Heading level={2}>Welcome!</Heading>
+                  <Text>
+                    To get started, simply close this window and enter your email on the main page. That's it, you'll be
+                    all set to begin your experience!
+                  </Text>
+                </AlertDescription>
+                <AlertActions>
+                  <Button onClick={() => setIsOpen(false)}>OK</Button>
+                </AlertActions>
+              </Alert>
+            )}
+          </>
+        )}
+
+        {user && (
+          <>
+            <Avatar
+              initials={initials}
+              // src={avatarImage.src}
+              alt={user?.first_name || 'User'}
+              className="size-8"
+            />
+
+            <Dropdown>
+              <DropdownButton as={NavbarItem}>
+                <Bars3Icon />
+              </DropdownButton>
+              <DropdownMenu className="min-w-64" anchor="bottom end">
+                {menuItems.map((item, index) => {
+                  if (!item.label) {
+                    return <DropdownDivider key={index} />
+                  }
+                  return (
+                    <DropdownItem href={item.href} key={item.label}>
+                      <item.icon />
+                      <DropdownLabel>{item.label}</DropdownLabel>
+                    </DropdownItem>
+                  )
+                })}
+              </DropdownMenu>
+            </Dropdown>
+          </>
+        )}
+      </div>
+    </header>
+  )
+}
