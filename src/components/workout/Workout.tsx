@@ -1,6 +1,7 @@
 'use client'
 
 import { VideoPlayer, VideoPlayerEvent } from '@/components/VideoPlayer'
+import { Badge } from '@/ui-components/badge'
 import { Button } from '@/ui-components/button'
 import { Card } from '@/ui-components/card'
 import { Checkbox, CheckboxField, CheckboxGroup } from '@/ui-components/checkbox'
@@ -8,7 +9,7 @@ import { Divider } from '@/ui-components/divider'
 import { Description, Fieldset, Label } from '@/ui-components/fieldset'
 import { Heading } from '@/ui-components/heading'
 import { Text } from '@/ui-components/text'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { WorkoutPlan, WorkoutStep } from './types'
 import { useWorkoutSession } from './useWorkoutSession'
 
@@ -19,10 +20,10 @@ interface WorkoutProps {
 interface StepSelectorPRops {
   steps: WorkoutStep[]
   onChange: (stepId: string, checked: boolean) => void
-  selectedCount: number
 }
 
-function StepSelector({ steps, onChange, selectedCount }: StepSelectorPRops) {
+function StepSelector({ steps, onChange }: StepSelectorPRops) {
+  const selectedCount = useMemo(() => steps.filter((step) => step.isSelected).length, [steps])
   return (
     <Card className="space-y-6 p-8 shadow-lg">
       <div className="space-y-1 text-left">
@@ -35,12 +36,12 @@ function StepSelector({ steps, onChange, selectedCount }: StepSelectorPRops) {
       <Fieldset>
         <CheckboxGroup>
           {steps.map((step, index) => (
-            <CheckboxField key={step.videoId}>
+            <CheckboxField key={step.id}>
               <Checkbox
                 name="workout-steps"
-                value={step.videoId}
+                value={step.id}
                 checked={step.isSelected}
-                onChange={(checked) => onChange(step.videoId, checked)}
+                onChange={(checked) => onChange(step.id, checked)}
                 aria-label={`${step.isSelected ? 'Deselect' : 'Select'} ${step.videoTitle}`}
               />
               <Label>{`Step ${index + 1} · ${step.videoTitle}`}</Label>
@@ -63,7 +64,7 @@ function StepSelector({ steps, onChange, selectedCount }: StepSelectorPRops) {
 
 const getStepCardClasses = (step: WorkoutStep) => {
   if (!step.isSelected) {
-    return 'border-gray-200 bg-gray-50 text-gray-500'
+    return 'border-gray-200 bg-gray-50 text-gray-200'
   }
   if (step.isCurrent) {
     return 'border-blue-200 bg-blue-50 text-blue-700 shadow-md'
@@ -96,14 +97,22 @@ function useDescription(description?: string) {
 }
 
 export default function Workout({ plan }: WorkoutProps) {
-  const { steps, toggleSelection, activateSelection, markComplete, markSkipped } = useWorkoutSession(plan.steps)
+  const { steps, toggleSelection, activateSelection, markComplete } = useWorkoutSession(plan.steps)
+
   const [isStarted, setIsStarted] = useState(false)
 
-  const selectedSteps = useMemo(() => steps.filter((step) => step.isSelected), [steps])
-  const currentStep = useMemo(() => selectedSteps.find((step) => step.isCurrent) ?? selectedSteps[0], [selectedSteps])
+  const currentStepRef = useRef<WorkoutStep | undefined>(undefined)
+  const currentStep = useMemo<WorkoutStep | undefined>(() => {
+    const currentStep = steps.find((step) => step.isCurrent)
+    if (currentStep) {
+      currentStepRef.current = currentStep
+    }
+    return currentStepRef.current
+  }, [steps])
+
   const hasCompletedSession = useMemo(
-    () => selectedSteps.length > 0 && selectedSteps.every((step) => step.isCompleted || !step.isSelected),
-    [selectedSteps]
+    () => steps.length > 0 && steps.every((step) => step.isCompleted || !step.isSelected),
+    [steps]
   )
 
   const descriptionState = useDescription(currentStep?.videoDescription)
@@ -111,14 +120,13 @@ export default function Workout({ plan }: WorkoutProps) {
   const handleSetupSubmit = useCallback(
     (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault()
-      if (selectedSteps.length === 0) {
+      if (steps.length === 0) {
         return
       }
-
       activateSelection()
       setIsStarted(true)
     },
-    [activateSelection, selectedSteps.length]
+    [activateSelection, steps.length]
   )
 
   const handleVideoEvent = useCallback(
@@ -129,27 +137,28 @@ export default function Workout({ plan }: WorkoutProps) {
 
       switch (event) {
         case 'complete':
-          markComplete(currentStep.videoId)
+          console.log('currentStep :: markComplete', currentStep)
+          markComplete(currentStep.id)
           break
         default:
           break
       }
     },
-    [currentStep, markComplete]
+    [currentStep]
   )
 
   if (!isStarted) {
     return (
       <form onSubmit={handleSetupSubmit} className="mx-auto max-w-3xl py-12">
-        <StepSelector steps={steps} onChange={toggleSelection} selectedCount={selectedSteps.length} />
+        <StepSelector steps={steps} onChange={toggleSelection} />
       </form>
     )
   }
 
   return (
     <div className="relative mx-auto flex flex-col shadow-xl">
-      <div className="sticky top-0 z-20 -mx-3 -mt-3 flex flex-col bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
-        <div className="px-6 py-5">
+      <div className="sticky top-0 z-20 flex flex-col bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+        <div className="px-6 py-4">
           <Heading level={2} className="text-2xl font-semibold text-white">
             {plan.workout.name}
           </Heading>
@@ -158,7 +167,7 @@ export default function Workout({ plan }: WorkoutProps) {
           title={currentStep?.videoTitle ?? plan.workout.name}
           videoId={currentStep?.youtubeId ?? ''}
           autoPlay
-          muted
+          //   muted
           onEvent={handleVideoEvent}
         />
       </div>
@@ -183,26 +192,23 @@ export default function Workout({ plan }: WorkoutProps) {
           )}
 
           <div className="space-y-3">
-            {selectedSteps.map((step, index) => (
-              <div key={step.videoId} className={`rounded-xl border p-5 transition ${getStepCardClasses(step)}`}>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <Text className="text-xs font-semibold tracking-wide uppercase">{getStepStatusLabel(step)}</Text>
-                    <Heading level={4} className="text-lg font-semibold">
-                      {`${index + 1}. ${step.videoTitle}`}
-                    </Heading>
+            {steps.map((step, index) => (
+              <div key={step.id} className={`rounded-xl border px-4 py-2 transition ${getStepCardClasses(step)}`}>
+                <div className="flex flex-col gap-1">
+                  <div className="relative">
+                    {(step.isCompleted || step.isCurrent || !step.isSelected) && (
+                      <span className="absolute top-0 right-0">
+                        {step.isCompleted && <Badge color="green">Completed</Badge>}
+                        {step.isCurrent && !step.isCompleted && <Badge color="blue">Playing</Badge>}
+                        {!step.isSelected && !step.isCompleted && !step.isCurrent && (
+                          <Badge color="zinc">Skipped</Badge>
+                        )}
+                      </span>
+                    )}
+                    <Text className="text-lg font-semibold">{`${index + 1}. ${step.videoTitle}`}</Text>
+                    <Text className="text-sm text-gray-700">{step.videoDescription}</Text>
                   </div>
                 </div>
-                <Text className="mt-2 text-sm text-gray-700">{step.videoDescription}</Text>
-
-                {step.isCurrent && (
-                  <div className="mt-3 flex gap-2">
-                    <Button outline onClick={() => markSkipped(step.videoId)}>
-                      Skip
-                    </Button>
-                    <Button onClick={() => markComplete(step.videoId)}>Complete</Button>
-                  </div>
-                )}
               </div>
             ))}
           </div>

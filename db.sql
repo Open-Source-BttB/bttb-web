@@ -53,6 +53,24 @@ survey_questions {
     updated_at TIMESTAMP DEFAULT NOW() ON UPDATE NOW()
 }
 
+survey_question_options {
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    survey_question_id INT NOT NULL REFERENCES survey_questions(id),
+    option VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW() ON UPDATE NOW()
+}
+
+survey_answers {
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id UUID NOT NULL REFERENCES users(id),
+    survey_id UUID NOT NULL REFERENCES surveys(id),
+    survey_question_id INT NOT NULL REFERENCES survey_questions(id),
+    answer VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW() ON UPDATE NOW()
+}
+
 chat_agents {
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NULL REFERENCES users(id),

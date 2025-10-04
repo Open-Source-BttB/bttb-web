@@ -21,6 +21,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@/auth/*": ["./src/components/auth/*"],
+      "@/auth": ["./src/components/auth/index"],
       "@/api/*": ["./src/lib/api/*"]
     }
   },

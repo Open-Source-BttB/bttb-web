@@ -9,7 +9,7 @@ export function useWorkoutSession(initialSteps: WorkoutStep[]) {
   const toggleSelection = useCallback((stepId: string, checked: boolean) => {
     setSteps((prev) =>
       prev.map((step) =>
-        step.videoId === stepId
+        step.id === stepId
           ? {
               ...step,
               isSelected: checked,
@@ -25,8 +25,7 @@ export function useWorkoutSession(initialSteps: WorkoutStep[]) {
       return prev.map((step) => ({
         ...step,
         isCompleted: false,
-        isSelected: true,
-        isCurrent: selected.length > 0 && step.videoId === selected[0].videoId,
+        isCurrent: selected.length > 0 && step.id === selected[0].id,
       }))
     })
   }, [])
@@ -35,51 +34,29 @@ export function useWorkoutSession(initialSteps: WorkoutStep[]) {
     const remaining = draft.filter((step) => !step.isCompleted && step.isSelected)
     const next = remaining[0]
     draft.forEach((step) => {
-      step.isCurrent = Boolean(next && step.videoId === next.videoId && step.isSelected)
+      step.isCurrent = Boolean(next && step.id === next.id)
     })
   }, [])
 
-  const markComplete = useCallback(
-    (stepId: string) => {
-      setSteps((prev) => {
-        const draft = prev.map((step) => ({ ...step }))
-        const index = draft.findIndex((step) => step.videoId === stepId)
-        if (index === -1) {
-          return prev
-        }
+  const markComplete = useCallback((stepId: string) => {
+    setSteps((prev) => {
+      const index = prev.findIndex((step) => step.id === stepId)
+      if (index === -1) {
+        return prev
+      }
 
-        draft[index].isCompleted = true
-        draft[index].isCurrent = false
-        moveToNext(draft)
-        return draft
-      })
-    },
-    [moveToNext]
-  )
-
-  const markSkipped = useCallback(
-    (stepId: string) => {
-      setSteps((prev) => {
-        const draft = prev.map((step) => ({ ...step }))
-        const index = draft.findIndex((step) => step.videoId === stepId)
-        if (index === -1) {
-          return prev
-        }
-
-        draft[index].isSelected = false
-        draft[index].isCurrent = false
-        moveToNext(draft)
-        return draft
-      })
-    },
-    [moveToNext]
-  )
+      prev[index].isCompleted = true
+      prev[index].isCurrent = false
+      moveToNext(prev)
+      // return a new array with the updated step
+      return [...prev]
+    })
+  }, [])
 
   return {
     steps,
     toggleSelection,
     activateSelection,
     markComplete,
-    markSkipped,
   }
 }

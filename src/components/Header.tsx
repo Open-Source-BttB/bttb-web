@@ -7,6 +7,7 @@ import {
   Dropdown,
   DropdownButton,
   DropdownDivider,
+  DropdownHeader,
   DropdownItem,
   DropdownLabel,
   DropdownMenu,
@@ -17,6 +18,7 @@ import { Text } from '@/ui-components/text'
 import {
   ArrowRightEndOnRectangleIcon,
   Bars3Icon,
+  ChatBubbleBottomCenterTextIcon,
   Cog6ToothIcon,
   LightBulbIcon,
   ShieldCheckIcon,
@@ -49,6 +51,11 @@ const menuItems = [
     label: 'Workout',
     href: '/workout',
     icon: LightBulbIcon,
+  },
+  {
+    label: 'Chat',
+    href: '/chat',
+    icon: ChatBubbleBottomCenterTextIcon,
   },
   {},
   {
@@ -194,6 +201,14 @@ export function Header() {
                 <Bars3Icon />
               </DropdownButton>
               <DropdownMenu className="min-w-64" anchor="bottom end">
+                <DropdownHeader>
+                  <div className="pr-6">
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">Signed in as {user.first_name}</div>
+                    <div className="text-sm/7 font-semibold text-zinc-800 dark:text-white">{user.email}</div>
+                  </div>
+                </DropdownHeader>
+                <DropdownDivider />
+
                 {menuItems.map((item, index) => {
                   if (!item.label) {
                     return <DropdownDivider key={index} />

@@ -154,7 +154,7 @@ const buildWorkoutSteps = (playlist: Playlist): WorkoutStep[] => {
   const sortedVideos: Video[] = [...playlist.videos].sort((videoA, videoB) => videoA.order_index - videoB.order_index)
 
   return sortedVideos.map((video, index) => ({
-    videoId: video.id,
+    id: video.id,
     youtubeId: video.ytid,
     videoTitle: video.title,
     videoDescription: video.description,

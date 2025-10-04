@@ -19,5 +19,9 @@ export default async function WorkoutPage({ searchParams }: WorkoutPageProps) {
     throw new Error('Failed to load workout data')
   }
 
-  return <Workout plan={plan} />
+  return (
+    <div className="max-w-ful mx-auto sm:max-w-2xl">
+      <Workout plan={plan} />
+    </div>
+  )
 }

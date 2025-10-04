@@ -6,9 +6,10 @@ interface UserPagesLayoutProps {
 
 export default function Layout({ children }: UserPagesLayoutProps) {
   return (
-    <div className="mx-auto max-w-md bg-white sm:max-w-lg md:max-w-xl dark:bg-zinc-900 dark:ring-zinc-300/20">
+    // <div className="mx-auto max-w-full bg-white sm:max-w-2xl dark:bg-zinc-900 dark:ring-zinc-300/20">
+    <div className="mx-auto w-full bg-white dark:bg-zinc-900 dark:ring-zinc-300/20">
       <Header />
-      <main className="p-3">{children}</main>
+      <main>{children}</main>
     </div>
   )
 }

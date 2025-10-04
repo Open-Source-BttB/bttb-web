@@ -30,7 +30,7 @@ export type Workout = {
 
 // WorkoutStep: this type is build on UI based on Workout -> Playlist -> Video
 export type WorkoutStep = {
-  videoId: string
+  id: string
   youtubeId: string
   videoTitle: string
   videoDescription: string

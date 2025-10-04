@@ -3,6 +3,63 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 
+:root {
+  --vh: 1vh;
+}
+
+/* Utility class to hide scrollbars while maintaining functionality */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari and Opera */
+}
+
 .scrollbar-gutter-stable {
-  /* scrollbar-gutter: stable both-edges; */
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Scrollbar Styles */
+/* For Webkit browsers (Chrome, Safari) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(243 244 246); /* gray-100 */
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(209 213 219); /* gray-300 */
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(156 163 175); /* gray-400 */
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar-track {
+  background: rgb(31 41 55); /* gray-800 */
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgb(55 65 81); /* gray-700 */
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgb(75 85 99); /* gray-600 */
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(209 213 219) rgb(243 244 246); /* gray-300 gray-100 */
+}
+
+.dark * {
+  scrollbar-color: rgb(55 65 81) rgb(31 41 55); /* gray-700 gray-800 */
 }

@@ -1,0 +1,242 @@
+import { ChatMessage, VoiceSession } from '@/components/chat/types'
+import {
+  createDummyChatMessage,
+  createDummyChatMessages,
+  createDummySpeechToTextResponse,
+  createDummySystemPrompt,
+  createDummyTextToSpeechResponse,
+  createDummyVoiceSession,
+} from '@/data/chat'
+import { api } from './api'
+
+interface SendMessageRequest {
+  message: string
+  conversation_id: string
+  welcome_message?: string
+  message_id?: string
+  retry?: boolean
+}
+
+interface SaveVoiceChatMessageRequest {
+  message: string
+  conversation_id: string
+  role: 'user' | 'assistant'
+}
+
+interface SystemPrompt {
+  prompt: string
+  updated_at: string
+}
+
+export const ChatAPI = {
+  /**
+   * Get messages for a conversation
+   */
+  getMessages: async (conversationId: string): Promise<ChatMessage[]> => {
+    try {
+      // const response = await api.get<ChatMessage[]>(`/conversations/${conversationId}/messages`)
+      const response = await new Promise<ChatMessage[]>((resolve) =>
+        setTimeout(() => resolve(createDummyChatMessages(3)), 500)
+      )
+      return response || []
+    } catch (error) {
+      console.error('Error getting messages:', error)
+      throw error
+    }
+  },
+
+  /**
+   * Send a message in a conversation
+   */
+  sendMessage: async (data: SendMessageRequest): Promise<ChatMessage> => {
+    try {
+      // const response = await api.post<ChatMessage>('/chat', data)
+      const response = await new Promise<ChatMessage>((resolve) =>
+        setTimeout(
+          () =>
+            resolve(
+              createDummyChatMessage({
+                role: 'assistant',
+                content: `AI response to: "${data.message}"`,
+                conversation_id: data.conversation_id,
+              })
+            ),
+          800
+        )
+      )
+      return response
+    } catch (error) {
+      console.error('Error sending message:', error)
+      throw error
+    }
+  },
+
+  /**
+   * Save a voice chat message
+   */
+  saveVoiceChatMessage: async (data: SaveVoiceChatMessageRequest): Promise<ChatMessage> => {
+    try {
+      // const response = await api.post<ChatMessage>('/chat-messages', data)
+      const response = await new Promise<ChatMessage>((resolve) =>
+        setTimeout(
+          () =>
+            resolve(
+              createDummyChatMessage({
+                role: data.role,
+                content: data.message,
+                conversation_id: data.conversation_id,
+              })
+            ),
+          300
+        )
+      )
+      return response
+    } catch (error) {
+      console.error('Error saving voice chat message:', error)
+      throw error
+    }
+  },
+
+  /**
+   * Get the initial welcome message from the AI
+   */
+  getInitialMessage: async (agentId: string): Promise<ChatMessage> => {
+    try {
+      // const response = await api.get<ChatMessage>(`/chat-welcome${agentId ? `?agent_id=${agentId}` : ''}`)
+
+      const response = await new Promise<ChatMessage>((resolve) =>
+        setTimeout(
+          () =>
+            resolve(
+              createDummyChatMessage({
+                role: 'assistant',
+                content: `Hello! I'm your AI assistant${agentId ? ` (Agent: ${agentId})` : ''}. How can I help you today?`,
+                conversation_id: 'initial-conversation',
+              })
+            ),
+          600
+        )
+      )
+
+      console.log('response', response)
+
+      return {
+        ...response,
+        role: 'assistant',
+      }
+    } catch (error) {
+      return {
+        id: `fallback-${Date.now()}`,
+        user_id: '0',
+        conversation_id: '',
+        content: "Hi! I'm your AI assistant. How can I help you today?",
+        role: 'assistant',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      }
+    }
+  },
+
+  speechToText: async (data: {
+    audio: Blob
+    conversation_id: string
+    agent_id: string
+  }): Promise<{ text: string; language: string }> => {
+    try {
+      // const formData = new FormData()
+      // formData.append('audio', data.audio, 'audio.mp3')
+      // formData.append('conversation_id', data.conversation_id)
+      // formData.append('agent_id', data.agent_id)
+      // const response = await api.post<{ text: string; language: string }>('/speech-to-text', formData)
+
+      const response = await new Promise<{ text: string; language: string }>((resolve) =>
+        setTimeout(
+          () =>
+            resolve(
+              createDummySpeechToTextResponse({
+                text: 'This is dummy transcribed text from the audio file.',
+                language: 'en-US',
+              })
+            ),
+          1000
+        )
+      )
+      return response
+    } catch (error) {
+      console.error('Error transcribing audio:', error)
+      throw error
+    }
+  },
+
+  textToSpeech: async (data: {
+    text: string
+    conversation_id: string
+    agent_id: string
+  }): Promise<Blob | ArrayBuffer> => {
+    try {
+      // const response = await api.post(
+      //   '/text-to-speech',
+      //   { text: data.text, conversation_id: data.conversation_id, agent_id: data.agent_id },
+      //   {
+      //     responseType: 'arraybuffer', // Get raw binary data
+      //     headers: {
+      //       'Content-Type': 'application/json',
+      //       Accept: 'audio/mpeg',
+      //     },
+      //   }
+      // )
+
+      const response = await new Promise<Blob>((resolve) =>
+        setTimeout(() => resolve(createDummyTextToSpeechResponse(data.text)), 1200)
+      )
+
+      return response
+    } catch (error) {
+      console.error('Error converting text to speech:', error)
+      throw error
+    }
+  },
+
+  /**
+   * Get voice session
+   * @returns {Promise<VoiceSession>}
+   */
+  getVoiceSession: async (): Promise<VoiceSession> => {
+    try {
+      //   const response = await api.post('/chat/voice-session')
+      const response = await new Promise<VoiceSession>((resolve) =>
+        setTimeout(() => resolve(createDummyVoiceSession()), 500)
+      )
+      return response
+    } catch (error) {
+      console.error('Error getting voice session:', error)
+      throw error
+    }
+  },
+
+  /**
+   * Get system prompt for an agent
+   */
+  getSystemPrompt: async (agentId: string, skipMemory = false): Promise<SystemPrompt> => {
+    try {
+      // const response = await api.get<SystemPrompt>(`/agents/${agentId}/system-prompt?skip_memory=${skipMemory}`)
+      const response = await new Promise<SystemPrompt>((resolve) =>
+        setTimeout(
+          () =>
+            resolve(
+              createDummySystemPrompt({
+                prompt: `You are a helpful AI assistant for agent ${agentId}. You should be friendly, professional, and provide accurate information. ${skipMemory ? 'Skip memory context for this conversation.' : 'Use relevant context from previous conversations.'}`,
+                updated_at: new Date().toISOString(),
+              })
+            ),
+          400
+        )
+      )
+      console.log('getSystemPrompt: ', response)
+      return response
+    } catch (error) {
+      console.error('Error getting system prompt:', error)
+      throw error
+    }
+  },
+}
