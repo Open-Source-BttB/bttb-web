@@ -1,7 +1,7 @@
 'use client'
 
 import { ChatAPI } from '@/api/chat.api'
-import { PulsingDots } from '@/ui-components/PulsingDots'
+import { PulsingDots } from '@/ui'
 import { AlertTriangle, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
@@ -54,16 +54,16 @@ export function Chat({ conversationId, agentId, messages }: ChatProps) {
   }
 
   const updateUserMessages = useCallback(async () => {
-    const freshMessages = await ChatAPI.getMessages(conversationId)
-    setUserMessages(freshMessages)
-    const lastMessage = freshMessages[freshMessages.length - 1]
-    if (lastMessage?.role === 'assistant' && lastMessage.content.length > 0) {
-      setAssistantMessage(lastMessage.content)
-    }
-    if (welcomeMessage) {
-      setWelcomeMessage(null)
-    }
-    setIsSending(false)
+    // const freshMessages = await ChatAPI.getMessages(conversationId)
+    // setUserMessages(freshMessages)
+    // const lastMessage = freshMessages[freshMessages.length - 1]
+    // if (lastMessage?.role === 'assistant' && lastMessage.content.length > 0) {
+    //   setAssistantMessage(lastMessage.content)
+    // }
+    // if (welcomeMessage) {
+    //   setWelcomeMessage(null)
+    // }
+    // setIsSending(false)
   }, [conversationId])
 
   const saveVoiceChatMessage = useCallback(
@@ -222,7 +222,7 @@ export function Chat({ conversationId, agentId, messages }: ChatProps) {
             {message.role === 'user' ? (
               message.content
             ) : (
-              <div className="prose prose-sm dark:prose-invert markdown-body max-w-none break-words">
+              <div className="markdown-body prose prose-sm max-w-none break-words dark:prose-invert">
                 <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
                   {message.content}
                 </ReactMarkdown>

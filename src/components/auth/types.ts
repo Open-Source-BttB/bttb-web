@@ -1,3 +1,5 @@
+import { ChatMode } from '../chat/types'
+
 export enum Sex {
   MALE = 'male',
   FEMALE = 'female',
@@ -14,10 +16,18 @@ export interface User {
   created_at?: string
   updated_at?: string
   role: UserRole
+  preferences?: UserPreferences
 }
 
 export interface UserRole {
   is_admin: boolean
+}
+
+export interface UserPreferences {
+  theme?: string
+  language?: string
+  timezone?: string
+  chat_mode?: ChatMode
 }
 
 export interface AuthState {

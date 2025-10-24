@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@plugin '@tailwindcss/typography';
+
+@import './github-markdown.css';
+
 
 @custom-variant dark (&:where(.dark, .dark *));
 

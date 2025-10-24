@@ -1,14 +1,23 @@
 'use client'
 
 import { VideoPlayer, VideoPlayerEvent } from '@/components/VideoPlayer'
-import { Badge } from '@/ui-components/badge'
-import { Button } from '@/ui-components/button'
-import { Card } from '@/ui-components/card'
-import { Checkbox, CheckboxField, CheckboxGroup } from '@/ui-components/checkbox'
-import { Divider } from '@/ui-components/divider'
-import { Description, Fieldset, Label } from '@/ui-components/fieldset'
-import { Heading } from '@/ui-components/heading'
-import { Text } from '@/ui-components/text'
+import { ConversationAPI } from '@/lib/api/conversation.api'
+import { WorkoutAPI } from '@/lib/api/workout.api'
+import { Card } from '@/ui'
+import {
+  Badge,
+  Button,
+  Checkbox,
+  CheckboxField,
+  CheckboxGroup,
+  Description,
+  Divider,
+  Fieldset,
+  Heading,
+  Label,
+  Text,
+} from '@/ui-kit'
+import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { WorkoutPlan, WorkoutStep } from './types'
 import { useWorkoutSession } from './useWorkoutSession'
@@ -20,9 +29,18 @@ interface WorkoutProps {
 interface StepSelectorPRops {
   steps: WorkoutStep[]
   onChange: (stepId: string, checked: boolean) => void
+  includeChatWithLibrarian?: boolean
+  chatSelected?: boolean
+  onToggleChat?: (checked: boolean) => void
 }
 
-function StepSelector({ steps, onChange }: StepSelectorPRops) {
+function StepSelector({
+  steps,
+  onChange,
+  includeChatWithLibrarian = true,
+  chatSelected = false,
+  onToggleChat,
+}: StepSelectorPRops) {
   const selectedCount = useMemo(() => steps.filter((step) => step.isSelected).length, [steps])
   return (
     <Card className="space-y-6 p-8 shadow-lg">
@@ -45,17 +63,35 @@ function StepSelector({ steps, onChange }: StepSelectorPRops) {
                 aria-label={`${step.isSelected ? 'Deselect' : 'Select'} ${step.videoTitle}`}
               />
               <Label>{`Step ${index + 1} · ${step.videoTitle}`}</Label>
-              <Description>{step.videoDescription}</Description>
+              {/* <Description>{step.videoDescription}</Description> */}
             </CheckboxField>
           ))}
+
+          {includeChatWithLibrarian && (
+            <>
+              <Divider />
+              <CheckboxField>
+                <Checkbox
+                  name="chat-with-librarian"
+                  value="chat-with-librarian"
+                  checked={chatSelected}
+                  onChange={(checked) => onToggleChat && onToggleChat(checked)}
+                  aria-label={`${chatSelected ? 'Deselect' : 'Select'} Chat With Librarian`}
+                />
+                <Label>Chat With Librarian</Label>
+                <Description>Finish with a guided chat about your session.</Description>
+              </CheckboxField>
+            </>
+          )}
         </CheckboxGroup>
       </Fieldset>
 
-      <Divider />
+      {/* <Divider /> */}
 
       <div className="flex flex-wrap items-center justify-end">
-        <Button type="submit" disabled={selectedCount === 0} className="min-w-[140px]">
-          Start ({selectedCount})
+        <Button type="submit" disabled={selectedCount === 0 && !chatSelected} className="min-w-[140px]">
+          {/* Start ({selectedCount}) */}
+          Start
         </Button>
       </div>
     </Card>
@@ -96,10 +132,13 @@ function useDescription(description?: string) {
   }
 }
 
-export default function Workout({ plan }: WorkoutProps) {
+export default function WorkoutComponent({ plan }: WorkoutProps) {
   const { steps, toggleSelection, activateSelection, markComplete } = useWorkoutSession(plan.steps)
 
   const [isStarted, setIsStarted] = useState(false)
+  const [chatWithLibrarian, setChatWithLibrarian] = useState(true)
+  const convoCreatedRef = useRef(false)
+  const router = useRouter()
 
   const currentStepRef = useRef<WorkoutStep | undefined>(undefined)
   const currentStep = useMemo<WorkoutStep | undefined>(() => {
@@ -115,60 +154,151 @@ export default function Workout({ plan }: WorkoutProps) {
     [steps]
   )
 
+  const startChat = useCallback(async () => {
+    const librarianAgentId = process.env.NEXT_PUBLIC_LIBRARIAN_AGENT_ID || '6ac69369-116c-4a28-85df-6abde4c04d2e'
+    if (!librarianAgentId) {
+      convoCreatedRef.current = true
+      return
+    }
+    try {
+      const name = `Chat With Librarian · ${plan.workout.name}`
+      const convo = await ConversationAPI.createConversation({ name, agentId: librarianAgentId })
+      convoCreatedRef.current = true
+      router.push(`/c/${convo.id}`)
+    } catch (e) {
+      convoCreatedRef.current = true
+      // swallow; keep the completion card
+    }
+  }, [plan.workout.name, router])
+
+  useEffect(() => {
+    if (!isStarted) return
+    if (!hasCompletedSession) return
+    if (!chatWithLibrarian) return
+    if (convoCreatedRef.current) return
+
+    startChat()
+  }, [isStarted, hasCompletedSession, chatWithLibrarian, startChat])
+
   const descriptionState = useDescription(currentStep?.videoDescription)
 
   const handleSetupSubmit = useCallback(
     (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault()
+
+      const onlyChatSelected = chatWithLibrarian && steps.length >= 0 && steps.every((step) => !step.isSelected)
+      if (onlyChatSelected) {
+        startChat()
+        return
+      }
+
       if (steps.length === 0) {
         return
       }
+
       activateSelection()
       setIsStarted(true)
     },
-    [activateSelection, steps.length]
+    [activateSelection, steps, chatWithLibrarian, startChat]
   )
 
   const handleVideoEvent = useCallback(
-    (event: VideoPlayerEvent) => {
+    async (event: VideoPlayerEvent) => {
       if (!currentStep) {
         return
       }
 
+      const ytVideoId = currentStep.youtubeId
+      const workoutId = plan.workout.id
+      // Avoid duplicate posts for the same milestone per video
+      const sentMilestonesKey = `${ytVideoId}::sent`
+      const sentMilestones: Set<VideoPlayerEvent> = (window as any)[sentMilestonesKey] || new Set()
+
+      const postOnce = async (milestone: VideoPlayerEvent) => {
+        if (milestone && sentMilestones.has(milestone)) return
+        try {
+          const eventMap: Record<Partial<VideoPlayerEvent>, 'start' | 'q_25' | 'q_50' | 'q_75' | 'complete'> = {
+            ready: 'start', // not sent; guard below
+            start: 'start',
+            play: 'start', // treat play as start; guard will dedupe
+            pause: 'start', // not sent; guard below
+            '25': 'q_25',
+            '50': 'q_50',
+            '75': 'q_75',
+            complete: 'complete',
+          }
+
+          // Skip noisy events we don't send
+          if (milestone === 'ready' || milestone === 'pause') return
+
+          await WorkoutAPI.postProgress({
+            workout_id: workoutId,
+            yt_video_id: ytVideoId,
+            event: eventMap[milestone],
+          })
+          if (milestone) {
+            sentMilestones.add(milestone)
+            ;(window as any)[sentMilestonesKey] = sentMilestones
+          }
+        } catch (e) {
+          console.error('Failed to post workout progress', e)
+        }
+      }
+
       switch (event) {
+        case 'start':
+          await postOnce('start')
+          break
+        case '25':
+          await postOnce('25')
+          break
+        case '50':
+          await postOnce('50')
+          break
+        case '75':
+          await postOnce('75')
+          break
         case 'complete':
           console.log('currentStep :: markComplete', currentStep)
           markComplete(currentStep.id)
+          await postOnce('complete')
           break
         default:
           break
       }
     },
-    [currentStep]
+    [currentStep, plan.workout.id]
   )
 
   if (!isStarted) {
     return (
       <form onSubmit={handleSetupSubmit} className="mx-auto max-w-3xl py-12">
-        <StepSelector steps={steps} onChange={toggleSelection} />
+        <StepSelector
+          steps={steps}
+          onChange={toggleSelection}
+          includeChatWithLibrarian
+          chatSelected={chatWithLibrarian}
+          onToggleChat={setChatWithLibrarian}
+        />
       </form>
     )
   }
 
   return (
     <div className="relative mx-auto flex flex-col shadow-xl">
-      <div className="sticky top-0 z-20 flex flex-col bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
-        <div className="px-6 py-4">
-          <Heading level={2} className="text-2xl font-semibold text-white">
-            {plan.workout.name}
-          </Heading>
+      <div className="sticky top-0 z-20 flex flex-col bg-gradient-to-r from-orange-500 to-orange-400 text-white">
+        <div className="h-[60px] max-h-[60px] min-h-[60px] px-6 py-4">
+          {/* <Heading level={4} className="overflow-hidden text-ellipsis whitespace-nowrap">
+            {plan.playlist.title}
+          </Heading> */}
+          <h4 className="overflow-hidden text-xl/8 font-bold text-ellipsis whitespace-nowrap text-white">
+            {plan.playlist.title}
+          </h4>
         </div>
         <VideoPlayer
-          title={currentStep?.videoTitle ?? plan.workout.name}
+          title={currentStep?.videoTitle ?? plan.playlist.title}
           videoId={currentStep?.youtubeId ?? ''}
           autoPlay
-          //   muted
-          onEvent={handleVideoEvent}
         />
       </div>
 

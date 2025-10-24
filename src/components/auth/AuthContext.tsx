@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext } from 'react'
+import { createContext } from 'react'
 import { User } from './types'
 
 export interface AuthContextType {
@@ -24,11 +24,6 @@ export const AuthContext = createContext<AuthContextType>({
   }),
   logout: async () => {},
 })
-
-// Custom hook to use auth context
-export function useAuth() {
-  return useContext(AuthContext)
-}
 
 const AuthContextProvider = AuthContext.Provider
 export default AuthContextProvider

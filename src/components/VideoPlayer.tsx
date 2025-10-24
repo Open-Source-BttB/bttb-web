@@ -1,6 +1,6 @@
 'use client'
 
-import { Text } from '@/ui-components/text'
+import { Text } from '@/ui-kit'
 import clsx from 'clsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -81,6 +81,7 @@ const ensureYoutubeScript = () => {
 }
 
 const progressMilestones = [0.25, 0.5, 0.75]
+const SEEK_JUMP_THRESHOLD = 0.1 // 10% jump treated as seek; suppress milestone emits
 
 export function VideoPlayer({ title, videoId, autoPlay = false, muted = false, className, onEvent }: VideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -90,6 +91,7 @@ export function VideoPlayer({ title, videoId, autoPlay = false, muted = false, c
   const hasStartedRef = useRef(false)
   const onEventRef = useRef(onEvent)
   const [isMuted, setIsMuted] = useState(muted)
+  const lastRatioRef = useRef(0)
 
   // Keep the ref updated with the latest onEvent
   onEventRef.current = onEvent
@@ -143,6 +145,19 @@ export function VideoPlayer({ title, videoId, autoPlay = false, muted = false, c
       const current = player.getCurrentTime()
       const ratio = duration ? current / duration : 0
 
+      // Detect forward seek jumps and suppress milestone emits
+      const delta = ratio - lastRatioRef.current
+      if (delta > SEEK_JUMP_THRESHOLD) {
+        // Mark any milestones below or equal to current ratio as reported without emitting
+        progressMilestones.forEach((milestone) => {
+          if (ratio >= milestone) {
+            reportedMilestonesRef.current.add(milestone)
+          }
+        })
+        lastRatioRef.current = ratio
+        return
+      }
+
       progressMilestones.forEach((milestone) => {
         if (ratio >= milestone && !reportedMilestonesRef.current.has(milestone)) {
           reportedMilestonesRef.current.add(milestone)
@@ -161,6 +176,7 @@ export function VideoPlayer({ title, videoId, autoPlay = false, muted = false, c
           }
         }
       })
+      lastRatioRef.current = ratio
     }, 500)
   }
 
@@ -168,6 +184,7 @@ export function VideoPlayer({ title, videoId, autoPlay = false, muted = false, c
     let mounted = true
     reportedMilestonesRef.current.clear()
     hasStartedRef.current = false
+    lastRatioRef.current = 0
 
     const initialize = async () => {
       await ensureYoutubeScript()
@@ -253,6 +270,7 @@ export function VideoPlayer({ title, videoId, autoPlay = false, muted = false, c
 
     reportedMilestonesRef.current.clear()
     hasStartedRef.current = false
+    lastRatioRef.current = 0
     player.loadVideoById({ videoId })
   }, [videoId])
 

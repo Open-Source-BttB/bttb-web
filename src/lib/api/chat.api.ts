@@ -7,7 +7,9 @@ import {
   createDummyTextToSpeechResponse,
   createDummyVoiceSession,
 } from '@/data/chat'
-import { api } from './api'
+import { ToolsState } from '@/stores/useToolsStore'
+import { ChatInput, Item, MessageItem } from '../assistant'
+import { api, SSEData } from './api'
 
 interface SendMessageRequest {
   message: string
@@ -28,17 +30,45 @@ interface SystemPrompt {
   updated_at: string
 }
 
+interface IChatMessage {
+  id: number
+  conversation_id: string
+  role: 'user' | 'assistant'
+  content: string
+  images: any[]
+  tool_calls: any[]
+  metadata: any[]
+  error?: string
+}
+
 export const ChatAPI = {
+  /**
+   * Get the response from the AI
+   */
+  turnResponse: async (conversationId: string, input: ChatInput, onMessage: (data: SSEData) => void): Promise<void> => {
+    try {
+      await api.stream(`/conversations/${conversationId}/turn-response`, input, {}, onMessage)
+    } catch (error) {
+      console.error('Error getting turn response:', error)
+      throw error
+    }
+  },
+
   /**
    * Get messages for a conversation
    */
-  getMessages: async (conversationId: string): Promise<ChatMessage[]> => {
+  getMessages: async (conversationId: string): Promise<Item[]> => {
     try {
-      // const response = await api.get<ChatMessage[]>(`/conversations/${conversationId}/messages`)
-      const response = await new Promise<ChatMessage[]>((resolve) =>
-        setTimeout(() => resolve(createDummyChatMessages(3)), 500)
-      )
-      return response || []
+      const response = await api.get<IChatMessage[]>(`/conversations/${conversationId}/messages`)
+      console.log('getMessages: ', response)
+
+      return response.map((message) => ({
+        id: message.id,
+        type: 'message',
+        role: message.role,
+        content: [{ type: message.role === 'user' ? 'input_text' : 'output_text', text: message.content }],
+        error: message.error,
+      }))
     } catch (error) {
       console.error('Error getting messages:', error)
       throw error
@@ -154,7 +184,7 @@ export const ChatAPI = {
           () =>
             resolve(
               createDummySpeechToTextResponse({
-                text: 'This is dummy transcribed text from the audio file.',
+                text: 'Tell me a short story.',
                 language: 'en-US',
               })
             ),

@@ -1,18 +1,43 @@
-import Survey from '@/components/survey/Survey'
-import { SurveyData } from '@/components/survey/types'
-import { fetchSurveyData, userInfoFields } from '@/data/survey'
+import { SessionRestore } from '@/components/auth'
+import { RetryButton } from '@/components/RetryButton'
+import SurveyComponent, { userInfoFields } from '@/components/survey/survey-component'
+import { Survey } from '@/components/survey/types'
+
+import SurveySkeleton from '@/components/skeletons/survey-skeleton'
+import { SurveyAPI } from '@/lib/api/survey.api'
+import { AxiosError } from 'axios'
+import { Suspense } from 'react'
 
 export default async function SurveyPage() {
-  let surveyData: SurveyData
+  let surveyData: Survey | null = null
+  let unauthorized = false
 
   try {
-    surveyData = await fetchSurveyData()
+    surveyData = await SurveyAPI.getFullSurvey('25710695-1603-4a49-8042-eec725d720b6')
   } catch (error) {
-    console.error('Failed to load survey data:', error)
-    // In a real app, you might want to handle this differently
-    // For now, we'll throw to show an error
-    throw new Error('Failed to load survey data')
+    if ((error as AxiosError)?.response?.status === 401) {
+      unauthorized = true
+    } else {
+      return <RetryButton message={error instanceof Error ? error.message : 'Failed to load messages'} />
+    }
   }
 
-  return <Survey userInfoFields={userInfoFields} surveyData={surveyData} />
+  if (unauthorized) {
+    return (
+      <>
+        <SurveySkeleton />
+        <SessionRestore />
+      </>
+    )
+  }
+
+  if (!surveyData) {
+    return <div className="text-center text-gray-500">No survey found</div>
+  }
+
+  return (
+    <Suspense fallback={<SurveySkeleton />}>
+      <SurveyComponent userInfoFields={userInfoFields} surveyData={surveyData} />
+    </Suspense>
+  )
 }

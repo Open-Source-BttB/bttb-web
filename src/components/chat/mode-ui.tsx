@@ -1,0 +1,81 @@
+import ConversationMode from './modes/ConversationMode'
+import MultiMode from './modes/MultiMode'
+import PushToTalkMode from './modes/PushToTalkMode'
+import TextMode from './modes/TextMode'
+import { ChatMode } from './types'
+
+interface Props {
+  mode: ChatMode
+  conversationId: string
+  agentId: string
+  onSendText: (text: string) => void
+  appendToUserMessages: (text: string) => void
+  saveVoiceChatMessage: (text: string, role: 'user' | 'assistant') => void
+  onOpenChangeMode: () => void
+}
+export default function ModeUI({
+  mode,
+  conversationId,
+  agentId,
+  onSendText,
+  appendToUserMessages,
+  saveVoiceChatMessage,
+  onOpenChangeMode,
+}: Props) {
+  switch (mode) {
+    case ChatMode.Conversation:
+      return (
+        <ConversationMode
+          conversationId={conversationId}
+          agentId={agentId}
+          autoStartSession={true}
+          onSendText={onSendText}
+          appendToUserMessages={appendToUserMessages}
+          saveVoiceChatMessage={saveVoiceChatMessage}
+          onOpenChangeMode={onOpenChangeMode}
+        />
+      )
+    case ChatMode.PushToTalk:
+      return (
+        <PushToTalkMode
+          conversationId={conversationId}
+          agentId={agentId}
+          onSendText={onSendText}
+          speakBack={true}
+          onOpenChangeMode={onOpenChangeMode}
+        />
+      )
+    case ChatMode.PushToTalkToText:
+      return (
+        <PushToTalkMode
+          conversationId={conversationId}
+          agentId={agentId}
+          onSendText={onSendText}
+          speakBack={false}
+          onOpenChangeMode={onOpenChangeMode}
+        />
+      )
+    case ChatMode.MultiMode:
+      return (
+        <MultiMode
+          conversationId={conversationId}
+          agentId={agentId}
+          onSendText={onSendText}
+          appendToUserMessages={appendToUserMessages}
+          saveVoiceChatMessage={saveVoiceChatMessage}
+          // assistantMessage={assistantMessage}
+          // setAssistantMessage={setAssistantMessage}
+          onOpenChangeMode={onOpenChangeMode}
+        />
+      )
+    default:
+      return (
+        <TextMode
+          conversationId={conversationId}
+          agentId={agentId}
+          onSendText={onSendText}
+          onOpenChangeMode={onOpenChangeMode}
+        />
+      )
+  }
+}

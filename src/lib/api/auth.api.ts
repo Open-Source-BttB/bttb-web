@@ -1,4 +1,4 @@
-import { AuthState, User } from '@/auth/types'
+import { AuthState, Sex, User } from '@/auth/types'
 import { userData } from '@/data/user'
 import { AxiosError } from 'axios'
 import { cache } from 'react'
@@ -12,6 +12,8 @@ export interface MagicLinkResponse {
 export interface UpdateProfileRequest {
   first_name: string | null
   last_name: string | null
+  age: number | null
+  sex: Sex | null
 }
 
 // Singleton for session restoration
@@ -42,23 +44,36 @@ export const AuthAPI = {
    */
   getUser: async (): Promise<User | null> => {
     try {
+      // delay for 500ms
+      // await new Promise((resolve) => setTimeout(resolve, 3000))
       const response = await api.get<User>('/user')
+      if (response.role) {
+        return response
+      } else {
+        return {
+          ...response,
+          role: { is_admin: false },
+        }
+      }
       return response
     } catch (error) {
+      console.error('NO USER. Error fetching user:', error)
       return null
     }
   },
 
   getAuthState: cache(async (): Promise<AuthState> => {
     try {
-      // const user = await api.get<User>('/user');
-      const user = await new Promise<User>((resolve) => setTimeout(() => resolve(userData as User), 500))
+      const user = await api.get<User>('/user')
+      // const user = await new Promise<User>((resolve) => setTimeout(() => resolve(userData as User), 500))
+
+      console.log('user in getAuthState::: ', user)
 
       return {
         user,
         isAuthenticated: !!user,
         unauthorized: false,
-        isAdmin: user?.role.is_admin ?? false,
+        isAdmin: user?.role?.is_admin ?? false,
       }
     } catch (error) {
       console.error('Error fetching user:', error)
@@ -82,12 +97,13 @@ export const AuthAPI = {
   /**
    * Update user profile
    */
-  updateProfile: async (user: User, data: UpdateProfileRequest): Promise<User | null> => {
+  updateMyProfile: async (data: UpdateProfileRequest): Promise<User | null> => {
     try {
-      const response = await api.patch<User>(`/users/${user.id}`, data)
+      const response = await api.patch<User>(`/user/me`, data)
       return response
     } catch (error) {
-      return null
+      console.error('Error updating user profile:', error)
+      throw error
     }
   },
 

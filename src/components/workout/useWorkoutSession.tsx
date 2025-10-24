@@ -22,10 +22,11 @@ export function useWorkoutSession(initialSteps: WorkoutStep[]) {
   const activateSelection = useCallback(() => {
     setSteps((prev) => {
       const selected = prev.filter((step) => step.isSelected)
+      const nextId = selected.length > 0 ? selected[0].id : null
       return prev.map((step) => ({
         ...step,
         isCompleted: false,
-        isCurrent: selected.length > 0 && step.id === selected[0].id,
+        isCurrent: Boolean(nextId && step.id === nextId),
       }))
     })
   }, [])

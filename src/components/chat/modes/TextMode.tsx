@@ -1,11 +1,13 @@
 'use client'
 
 import { ArrowUp } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { BaseModeProps } from '../types'
 
 export default function TextMode({ onSendText, onOpenChangeMode }: BaseModeProps) {
   const [value, setValue] = useState('')
+  // This state is used to provide better user experience for non-English IMEs such as Japanese
+  const [isComposing, setIsComposing] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
 
   // Auto-grow up to a viewport-based max height
@@ -20,21 +22,27 @@ export default function TextMode({ onSendText, onOpenChangeMode }: BaseModeProps
 
   const canSend = value.trim().length > 0
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const message = value.trim()
-    if (!message) return
-    setValue('')
-    await onSendText(message)
-  }
-
-  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
       e.preventDefault()
-      if (canSend) handleSubmit(e as unknown as React.FormEvent)
-    }
-    // Shift+Enter naturally inserts a newline; no extra handling needed
-  }
+      const message = value.trim()
+      if (!message) return
+      setValue('')
+      await onSendText(message)
+    },
+    [value, onSendText]
+  )
+
+  const onKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (e.key === 'Enter' && !e.shiftKey && !isComposing) {
+        e.preventDefault()
+        if (canSend) handleSubmit(e as unknown as React.FormEvent)
+      }
+      // Shift+Enter naturally inserts a newline; no extra handling needed
+    },
+    [canSend, isComposing, handleSubmit]
+  )
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
@@ -52,6 +60,8 @@ export default function TextMode({ onSendText, onOpenChangeMode }: BaseModeProps
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
             rows={1}
+            onCompositionStart={() => setIsComposing(true)}
+            onCompositionEnd={() => setIsComposing(false)}
           />
         </div>
 

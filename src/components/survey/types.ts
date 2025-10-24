@@ -11,30 +11,27 @@ export enum SurveyQuestionType {
   BOOLEAN = 'boolean',
 }
 
-export type SurveyQuestionOption = {
-  id: number
-  orderIndex: number
-  text: string
+export type Survey = {
+  id: string
+  name: string
+  description?: string
+  questions: SurveyQuestion[]
 }
 
 export type SurveyQuestion = {
   id: number
-  orderIndex: number
+  survey_id: string
+  order_index: number
   type: SurveyQuestionType
-  text: string
-  options: SurveyQuestionOption[]
+  question: string
   required: boolean
+  options: SurveyQuestionOption[]
 }
 
-export type SurveyData = {
-  title: string
-  description: string
-  questions: SurveyQuestion[]
-  completionMessage?: {
-    title: string
-    message: string
-    ctaText: string
-  }
+export type SurveyQuestionOption = {
+  id: number
+  order_index: number
+  option: string
 }
 
 export enum FieldType {

@@ -1,63 +1,63 @@
-type Environment = 'development' | 'staging' | 'production';
+type Environment = 'development' | 'staging' | 'production'
 
 interface EnvironmentConfig {
   api: {
-    url: string;
-    timeout: number;
-    retries: number;
-  };
+    url: string
+    timeout: number
+    retries: number
+  }
   features: {
-    analytics: boolean;
-    debug: boolean;
-  };
+    analytics: boolean
+    debug: boolean
+  }
 }
 
 interface EnvironmentMeta {
-  pattern: RegExp;
-  label: string;
-  color: string;
+  pattern: RegExp
+  label: string
+  color: string
 }
 
 const getCurrentEnvironment = (): Environment => {
   // Default to development if not specified
-  return (process.env.NEXT_PUBLIC_ENV as Environment) || 'development';
-};
+  return (process.env.NEXT_PUBLIC_ENV as Environment) || 'development'
+}
 
 const configurations: Record<Environment, EnvironmentConfig> = {
   development: {
     api: {
-      url: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
+      url: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001',
       timeout: 30000,
-      retries: 3
+      retries: 3,
     },
     features: {
       analytics: false,
-      debug: true
-    }
+      debug: true,
+    },
   },
   staging: {
     api: {
       url: process.env.NEXT_PUBLIC_API_URL || 'https://api-staging.rallysite.ai',
       timeout: 20000,
-      retries: 2
+      retries: 2,
     },
     features: {
       analytics: true,
-      debug: true
-    }
+      debug: true,
+    },
   },
   production: {
     api: {
       url: process.env.NEXT_PUBLIC_API_URL || 'https://api.rallysite.ai',
       timeout: 10000,
-      retries: 1
+      retries: 1,
     },
     features: {
       analytics: true,
-      debug: false
-    }
-  }
-};
+      debug: false,
+    },
+  },
+}
 
 const metaConfigurations: Record<Environment, EnvironmentMeta> = {
   development: {
@@ -75,7 +75,7 @@ const metaConfigurations: Record<Environment, EnvironmentMeta> = {
     label: 'Production',
     color: 'bg-emerald-500',
   },
-};
+}
 
-export const config = configurations[getCurrentEnvironment()];
-export const environmentMeta = metaConfigurations[getCurrentEnvironment()];
+export const config = configurations[getCurrentEnvironment()]
+export const environmentMeta = metaConfigurations[getCurrentEnvironment()]

@@ -22,7 +22,12 @@
       "@/*": ["./src/*"],
       "@/auth/*": ["./src/components/auth/*"],
       "@/auth": ["./src/components/auth/index"],
-      "@/api/*": ["./src/lib/api/*"]
+      "@/ui-kit": ["./src/components/ui/catalyst/index"],
+      "@/ui": ["./src/components/ui/index"],
+      "@/hooks": ["./src/hooks/index"],
+      "@/api/*": ["./src/lib/api/*"],
+      "@/config/*": ["./src/config/*"],
+      "@/stores/*": ["./src/stores/*"],
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

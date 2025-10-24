@@ -1,5 +1,3 @@
-import { Agent } from 'node:http'
-
 export enum ChatMode {
   Conversation = 'conversation',
   PushToTalk = 'push-to-talk',
@@ -59,7 +57,7 @@ export type LLMConfig = {
   parameters_value: ParametersValue
 }
 
-export type ChatAgent = {
+export type Agent = {
   id: string
   name: string
   user_id: string
@@ -72,15 +70,35 @@ export type ChatAgent = {
   created_at: string
 }
 
+export type ChatFolder = {
+  id: string
+  user_id: string
+  agent_id: Agent['id']
+  name: string
+  parent_id: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type FolderContent = {
+  folders: ChatFolder[]
+  conversations: ChatConversation[]
+}
+
+export type FolderPathItem = {
+  id: ChatFolder['id'] | null
+  name: ChatFolder['name'] | null
+}
+
 export type ChatConversation = {
   id: string
-  agent_id: ChatAgent['id']
+  agent_id: Agent['id']
   user_id: string
   name: string
   folder_id?: string | null
   created_at: string
   updated_at: string
-  agent: ChatAgent
+  agent: Agent
 }
 
 export type ChatMessage = {
@@ -89,8 +107,17 @@ export type ChatMessage = {
   conversation_id: ChatConversation['id']
   role: 'user' | 'assistant'
   content: string
-  // memories?: ChatMessageMemory[];
   token_count?: number
+  created_at: string
+  updated_at: string
+}
+
+export type Memory = {
+  id: string
+  user_id: string
+  agent_id: string
+  conversation_id: string
+  text: string
   created_at: string
   updated_at: string
 }

@@ -71,6 +71,22 @@ survey_answers {
     updated_at TIMESTAMP DEFAULT NOW() ON UPDATE NOW()
 }
 
+agents {
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    creator_id UUID NULL REFERENCES users(id),
+    name VARCHAR(255) NOT NULL,
+    description VARCHAR(255) NULL,
+    personality TEXT NULL,
+    is_public BOOLEAN DEFAULT FALSE,
+    is_stock BOOLEAN DEFAULT FALSE,
+    is_markeplace BOOLEAN DEFAULT FALSE,
+    llm_config JSONB NULL,
+
+
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW() ON UPDATE NOW()
+}
+
 chat_agents {
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NULL REFERENCES users(id),

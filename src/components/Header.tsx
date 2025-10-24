@@ -1,9 +1,14 @@
 'use client'
-import avatarImage from '@/images/avatar.jpg'
-import { Alert, AlertActions, AlertDescription } from '@/ui-components/alert'
-import { Avatar } from '@/ui-components/avatar'
-import { Button } from '@/ui-components/button'
+import { useAuth } from '@/hooks'
+import { AuthAPI } from '@/lib/api/auth.api'
 import {
+  Alert,
+  AlertActions,
+  AlertDescription,
+  AlertTitle,
+  Avatar,
+  Button,
+  Divider,
   Dropdown,
   DropdownButton,
   DropdownDivider,
@@ -11,10 +16,11 @@ import {
   DropdownItem,
   DropdownLabel,
   DropdownMenu,
-} from '@/ui-components/dropdown'
-import { Heading } from '@/ui-components/heading'
-import { NavbarItem } from '@/ui-components/navbar'
-import { Text } from '@/ui-components/text'
+  Heading,
+  NavbarItem,
+  Text,
+} from '@/ui-kit'
+
 import {
   ArrowRightEndOnRectangleIcon,
   Bars3Icon,
@@ -28,42 +34,7 @@ import clsx from 'clsx'
 import { useTheme } from 'next-themes'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { useAuth } from './auth/AuthContext'
 // import { SunDimIcon, MoonIcon } from "lucide-react";
-
-const menuItems = [
-  {
-    label: 'My profile',
-    href: '/my-profile',
-    icon: UsersIcon,
-  },
-  {
-    label: 'Settings',
-    href: '/admin',
-    icon: Cog6ToothIcon,
-  },
-  {
-    label: 'Survey',
-    href: '/survey',
-    icon: ShieldCheckIcon,
-  },
-  {
-    label: 'Workout',
-    href: '/workout',
-    icon: LightBulbIcon,
-  },
-  {
-    label: 'Chat',
-    href: '/chat',
-    icon: ChatBubbleBottomCenterTextIcon,
-  },
-  {},
-  {
-    label: 'Sign out',
-    href: '/logout',
-    icon: ArrowRightEndOnRectangleIcon,
-  },
-]
 
 function SunDimIcon(props: React.ComponentPropsWithoutRef<'svg'>) {
   return (
@@ -120,12 +91,50 @@ function ThemeToggle() {
 }
 
 export function Header() {
-  const { user, isAdmin, logout } = useAuth()
+  const { user, isAdmin, logout, setUser } = useAuth()
 
   const [isAuthenticated, setIsAuthenticated] = useState(true)
   const [isScrolled, setIsScrolled] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
-  const [userName, setUserName] = useState('Marius')
+  const [userName, setUserName] = useState('')
+
+  const menuItems = [
+    {
+      label: 'My profile',
+      href: '/my-profile',
+      icon: UsersIcon,
+    },
+    {
+      label: 'Settings',
+      href: '/admin',
+      icon: Cog6ToothIcon,
+    },
+    {
+      label: 'Survey',
+      href: '/survey',
+      icon: ShieldCheckIcon,
+    },
+    {
+      label: 'Workout',
+      href: '/workout',
+      icon: LightBulbIcon,
+    },
+    {
+      label: 'Your History',
+      href: '/conversations',
+      icon: ChatBubbleBottomCenterTextIcon,
+    },
+    {},
+    {
+      label: 'Sign out',
+      href: '#',
+      onClick: async () => {
+        await AuthAPI.logout()
+        setUser(null)
+      },
+      icon: ArrowRightEndOnRectangleIcon,
+    },
+  ]
 
   const initials = useMemo(() => {
     const name = (user?.first_name?.[0] || '') + (user?.last_name?.[0] || '')
@@ -146,7 +155,8 @@ export function Header() {
   return (
     <header
       className={clsx(
-        'sticky top-0 z-50 flex flex-none flex-wrap items-center justify-between bg-white px-4 py-3 shadow-md shadow-zinc-900/5 transition duration-500 sm:px-6 lg:px-8 dark:shadow-none',
+        'sticky top-0 z-50 flex flex-none flex-wrap items-center justify-between bg-white px-4 shadow-md shadow-zinc-900/5 transition duration-500 sm:px-6 lg:px-8 dark:shadow-none',
+        'h-[60px] max-h-[60px] min-h-[60px]',
         isScrolled
           ? 'dark:bg-slate-900/95 dark:backdrop-blur-sm dark:[@supports(backdrop-filter:blur(0))]:bg-zinc-900/75'
           : 'dark:bg-transparent'
@@ -162,7 +172,7 @@ export function Header() {
       </div>
 
       <div className="relative flex basis-0 items-center justify-end gap-2 sm:gap-3 md:grow">
-        <ThemeToggle />
+        {/* <ThemeToggle /> */}
 
         {!user && (
           <>
@@ -172,12 +182,10 @@ export function Header() {
 
             {isOpen && (
               <Alert open={isOpen} onClose={setIsOpen}>
+                <AlertTitle>Welcome!</AlertTitle>
                 <AlertDescription>
-                  <Heading level={2}>Welcome!</Heading>
-                  <Text>
-                    To get started, simply close this window and enter your email on the main page. That's it, you'll be
-                    all set to begin your experience!
-                  </Text>
+                  To get started, simply close this window and enter your email on the main page. That's it, you'll be
+                  all set to begin your experience!
                 </AlertDescription>
                 <AlertActions>
                   <Button onClick={() => setIsOpen(false)}>OK</Button>
@@ -214,7 +222,7 @@ export function Header() {
                     return <DropdownDivider key={index} />
                   }
                   return (
-                    <DropdownItem href={item.href} key={item.label}>
+                    <DropdownItem href={item.href} onClick={item.onClick} key={item.label}>
                       <item.icon />
                       <DropdownLabel>{item.label}</DropdownLabel>
                     </DropdownItem>

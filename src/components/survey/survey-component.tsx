@@ -1,47 +1,99 @@
 'use client'
 
+import { Sex, User } from '@/auth'
 import {
-  SurveyData,
+  FieldType,
+  Survey,
   SurveyQuestion,
   SurveyQuestionOption,
   SurveyQuestionType,
   UserInfoField,
 } from '@/components/survey/types'
-import { Button } from '@/ui-components/button'
-import { Card } from '@/ui-components/card'
-import { Divider } from '@/ui-components/divider'
-import { Field, Fieldset, Label, Legend } from '@/ui-components/fieldset'
-import { Heading } from '@/ui-components/heading'
-import { Input } from '@/ui-components/input'
-import { Radio, RadioField, RadioGroup } from '@/ui-components/radio'
-import { Text } from '@/ui-components/text'
+import { useAuth } from '@/hooks'
+import { AuthAPI, UpdateProfileRequest } from '@/lib/api/auth.api'
+import { SurveyAPI } from '@/lib/api/survey.api'
+import { Card, Spinner } from '@/ui'
+import {
+  Button,
+  Divider,
+  Field,
+  Fieldset,
+  Heading,
+  Input,
+  Label,
+  Legend,
+  Radio,
+  RadioField,
+  RadioGroup,
+  Text,
+} from '@/ui-kit'
 import { LightBulbIcon } from '@heroicons/react/16/solid'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
-import { useAuth } from '../auth/AuthContext'
-import { User } from '../auth/types'
+
+export const userInfoFields: UserInfoField[] = [
+  {
+    name: 'first_name',
+    label: 'First Name',
+    type: FieldType.TEXT,
+    required: true,
+  },
+  {
+    name: 'last_name',
+    label: 'Last Name',
+    type: FieldType.TEXT,
+    required: true,
+  },
+  {
+    name: 'age',
+    label: 'Age',
+    type: FieldType.NUMBER,
+    required: true,
+  },
+  {
+    name: 'sex',
+    label: 'Sex',
+    type: FieldType.RADIO,
+    required: true,
+    options: [Sex.MALE, Sex.FEMALE, Sex.OTHER],
+  },
+]
 
 interface SurveyClientProps {
   userInfoFields?: UserInfoField[]
-  surveyData: SurveyData
+  surveyData: Survey
 }
 
 interface UserInfoFormProps {
   userInfoFields: UserInfoField[]
   user: User
-  onSubmit: (userInfo: User) => void
+  onNext: () => void
 }
 
-function UserInfoForm({ userInfoFields, user, onSubmit }: UserInfoFormProps) {
+function UserInfoForm({ userInfoFields, user, onNext }: UserInfoFormProps) {
   const [userInfo, setUserInfo] = useState<User>(user)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const handleUserInfoSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (userInfo.first_name && userInfo.last_name && userInfo.age && userInfo.sex) {
-      // TODO: save this to backend
-      onSubmit(userInfo)
-    }
-  }
+  const handleUserInfoSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault()
+      if (userInfo.first_name && userInfo.last_name && userInfo.age && userInfo.sex) {
+        userInfo.age = Number(userInfo.age)
+        try {
+          setIsSubmitting(true)
+          await AuthAPI.updateMyProfile(userInfo as UpdateProfileRequest)
+          onNext()
+        } catch (error) {
+          setError('Failed to update profile')
+          console.error('Error updating user profile:', error)
+        } finally {
+          setIsSubmitting(false)
+        }
+      }
+    },
+    [userInfo]
+  )
 
   return (
     <Card className="mx-auto max-w-md">
@@ -108,12 +160,20 @@ function UserInfoForm({ userInfoFields, user, onSubmit }: UserInfoFormProps) {
             </Fieldset>
           ))}
 
+        {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+
         <Button
           type="submit"
           className="w-full py-3 text-lg"
           disabled={!userInfoFields.every((field) => field.required && Boolean(userInfo[field.name as keyof User]))}
         >
-          Continue
+          {isSubmitting ? (
+            <>
+              <Spinner /> Saving...{' '}
+            </>
+          ) : (
+            'Continue'
+          )}
         </Button>
       </form>
     </Card>
@@ -128,7 +188,7 @@ function SurveyQuestionForm({
 }: {
   question: SurveyQuestion
   answer: SurveyQuestionOption[]
-  onAnswerSubmit: (questionId: string, answer: SurveyQuestionOption[]) => void
+  onAnswerSubmit: (questionId: string, answer: SurveyQuestionOption[]) => Promise<void>
   onCancel: () => void
 }) {
   const [selectedAnswer, setSelectedAnswer] = useState<SurveyQuestionOption[]>([...answer])
@@ -147,7 +207,7 @@ function SurveyQuestionForm({
       <div className="mb-6">
         <Text className="mb-6 text-gray-700"> Question {question.id}</Text>
         <Heading level={2} className="mb-4 text-lg font-semibold text-gray-900">
-          {question.text}
+          {question.question}
         </Heading>
       </div>
 
@@ -166,7 +226,7 @@ function SurveyQuestionForm({
                 className="flex cursor-pointer items-center rounded-lg border border-gray-200 px-2 hover:bg-gray-50"
               >
                 <Radio value={option.id.toString()} />
-                <Label className="p-2 pl-3">{option.text}</Label>
+                <Label className="p-2 pl-3">{option.option}</Label>
               </RadioField>
             ))}
           </RadioGroup>
@@ -197,7 +257,7 @@ function SurveyQuestionForm({
   )
 }
 
-export default function Survey({ userInfoFields, surveyData }: SurveyClientProps) {
+export default function SurveyComponent({ userInfoFields, surveyData }: SurveyClientProps) {
   const { user } = useAuth()
   const router = useRouter()
   const [shouldRenderUserInfoForm] = useState<boolean>(
@@ -213,15 +273,40 @@ export default function Survey({ userInfoFields, surveyData }: SurveyClientProps
   const [currentQuestion, setCurrentQuestion] = useState<SurveyQuestion | null>(questions[currentQuestionIndex] || null)
 
   const [answers, setAnswers] = useState<Record<string, SurveyQuestionOption[]>>({})
+  const [surveyTakenId, setSurveyTakenId] = useState<string | null>(null)
 
-  const handleAnswerSubmit = (questionId: string, value: SurveyQuestionOption[]) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: value }))
-    nextQuestion()
+  const handleAnswerSubmit = async (questionId: string, value: SurveyQuestionOption[]) => {
+    try {
+      // Ensure survey is started before submitting the first answer
+      let startedId = surveyTakenId
+      if (!startedId) {
+        startedId = await SurveyAPI.startSurvey(surveyData.id)
+        setSurveyTakenId(startedId)
+      }
+
+      const optionIds = value.map((o) => o.id).filter((id): id is number => typeof id === 'number')
+      await SurveyAPI.submitAnswer({
+        survey_taken_id: startedId,
+        question_id: Number(questionId),
+        option_ids: optionIds,
+      })
+
+      setAnswers((prev) => ({ ...prev, [questionId]: value }))
+
+      const isLast = currentQuestionIndex >= questions.length - 1
+      if (isLast) {
+        handleStartWorkout()
+      } else {
+        nextQuestion()
+      }
+    } catch (error) {
+      console.error('Failed to submit survey answer', error)
+    }
   }
 
   const nextQuestion = useCallback(() => {
     const nextQuestion = questions[currentQuestionIndex + 1]
-    console.log('nextQuestion', nextQuestion?.text)
+    console.log('nextQuestion', nextQuestion?.question)
     if (nextQuestion) {
       setCurrentQuestionIndex(currentQuestionIndex + 1)
       setCurrentQuestion(nextQuestion)
@@ -236,65 +321,10 @@ export default function Survey({ userInfoFields, surveyData }: SurveyClientProps
     router.push('/workout')
   }
 
-  // const handleBack = () => {
-  //   if (!surveyConfig) return
-
-  //   if (currentStep === 'user-info') return
-
-  //   const currentQuestionId = parseInt(currentStep.replace('question-', ''))
-  //   const currentQuestionIndex = surveyConfig.questions.findIndex((q) => q.id === currentQuestionId)
-
-  //   if (currentQuestionIndex === 0) {
-  //     setCurrentStep('user-info')
-  //   } else {
-  //     const previousQuestion = surveyConfig.questions[currentQuestionIndex - 1]
-  //     setCurrentStep(`question-${previousQuestion.id}`)
-  //   }
-  // }
-
-  // const renderComplete = () => {
-  //   if (!surveyConfig) {
-  //     return <div>Loading...</div>
-  //   }
-
-  //   return (
-  //     <Card className="mx-auto max-w-md p-6 text-center">
-  //       <div className="mb-6">
-  //         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-  //           <svg className="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-  //             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-  //           </svg>
-  //         </div>
-  //         <Heading level={2} className="mb-2 text-xl font-semibold text-gray-900">
-  //           {surveyConfig.completionMessage.title}
-  //         </Heading>
-  //         <Text className="text-gray-600">{surveyConfig.completionMessage.message}</Text>
-  //       </div>
-
-  //       <Button onClick={handleStartWorkout} className="w-full py-3 text-lg">
-  //         {surveyConfig.completionMessage.ctaText}
-  //       </Button>
-  //     </Card>
-  //   )
-  // }
-
-  // // Helper function to check if current step is a question
-  // const isQuestionStep = (step: SurveyStep): step is `question-${number}` => {
-  //   return step.startsWith('question-')
-  // }
-
-  // // Get current question ID from step
-  // const getCurrentQuestionId = (): number | null => {
-  //   if (isQuestionStep(currentStep)) {
-  //     return parseInt(currentStep.replace('question-', ''))
-  //   }
-  //   return null
-  // }
-
   return (
     <div className="space-y-6 py-10">
       {shouldRenderUserInfoForm && !currentQuestion && userInfoFields && user && (
-        <UserInfoForm userInfoFields={userInfoFields} user={user} onSubmit={() => nextQuestion()} />
+        <UserInfoForm userInfoFields={userInfoFields} user={user} onNext={nextQuestion} />
       )}
 
       {currentQuestion && (

@@ -1,29 +1,20 @@
-import { Card } from "@/ui-components/card";
-import { Text } from "@/ui-components/text";
-import { Heading } from "@/ui-components/heading";
+import { Card, Heading, Text } from '@/ui-kit'
 
 export default function AdminDashboard() {
   return (
     <div className="space-y-8">
-      <div className="text-center py-8">
-        <Heading level={1} className="text-3xl font-bold text-gray-900 mb-4">
+      <div className="py-8 text-center">
+        <Heading level={1} className="mb-4 text-3xl font-bold text-gray-900">
           Admin Dashboard
         </Heading>
-        <Text className="text-lg text-gray-600">
-          Manage users, content, and system settings
-        </Text>
+        <Text className="text-lg text-gray-600">Manage users, content, and system settings</Text>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer">
+        <Card className="cursor-pointer p-6 transition-shadow hover:shadow-lg">
           <div className="flex items-center space-x-4">
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <svg
-                className="w-6 h-6 text-blue-600"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
+              <svg className="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -36,22 +27,15 @@ export default function AdminDashboard() {
               <Heading level={3} className="font-semibold text-gray-900">
                 User Management
               </Heading>
-              <Text className="text-sm text-gray-600">
-                Manage user accounts and permissions
-              </Text>
+              <Text className="text-sm text-gray-600">Manage user accounts and permissions</Text>
             </div>
           </div>
         </Card>
 
-        <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer">
+        <Card className="cursor-pointer p-6 transition-shadow hover:shadow-lg">
           <div className="flex items-center space-x-4">
-            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <svg
-                className="w-6 h-6 text-green-600"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
+              <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -64,22 +48,15 @@ export default function AdminDashboard() {
               <Heading level={3} className="font-semibold text-gray-900">
                 Content Management
               </Heading>
-              <Text className="text-sm text-gray-600">
-                Manage spiritual content and resources
-              </Text>
+              <Text className="text-sm text-gray-600">Manage spiritual content and resources</Text>
             </div>
           </div>
         </Card>
 
-        <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer">
+        <Card className="cursor-pointer p-6 transition-shadow hover:shadow-lg">
           <div className="flex items-center space-x-4">
-            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-              <svg
-                className="w-6 h-6 text-purple-600"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100">
+              <svg className="h-6 w-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -92,19 +69,15 @@ export default function AdminDashboard() {
               <Heading level={3} className="font-semibold text-gray-900">
                 Reports & Analytics
               </Heading>
-              <Text className="text-sm text-gray-600">
-                View usage statistics and insights
-              </Text>
+              <Text className="text-sm text-gray-600">View usage statistics and insights</Text>
             </div>
           </div>
         </Card>
       </div>
 
       <div className="text-center">
-        <Text className="text-gray-500">
-          Admin functionality is currently under development.
-        </Text>
+        <Text className="text-gray-500">Admin functionality is currently under development.</Text>
       </div>
     </div>
-  );
+  )
 }

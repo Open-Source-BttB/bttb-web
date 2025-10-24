@@ -6,8 +6,8 @@ import { INSTRUCTIONS, TOOLS } from './config'
 
 import { ChatAPI } from '@/api/chat.api'
 import { MemoryAPI } from '@/api/memory.api'
-import { useAuth } from '@/auth'
 import { UserMemory } from '@/data/memory'
+import { useAuth } from '@/hooks'
 import { ChatMessage, ConversationMode } from '../types'
 import { BASE_URL, VOICE_MODEL } from './consts'
 
