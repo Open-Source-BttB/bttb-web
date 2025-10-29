@@ -158,10 +158,11 @@ export default function VoiceChat({
 
       userMemoryRef.current = userMemory
       systemPromptRef.current = prompt.prompt
-      conversationMessagesRef.current = conversationMessages.map((msg) => ({
-        role: msg.role,
-        content: msg.content,
-      }))
+      // TOFIX: conversationMessages is of type Item[], not ChatMessage[]
+      // conversationMessagesRef.current = conversationMessages.map((msg) => ({
+      //   role: msg.role,
+      //   content: msg.content,
+      // }))
 
       const sessionToken = session.client_secret.value
 

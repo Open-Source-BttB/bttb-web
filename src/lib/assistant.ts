@@ -3,12 +3,6 @@ import useConversationStore from '@/stores/useConversationStore'
 import { SSEData } from './api/api'
 import { ChatAPI } from './api/chat.api'
 
-const normalizeAnnotation = (annotation: any): Annotation => ({
-  ...annotation,
-  fileId: annotation.file_id ?? annotation.fileId,
-  containerId: annotation.container_id ?? annotation.containerId,
-})
-
 export interface ContentItem {
   type: 'input_text' | 'output_text' | 'refusal' | 'output_audio'
   annotations?: Annotation[]
@@ -64,9 +58,6 @@ export const processMessages = async () => {
 
   let assistantMessageContent = ''
   let assistantReasoningSummaryContent = ''
-  let functionArguments = ''
-  // For streaming MCP tool call arguments
-  let mcpArguments = ''
 
   // record when the request is sent (before streaming begins)
   const requestStart = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()

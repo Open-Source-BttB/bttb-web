@@ -5,7 +5,6 @@ import { SessionRestore } from '@/components/auth'
 import { Agent } from '@/components/chat/types'
 import { AgentAPI } from '@/lib/api/agent.api'
 import { AxiosError } from 'axios'
-import Link from 'next/link'
 
 interface Props {
   params: {

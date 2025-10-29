@@ -6,9 +6,9 @@ import { getLoginErrorMessage } from '@/lib/utils/error-messages'
 import { Banner, Spinner } from '@/ui'
 import { Button, Field, Heading, Input, Label, Strong, Text } from '@/ui-kit'
 import { useSearchParams } from 'next/navigation'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 
-export default function LoginPage() {
+function LoginContent() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [email, setEmail] = useState('')
@@ -26,12 +26,8 @@ export default function LoginPage() {
     setIsLoading(true)
     setError(null)
     try {
-      const result = await AuthAPI.requestMagicLink(email)
-      // if (result.success) {
+      await AuthAPI.requestMagicLink(email)
       setSubmitted(true)
-      // } else {
-      // setError(result.message)
-      // }
     } catch (error) {
       setError('An unexpected error occurred')
     } finally {
@@ -92,5 +88,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-gray-500">Loading...</div>}>
+      <LoginContent />
+    </Suspense>
   )
 }

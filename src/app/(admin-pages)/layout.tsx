@@ -1,5 +1,3 @@
-import { Header } from '@/components/Header'
-
 interface AdminPagesLayoutProps {
   children: React.ReactNode
 }

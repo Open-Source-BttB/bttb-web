@@ -1,5 +1,4 @@
 import { AuthState, Sex, User } from '@/auth/types'
-import { userData } from '@/data/user'
 import { AxiosError } from 'axios'
 import { cache } from 'react'
 import { api } from './api'

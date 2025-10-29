@@ -1,6 +1,5 @@
 import Assistant from '@/components/chat/assistant'
 import { ChatPageSkeleton } from '@/components/skeletons/ChatPageSkeleton'
-import { Spinner } from '@/components/ui'
 import { Suspense } from 'react'
 
 interface Props {
