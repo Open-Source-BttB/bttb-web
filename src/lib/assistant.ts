@@ -59,7 +59,7 @@ export interface ChatInput {
 export type Item = MessageItem | ToolCallItem | ReasoningItem
 
 export const processMessages = async () => {
-  const { chatMessages, chatInput, setChatMessages, setAssistantLoading, conversationId } =
+  const { chatMessages, chatInput, setChatMessages, setAssistantLoading, setAssistantStreaming, conversationId } =
     useConversationStore.getState()
 
   let assistantMessageContent = ''
@@ -95,6 +95,7 @@ export const processMessages = async () => {
     switch (event) {
       case 'response.completed':
         console.log('::::::::::::::: response.completed: ', data)
+        setAssistantStreaming(false)
         break
 
       case 'response.output_text.delta':
@@ -105,6 +106,7 @@ export const processMessages = async () => {
           }
           assistantMessageContent += partial
           captureTimeToFirstByte()
+          setAssistantStreaming(true)
         }
 
         {
@@ -186,6 +188,7 @@ export const processMessages = async () => {
         }
         setChatMessages([...chatMessages])
         setAssistantLoading(false)
+        setAssistantStreaming(false)
         break
     }
 

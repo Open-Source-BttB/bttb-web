@@ -3,11 +3,23 @@ import { api } from './api'
 
 interface CreateConversationRequest {
   name: string
-  agentId: string
+  agent_id: string
+  metadata?: {
+    workout?: {
+      id: string
+      selectedYoutubeIds: string[]
+    }
+  }
 }
 
 interface UpdateConversationRequest {
   name?: string
+  metadata?: {
+    workout?: {
+      id: string
+      selectedYoutubeIds: string[]
+    }
+  }
 }
 
 interface SendMessageRequest {
@@ -54,10 +66,7 @@ export const ConversationAPI = {
    */
   createConversation: async (data: CreateConversationRequest): Promise<ChatConversation> => {
     try {
-      const response = await api.post<ChatConversation>(`/conversations`, {
-        name: data.name,
-        agent_id: data.agentId,
-      })
+      const response = await api.post<ChatConversation>(`/conversations`, data)
       return response
     } catch (error) {
       console.error('Error creating conversation:', error)

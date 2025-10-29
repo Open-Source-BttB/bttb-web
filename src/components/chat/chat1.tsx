@@ -3,7 +3,7 @@
 import { useAuth } from '@/hooks'
 import { Item, MessageItem } from '@/lib/assistant'
 import useConversationStore from '@/stores/useConversationStore'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { UserPreferences } from '../auth/types'
 import { PulsingDots } from '../ui'
 import Message from './message'
@@ -25,8 +25,10 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage, onRetryMessage, onApp
   const agentId = 'agent-1'
   const { user } = useAuth()
 
+  const userInteractionRef = useRef<boolean>(false)
+
   const itemsEndRef = useRef<HTMLDivElement>(null)
-  const { isAssistantLoading } = useConversationStore()
+  const { isAssistantLoading, isAssistantStreaming } = useConversationStore()
   const [selectedMode, setSelectedMode] = useState<ChatMode | null>(() => {
     try {
       const preferences = user?.preferences
@@ -38,15 +40,9 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage, onRetryMessage, onApp
   })
   const [isModeModalOpen, setIsModeModalOpen] = useState(false)
 
-  useEffect(() => {
-    if (isAssistantLoading) {
-      scrollRef.current = false
-      scrollToBottom()
-    }
-  }, [isAssistantLoading])
-
   const scrollToBottom = () => {
-    itemsEndRef.current?.scrollIntoView({ behavior: 'instant' })
+    itemsEndRef.current?.scrollIntoView({ behavior: isAssistantStreaming || isAssistantLoading ? 'smooth' : 'instant' })
+    scrollRef.current = true
   }
 
   const handleSelectMode = useCallback(
@@ -66,8 +62,25 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage, onRetryMessage, onApp
   const scrollRef = useRef<boolean>(false)
   useEffect(() => {
     if (items.length === 0 || scrollRef.current) return
-    scrollRef.current = true
     scrollToBottom()
+  }, [items])
+
+  useEffect(() => {
+    if (isAssistantLoading) {
+      userInteractionRef.current = true
+    }
+  }, [isAssistantLoading])
+
+  useEffect(() => {
+    scrollRef.current = false
+  }, [isAssistantStreaming])
+
+  const isLastItemAssistant = useMemo(() => {
+    return (
+      items.length > 0 &&
+      items[items.length - 1].type === 'message' &&
+      (items[items.length - 1] as MessageItem).role === 'assistant'
+    )
   }, [items])
 
   return (
@@ -78,7 +91,10 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage, onRetryMessage, onApp
           <div className="container mx-auto max-w-4xl px-2 py-4">
             <div className="flex flex-col space-y-4">
               {items.map((item, index) => (
-                <div key={index} className={`${index === items.length - 1 ? 'h-[calc(100vh-200px)]' : ''}`}>
+                <div
+                  key={index}
+                  className={`${index === items.length - 1 && isLastItemAssistant && userInteractionRef.current ? 'chat-window-height' : ''}`}
+                >
                   {item.type === 'reasoning' ? (
                     <Reasoning message={item} />
                   ) : item.type === 'tool_call' ? (

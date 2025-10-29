@@ -3,7 +3,7 @@ import SurveySkeleton from '@/components/skeletons/survey-skeleton'
 import WorkoutSkeleton from '@/components/skeletons/workout-skeleton'
 
 export default function SkeletonPage() {
-  //   return <WorkoutSkeleton />
+  // return <WorkoutSkeleton />
   //   return <SurveySkeleton />
   return <ChatPageSkeleton />
 }

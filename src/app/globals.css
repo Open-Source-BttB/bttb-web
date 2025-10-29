@@ -67,3 +67,10 @@
 .dark * {
   scrollbar-color: rgb(55 65 81) rgb(31 41 55); /* gray-700 gray-800 */
 }
+
+.chat-window-height {
+  height: calc(100vh - 200px);
+  > div {
+      padding-bottom: 2rem;
+  }
+}

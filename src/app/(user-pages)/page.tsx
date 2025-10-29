@@ -1,46 +1,84 @@
 import CallToAction from '@/components/auth/CallToAction'
-import { features, heroContent, type Feature } from '@/data'
-import { Card } from '@/ui'
-import { Heading, Text } from '@/ui-kit'
+import { EnvironmentIndicator } from '@/components/EnvironmentIndicator'
+import Footer from '@/components/Footer'
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-4">
-      {/* Hero Section */}
-      <section className="py-8 text-center">
-        <Heading level={1} className="mb-4 text-3xl font-bold text-gray-900">
+    <div className="w-full">
+      {/* Intro Text (Full Width) */}
+      {/* <section className="w-full px-4 py-14 text-center">
+        <div className="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-balance text-gray-900 sm:text-5xl">
           {heroContent.title}
-        </Heading>
-        <Text className="mx-auto mb-6 max-w-2xl text-lg text-gray-600">{heroContent.description}</Text>
-      </section>
+        </div>
+        <div className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-pretty text-gray-700 sm:text-xl">
+          {heroContent.description}
+        </div>
+      </section> */}
 
-      <CallToAction />
-
-      {/* Features Section */}
-      <section className="space-y-16 py-8">
-        {features.map((feature: Feature) => (
-          <div key={feature.id} className="flex flex-col items-center gap-8 text-center">
-            <Card className={`${feature.theme.background} p-8`}>
-              <div className={`h-32 w-32 ${feature.theme.iconBg} flex items-center justify-center rounded-full`}>
-                <svg
-                  className={`h-16 w-16 ${feature.icon.color}`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon.svgPath} />
-                </svg>
-              </div>
-            </Card>
-            <div className="max-w-2xl">
-              <Heading level={3} className="mb-4 text-2xl font-bold text-gray-900">
-                {feature.title}
-              </Heading>
-              <Text className="leading-relaxed text-gray-600">{feature.description}</Text>
-            </div>
+      {/* CTA Section - full-width hero style */}
+      <section className="relative isolate overflow-hidden bg-white px-6 py-20 text-center sm:py-28 lg:px-8 dark:bg-gray-900">
+        <div className="mx-auto max-w-3xl">
+          <div className="text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl dark:text-white">
+            Boost your spiritual rhythm. Start your daily workout today.
           </div>
-        ))}
+          <div className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-gray-700 dark:text-gray-300">
+            Short, focused prompts help you pause, reflect, and apply Scripture. Join in and build a sustainable daily
+            habit.
+          </div>
+          <div className="mt-10 flex w-full items-center justify-center">
+            <CallToAction variant="hero" />
+          </div>
+        </div>
+        <svg
+          viewBox="0 0 1024 1024"
+          aria-hidden="true"
+          className="absolute top-1/2 left-1/2 -z-10 size-256 -translate-x-1/2 mask-[radial-gradient(closest-side,white,transparent)]"
+        >
+          <circle r={512} cx={512} cy={512} fill="url(#cta-grad)" fillOpacity="0.7" />
+          <defs>
+            <radialGradient id="cta-grad">
+              <stop stopColor="#0d2850" />
+              <stop offset={0.7} stopColor="#274472" />
+              <stop offset={1} stopColor="#456fa0" />
+            </radialGradient>
+          </defs>
+        </svg>
       </section>
+
+      {/* Alternating full-width sections: text, image, text, image */}
+      <section className="w-full px-4 py-12 text-center">
+        <div className="mb-3 text-3xl font-bold text-gray-900 sm:text-4xl">Find Daily Encouragement</div>
+        <div className="mx-auto max-w-2xl text-lg leading-8 text-gray-700 sm:text-xl">
+          Build a steady rhythm of reflection and Scripture. Short, focused prompts help you slow down, pray, and apply
+          timeless truth to everyday life.
+        </div>
+      </section>
+
+      <section className="w-full">
+        <img
+          src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1920&auto=format&fit=crop"
+          alt="Bible and journal on table"
+          className="h-[48vh] w-full object-cover"
+        />
+      </section>
+
+      <section className="w-full px-4 py-12 text-center">
+        <div className="mb-3 text-3xl font-bold text-gray-900 sm:text-4xl">Grow In Community</div>
+        <div className="mx-auto max-w-2xl text-lg leading-8 text-gray-700 sm:text-xl">
+          Stay connected and encouraged. Track your progress, return daily, and keep moving forward—one simple step at a
+          time.
+        </div>
+      </section>
+
+      <section className="w-full">
+        <img
+          src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1920&auto=format&fit=crop"
+          alt="Quiet morning devotional"
+          className="h-[48vh] w-full object-cover"
+        />
+      </section>
+      <EnvironmentIndicator />
+      <Footer />
     </div>
   )
 }

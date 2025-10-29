@@ -2,8 +2,11 @@ import { Survey } from '@/components/survey/types'
 import { api } from './api'
 
 export const SurveyAPI = {
-  getFullSurvey: async (surveyId: string): Promise<Survey> => {
-    const path = `/surveys/${surveyId}/full`
+  getFullSurvey: async (surveyId: string, isAlias: boolean = false): Promise<Survey> => {
+    let path = `/surveys/${surveyId}/full`
+    if (isAlias) {
+      path += `?is_alias=true`
+    }
     try {
       const response = await api.get<Survey>(path)
       console.log('survey', response)

@@ -22,34 +22,34 @@ export default function WorkoutSkeleton() {
   return (
     <div className="max-w-ful mx-auto sm:max-w-2xl">
       <div className="animate-pulse">
-        {/* Header + Video */}
-        <div className="sticky top-0 z-10 bg-gradient-to-r from-blue-600 to-indigo-600 pb-4 text-white">
+        {/* Header */}
+        {/* <div className="sticky top-0 z-10 bg-gradient-to-r from-gray-400 to-gray-200 pb-4 text-white">
           <div className="px-6 py-4">
             <Heading level={2} className="text-2xl font-semibold text-white">
               &nbsp;
             </Heading>
             <div className="mt-2 h-6 w-1/3 rounded bg-white/30" />
           </div>
-          <div className="mx-6 aspect-video w-auto rounded-lg bg-black/30" />
-        </div>
+        </div> */}
 
         {/* Steps */}
-        <div className="mx-auto max-w-3xl space-y-4 p-6">
-          {/* Description */}
-          <div className="space-y-2">
-            <Bar className="w-full" />
-            <Bar className="w-5/6" />
-            <Bar className="w-2/3" />
-          </div>
+        <div className="mx-auto max-w-3xl py-12">
+          {/* Step selector skeleton */}
+          <Card className="space-y-6 p-8 shadow-lg">
+            <div className="space-y-2">
+              <Bar className="h-6 w-1/3" />
+              <Bar className="w-2/3" />
+            </div>
 
-          <div className="space-y-3">
-            <StepSkeleton />
-            <StepSkeleton />
-            <StepSkeleton />
-          </div>
+            <div className="space-y-3">
+              <StepSkeleton />
+              <StepSkeleton />
+              <StepSkeleton />
+            </div>
 
-          <Card className="mt-6 border border-green-100 bg-green-50/60 p-5">
-            <Bar className="mx-auto h-5 w-1/2" />
+            <div className="flex justify-end">
+              <div className="h-10 w-36 rounded bg-gray-300" />
+            </div>
           </Card>
         </div>
       </div>

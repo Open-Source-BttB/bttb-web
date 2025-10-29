@@ -1,4 +1,5 @@
-import { Card, Heading, Text } from '@/ui-kit'
+import { Card } from '@/components/ui'
+import { Heading, Text } from '@/ui-kit'
 
 export default function AdminDashboard() {
   return (
@@ -7,7 +8,7 @@ export default function AdminDashboard() {
         <Heading level={1} className="mb-4 text-3xl font-bold text-gray-900">
           Admin Dashboard
         </Heading>
-        <Text className="text-lg text-gray-600">Manage users, content, and system settings</Text>
+        <Text className="text-lg text-gray-600">Manage agents and system settings</Text>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -25,9 +26,9 @@ export default function AdminDashboard() {
             </div>
             <div>
               <Heading level={3} className="font-semibold text-gray-900">
-                User Management
+                Agents Management
               </Heading>
-              <Text className="text-sm text-gray-600">Manage user accounts and permissions</Text>
+              <Text className="text-sm text-gray-600">Manage agents and their settings</Text>
             </div>
           </div>
         </Card>

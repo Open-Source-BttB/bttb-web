@@ -1,5 +1,6 @@
 import Assistant from '@/components/chat/assistant'
 import { ChatPageSkeleton } from '@/components/skeletons/ChatPageSkeleton'
+import { Spinner } from '@/components/ui'
 import { Suspense } from 'react'
 
 interface Props {
@@ -22,7 +23,7 @@ export default async function ConversationPage({ params }: { params: Promise<Pro
   // }
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col bg-white dark:bg-gray-900">
+    <div className="flex h-[calc(100vh-60px)] flex-col bg-white dark:bg-gray-900">
       <div className="relative flex-1 bg-gray-50 dark:bg-gray-900">
         {/* <Chat conversationId="1" agentId="1" messages={chatMessages} /> */}
         <Suspense fallback={<ChatPageSkeleton />}>

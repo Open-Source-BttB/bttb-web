@@ -7,8 +7,8 @@ interface AdminPagesLayoutProps {
 export default function Layout({ children }: AdminPagesLayoutProps) {
   return (
     <div className="mx-auto w-full bg-white dark:bg-zinc-900 dark:ring-zinc-300/20">
-      <Header />
-      <main className="pt-16">{children}</main>
+      {/* <Header /> */}
+      <main>{children}</main>
     </div>
   )
 }

@@ -205,7 +205,7 @@ function SurveyQuestionForm({
   return (
     <Card className="mx-auto max-w-md">
       <div className="mb-6">
-        <Text className="mb-6 text-gray-700"> Question {question.id}</Text>
+        <Text className="mb-6 text-gray-700"> Question {question.order_index}</Text>
         <Heading level={2} className="mb-4 text-lg font-semibold text-gray-900">
           {question.question}
         </Heading>

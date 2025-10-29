@@ -8,14 +8,15 @@ interface ConversationState {
   chatMessages: Item[]
   chatInput: ChatInput
   isAssistantLoading: boolean
+  isAssistantStreaming: boolean
   conversationId: string
   setConversationId: (id: string) => void
   setChatInput: (input: ChatInput) => void
   setChatMessages: (items: Item[]) => void
   addChatMessage: (item: Item) => void
   setAssistantLoading: (loading: boolean) => void
+  setAssistantStreaming: (streaming: boolean) => void
   rawSet: (state: any) => void
-  resetConversation: () => void
 }
 
 const introMessageItem: MessageItem = {
@@ -32,14 +33,12 @@ const useConversationStore = create<ConversationState>((set) => ({
   setConversationId: (id) => set({ conversationId: id }),
   setChatInput: (input) => set({ chatInput: input }),
   isAssistantLoading: false,
-  setChatMessages: (items) => set({ chatMessages: items }),
-  addChatMessage: (item) => set((state) => ({ chatMessages: [...state.chatMessages, item] })),
-  setAssistantLoading: (loading) => set({ isAssistantLoading: loading }),
+  isAssistantStreaming: false,
+  setAssistantStreaming: (streaming: boolean) => set({ isAssistantStreaming: streaming ?? false }),
+  setChatMessages: (items: Item[]) => set({ chatMessages: items }),
+  addChatMessage: (item: Item) => set((state) => ({ chatMessages: [...state.chatMessages, item] })),
+  setAssistantLoading: (loading: boolean) => set({ isAssistantLoading: loading }),
   rawSet: set,
-  resetConversation: () =>
-    set(() => ({
-      chatMessages: [introMessageItem],
-    })),
 }))
 
 export default useConversationStore

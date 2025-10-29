@@ -72,7 +72,11 @@ export default function Assistant({ conversationId }: AssistantProps) {
       setAssistantLoading(true)
       const chatItems = await ChatAPI.getMessages(conversationId)
       setAssistantLoading(false)
-      setChatMessages([introMessageItem, ...chatItems])
+      if (chatItems.length === 0) {
+        setChatMessages([introMessageItem])
+      } else {
+        setChatMessages(chatItems)
+      }
     }
     loadInitialMessages()
   }, [])

@@ -8,7 +8,11 @@ import { EnvelopeIcon } from '@heroicons/react/24/outline'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-export default function CallToAction() {
+interface CallToActionProps {
+  variant?: 'default' | 'hero'
+}
+
+export default function CallToAction({ variant = 'default' }: CallToActionProps) {
   const router = useRouter()
   const { isAuthenticated } = useAuth()
   const [email, setEmail] = useState('')
@@ -32,6 +36,13 @@ export default function CallToAction() {
   }
 
   if (isAuthenticated) {
+    if (variant === 'hero') {
+      return (
+        <div className="text-center">
+          <Button href="/workout">{authenticatedContent.ctaTitle}</Button>
+        </div>
+      )
+    }
     return (
       //   <div className="mx-auto max-w-md rounded-2xl border border-gray-400 bg-white/10 p-6 backdrop-blur-sm dark:border-gray-600 dark:bg-gray-800/10">
       //     <p className="mb-4 text-gray-700 dark:text-gray-300">Welcome back! Continue with RALLYSITE.ai</p>
@@ -56,6 +67,42 @@ export default function CallToAction() {
     )
   }
 
+  if (variant === 'hero') {
+    return (
+      <div className="mx-auto w-full max-w-xl text-center">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Field>
+            <InputGroup>
+              <EnvelopeIcon className="h-5 w-5" />
+              <Input
+                name="email"
+                type="email"
+                placeholder="Enter your email address"
+                aria-label="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+            </InputGroup>
+
+            {error && <ErrorMessage className="text-left">{error}</ErrorMessage>}
+
+            <Button type="submit" className="mt-3" disabled={isLoading || !email.trim()}>
+              {isLoading ? (
+                <div className="flex items-center gap-2">
+                  <Spinner /> Sending...
+                </div>
+              ) : (
+                nonAuthenticatedContent.ctaTitle
+              )}
+            </Button>
+          </Field>
+        </form>
+      </div>
+    )
+  }
+
   return (
     <Card className="mx-auto max-w-md border-2 border-gray-200 bg-white p-6">
       <div className="text-center">
@@ -63,8 +110,6 @@ export default function CallToAction() {
           {nonAuthenticatedContent.title}
         </Heading>
         <Text className="mb-6 text-gray-600">{nonAuthenticatedContent.description}</Text>
-
-        {/* {error && <Banner message={error} variant="error" className="my-2" />} */}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <Field>

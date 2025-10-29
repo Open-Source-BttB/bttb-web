@@ -8,12 +8,28 @@ import { SurveyAPI } from '@/lib/api/survey.api'
 import { AxiosError } from 'axios'
 import { Suspense } from 'react'
 
-export default async function SurveyPage() {
+interface SurveyPageProps {
+  searchParams?: {
+    alias?: string
+    id?: string
+  }
+}
+
+export default async function SurveyPage({ searchParams }: SurveyPageProps) {
   let surveyData: Survey | null = null
   let unauthorized = false
 
+  const alias = searchParams?.alias
+  const id = searchParams?.id
+
   try {
-    surveyData = await SurveyAPI.getFullSurvey('25710695-1603-4a49-8042-eec725d720b6')
+    if (alias) {
+      surveyData = await SurveyAPI.getFullSurvey(alias, true)
+    } else if (id) {
+      surveyData = await SurveyAPI.getFullSurvey(id, false)
+    } else {
+      throw new Error('Missing required query: provide alias or id')
+    }
   } catch (error) {
     if ((error as AxiosError)?.response?.status === 401) {
       unauthorized = true

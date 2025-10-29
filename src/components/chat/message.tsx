@@ -1,6 +1,6 @@
 'use client'
 
-import { MessageItem, processMessages } from '@/lib/assistant'
+import { MessageItem } from '@/lib/assistant'
 import useConversationStore from '@/stores/useConversationStore'
 import { AlertTriangle, RotateCcw } from 'lucide-react'
 import React from 'react'

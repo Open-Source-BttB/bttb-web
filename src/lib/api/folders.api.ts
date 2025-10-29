@@ -24,9 +24,14 @@ export const FoldersAPI = {
   },
 
   // List folder content (folders + conversations)
-  listFolderContent: async (agentId: string, parentId: string | null = null): Promise<FolderContent> => {
+  listFolderContent: async (
+    agentId: string,
+    parentId: string | null = null,
+    isAlias: boolean = false
+  ): Promise<FolderContent> => {
     const params = new URLSearchParams()
     if (parentId) params.set('parent_id', parentId)
+    if (isAlias) params.set('is_alias', 'true')
     const path = `/agents/${agentId}/conversations?${params.toString()}`
     try {
       const data = await api.get<FolderContent>(path)

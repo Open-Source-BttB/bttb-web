@@ -21,6 +21,7 @@ import {
   Text,
 } from '@/ui-kit'
 
+import logoIcon from '@/app/logo_icon.png'
 import {
   ArrowRightEndOnRectangleIcon,
   Bars3Icon,
@@ -32,6 +33,7 @@ import {
 } from '@heroicons/react/16/solid'
 import clsx from 'clsx'
 import { useTheme } from 'next-themes'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 // import { SunDimIcon, MoonIcon } from "lucide-react";
@@ -111,7 +113,7 @@ export function Header() {
     },
     {
       label: 'Survey',
-      href: '/survey',
+      href: '/survey?alias=spiritual-checkup',
       icon: ShieldCheckIcon,
     },
     {
@@ -121,7 +123,7 @@ export function Header() {
     },
     {
       label: 'Your History',
-      href: '/conversations',
+      href: '/conversations?agent_alias=librarian',
       icon: ChatBubbleBottomCenterTextIcon,
     },
     {},
@@ -164,10 +166,15 @@ export function Header() {
     >
       <div className="relative flex grow basis-0 items-center">
         <Link href="/" className="flex items-center space-x-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-400">
-            <span className="text-sm font-bold text-white">B</span>
-          </div>
-          <Text className="text-xl font-bold text-gray-900">bttb.ai</Text>
+          <Image
+            src={logoIcon}
+            alt="bttb.ai logo"
+            width={(logoIcon as any).width}
+            height={(logoIcon as any).height}
+            className="h-8 w-auto"
+            priority
+          />
+          {/* <Text className="text-xl font-bold text-gray-900">bttb.ai</Text> */}
         </Link>
       </div>
 
