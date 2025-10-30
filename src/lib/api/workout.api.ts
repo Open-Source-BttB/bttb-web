@@ -48,4 +48,28 @@ export const WorkoutAPI = {
       throw error
     }
   },
+
+  processYoutubePlaylist: async (playlistId: string): Promise<string> => {
+    try {
+      const res = await api.post<any>('/wytprocess', { playlist_id: playlistId })
+      const id: string | undefined = res?.playlist?.id
+      if (!id) {
+        throw new Error('Invalid /wytprocess response: missing id')
+      }
+      return id
+    } catch (error) {
+      console.error('Error processing YouTube playlist:', { playlistId, error })
+      throw error
+    }
+  },
+
+  assignWorkoutToDate: async (date: string, data: { name: string; wyt_playlist_id: string }): Promise<any> => {
+    try {
+      const res = await api.post<any>(`/workout/${date}`, data)
+      return res
+    } catch (error) {
+      console.error('Error assigning workout to date:', { date, error })
+      throw error
+    }
+  },
 }
