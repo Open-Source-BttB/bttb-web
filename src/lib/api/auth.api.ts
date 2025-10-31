@@ -99,7 +99,10 @@ export const AuthAPI = {
   updateMyProfile: async (data: UpdateProfileRequest): Promise<User | null> => {
     try {
       const response = await api.patch<User>(`/user/me`, data)
-      return response
+      return {
+        ...response,
+        role: { is_admin: false },
+      }
     } catch (error) {
       console.error('Error updating user profile:', error)
       throw error

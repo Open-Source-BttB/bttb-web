@@ -46,7 +46,7 @@ function LoginContent() {
 
         <div className="rounded-2xl border border-gray-500/60 bg-white/10 p-8 backdrop-blur-sm dark:border-gray-700/60 dark:bg-gray-800/10">
           <div className="p-8">
-            <Heading className="mb-8 text-center">Welcome to RallySite.ai</Heading>
+            <Heading className="mb-8 text-center">Welcome</Heading>
 
             {submitted && !error ? (
               <div className="rounded-xl border border-gray-200/60 bg-gray-50/50 p-6 text-center dark:border-gray-700/60 dark:bg-gray-800/50">

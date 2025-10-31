@@ -44,17 +44,6 @@ export default function CallToAction({ variant = 'default' }: CallToActionProps)
       )
     }
     return (
-      //   <div className="mx-auto max-w-md rounded-2xl border border-gray-400 bg-white/10 p-6 backdrop-blur-sm dark:border-gray-600 dark:bg-gray-800/10">
-      //     <p className="mb-4 text-gray-700 dark:text-gray-300">Welcome back! Continue with RALLYSITE.ai</p>
-      //     <Link
-      //       href="/workout"
-      //       className="flex max-w-sm items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 font-semibold text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
-      //     >
-      //       Continue to Workout
-      //       <ArrowRight className="h-5 w-5" />
-      //     </Link>
-      //   </div>
-
       <Card className="mx-auto max-w-md border-blue-200 bg-blue-50 p-6">
         <div className="text-center">
           <Heading level={2} className="mb-3 text-xl font-semibold text-blue-900">

@@ -107,11 +107,6 @@ export function Header() {
       icon: UsersIcon,
     },
     {
-      label: 'Settings',
-      href: '/admin',
-      icon: Cog6ToothIcon,
-    },
-    {
       label: 'Survey',
       href: '/survey?alias=spiritual-checkup',
       icon: ShieldCheckIcon,
@@ -125,6 +120,12 @@ export function Header() {
       label: 'Your History',
       href: '/conversations?agent_alias=librarian',
       icon: ChatBubbleBottomCenterTextIcon,
+    },
+    {},
+    {
+      label: 'Admin Settings',
+      href: '/admin',
+      icon: Cog6ToothIcon,
     },
     {},
     {

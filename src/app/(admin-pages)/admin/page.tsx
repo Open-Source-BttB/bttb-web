@@ -1,5 +1,6 @@
 import { Card } from '@/components/ui'
 import { Heading, Text } from '@/ui-kit'
+import Link from 'next/link'
 
 export default function AdminDashboard() {
   return (
@@ -11,27 +12,29 @@ export default function AdminDashboard() {
         <Text className="text-lg text-gray-600">Manage agents and system settings</Text>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="cursor-pointer p-6 transition-shadow hover:shadow-lg">
-          <div className="flex items-center space-x-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
-              <svg className="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
-                />
-              </svg>
+      <div className="grid gap-6 px-6 md:grid-cols-2 lg:grid-cols-3">
+        <Link href="/agents" className="block">
+          <Card className="cursor-pointer p-6 transition-shadow hover:shadow-lg">
+            <div className="flex items-center space-x-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
+                <svg className="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <Heading level={3} className="font-semibold text-gray-900">
+                  Agents Management
+                </Heading>
+                <Text className="text-sm text-gray-600">Manage agents and their settings</Text>
+              </div>
             </div>
-            <div>
-              <Heading level={3} className="font-semibold text-gray-900">
-                Agents Management
-              </Heading>
-              <Text className="text-sm text-gray-600">Manage agents and their settings</Text>
-            </div>
-          </div>
-        </Card>
+          </Card>
+        </Link>
 
         <Card className="cursor-pointer p-6 transition-shadow hover:shadow-lg">
           <div className="flex items-center space-x-4">
