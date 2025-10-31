@@ -117,13 +117,6 @@ const getStepCardClasses = (step?: WorkoutStep) => {
   return defaultClasses
 }
 
-const getStepStatusLabel = (step: WorkoutStep) => {
-  if (step.isCompleted) return 'Completed'
-  if (!step.isSelected) return 'Skipped'
-  if (step.isCurrent) return 'Playing now'
-  return 'Queued'
-}
-
 function useDescription(description?: string) {
   const [expanded, setExpanded] = useState(false)
 
@@ -139,10 +132,11 @@ function useDescription(description?: string) {
 }
 
 export default function WorkoutComponent({ plan }: WorkoutProps) {
+  const { agent_id: librarianAgentId, workout, playlist } = plan
   const { steps, toggleSelection, activateSelection, markComplete } = useWorkoutSession(plan.steps)
 
   const [isStarted, setIsStarted] = useState(false)
-  const [chatWithLibrarian, setChatWithLibrarian] = useState(true)
+  const [chatWithLibrarian, setChatWithLibrarian] = useState(!!librarianAgentId)
   const convoCreatedRef = useRef(false)
   const router = useRouter()
 
@@ -161,19 +155,18 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
   )
 
   const startChat = useCallback(async () => {
-    const librarianAgentId = process.env.NEXT_PUBLIC_LIBRARIAN_AGENT_ID || '6ac69369-116c-4a28-85df-6abde4c04d2e'
     if (!librarianAgentId) {
       convoCreatedRef.current = true
       return
     }
     try {
-      const name = `Chat With Librarian · ${plan.workout.name}`
+      const name = `Chat With Librarian · ${workout.name}`
       const convo = await ConversationAPI.createConversation({
         name,
         agent_id: librarianAgentId,
         metadata: {
           workout: {
-            id: plan.workout.id,
+            id: workout.id,
             selectedYoutubeIds: steps.filter((step) => step.isSelected).map((step) => step.youtubeId),
           },
         },
@@ -184,7 +177,7 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
       convoCreatedRef.current = true
       // swallow; keep the completion card
     }
-  }, [plan.workout.name, router, steps])
+  }, [workout.name, workout.id, router, steps])
 
   useEffect(() => {
     if (!isStarted) return
@@ -224,7 +217,6 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
       }
 
       const ytVideoId = currentStep.youtubeId
-      const workoutId = plan.workout.id
       // Avoid duplicate posts for the same milestone per video
       const sentMilestonesKey = `${ytVideoId}::sent`
       const sentMilestones: Set<VideoPlayerEvent> = (window as any)[sentMilestonesKey] || new Set()
@@ -247,7 +239,7 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
           if (milestone === 'ready' || milestone === 'pause') return
 
           await WorkoutAPI.postProgress({
-            workout_id: workoutId,
+            workout_id: workout.id,
             yt_video_id: ytVideoId,
             event: eventMap[milestone],
           })
@@ -282,7 +274,7 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
           break
       }
     },
-    [currentStep, plan.workout.id]
+    [currentStep, workout.id]
   )
 
   if (!isStarted) {
@@ -291,7 +283,7 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
         <StepSelector
           steps={steps}
           onChange={toggleSelection}
-          includeChatWithLibrarian
+          includeChatWithLibrarian={!!librarianAgentId}
           chatSelected={chatWithLibrarian}
           onToggleChat={setChatWithLibrarian}
         />
@@ -304,11 +296,11 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
       <div className="sticky top-0 z-20 flex flex-col bg-gradient-to-r from-orange-500 to-orange-400 text-white">
         <div className="h-[60px] max-h-[60px] min-h-[60px] px-6 py-4">
           <h4 className="overflow-hidden text-xl/8 font-bold text-ellipsis whitespace-nowrap text-white">
-            {plan.playlist.title}
+            {playlist.title}
           </h4>
         </div>
         <VideoPlayer
-          title={currentStep?.videoTitle ?? plan.playlist.title}
+          title={currentStep?.videoTitle ?? playlist.title}
           videoId={currentStep?.youtubeId ?? ''}
           autoPlay
           //   muted
@@ -361,9 +353,6 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
               <div className={`px-4 py-2 transition ${getStepCardClasses()}`}>
                 <div className="flex flex-col gap-1">
                   <div className="relative">
-                    {/* <span className="absolute top-0 right-0">
-                      <Badge color="blue">Coming Up</Badge>
-                    </span> */}
                     <div className="flex items-center gap-2 font-semibold">
                       <ChatBubbleLeftIcon className="h-4 w-4 text-zinc-400" aria-hidden="true" />
                       {`${steps.length + 1}. Chat with Librarian`}

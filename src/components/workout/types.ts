@@ -43,4 +43,5 @@ export type WorkoutPlan = {
   workout: Workout
   playlist: Playlist
   steps: WorkoutStep[]
+  agent_id: string
 }
