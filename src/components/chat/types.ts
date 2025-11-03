@@ -125,7 +125,7 @@ export type Memory = {
 export type BaseModeProps = {
   conversationId: string
   agentId: string
-  onSendText: (text: string) => Promise<void> | void
+  onSendText: (text: string, wasAddedToChat?: boolean) => Promise<void> | void
   assistantMessage?: string | null
   setAssistantMessage?: (message: string | null) => void
   // Optional hooks for voice-chat incremental save flows

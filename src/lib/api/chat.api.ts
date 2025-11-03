@@ -198,29 +198,97 @@ export const ChatAPI = {
     }
   },
 
+  /**
+   * Stream speech-to-text over SSE with delta/done/error events
+   */
+  speechToTextStream: (
+    data: { audio: Blob; conversation_id: string; agent_id: string },
+    handlers: {
+      onDelta?: (text: string) => void
+      onDone?: (text: string, language?: string) => void
+      onError?: (error: string) => void
+    }
+  ): { abort: () => void } => {
+    let aborted = false
+
+    ;(async () => {
+      try {
+        const form = new FormData()
+        const type = (data.audio.type || 'audio/webm').split(';')[0]
+        const subtype = (type.split('/')[1] || 'webm').split(';')[0]
+        const filename = `audio.${subtype}`
+        form.append('audio', data.audio, filename)
+        form.append('conversation_id', data.conversation_id)
+        form.append('agent_id', data.agent_id)
+
+        await api.streamForm('/audio/transcriptions/stream', form, {}, (evt) => {
+          if (aborted) return
+          const eventType = evt.event || ''
+          const payload = evt.data || {}
+          switch (eventType) {
+            case 'delta':
+              handlers.onDelta?.(payload?.text || '')
+              break
+            case 'done':
+              handlers.onDone?.(payload?.text || '', payload?.language)
+              break
+            case 'error':
+              handlers.onError?.(payload?.message || 'Unknown transcription error')
+              break
+            default:
+              if (typeof payload?.text === 'string') {
+                handlers.onDelta?.(payload.text)
+              }
+              break
+          }
+        })
+      } catch (err: any) {
+        if (aborted) return
+        handlers.onError?.(err?.message || 'Transcription stream error')
+      }
+    })()
+
+    return {
+      abort: () => {
+        aborted = true
+      },
+    }
+  },
+
   textToSpeech: async (data: {
     text: string
-    conversation_id: string
-    agent_id: string
-  }): Promise<Blob | ArrayBuffer> => {
+    voice?: string
+    format?: 'wav' | 'mp3'
+    speed?: number
+    accent?: string
+    emotional_range?: string
+    intonation?: string
+    impressions?: string
+    tone?: string
+    whispering?: boolean
+  }): Promise<Blob> => {
     try {
-      // const response = await api.post(
-      //   '/text-to-speech',
-      //   { text: data.text, conversation_id: data.conversation_id, agent_id: data.agent_id },
-      //   {
-      //     responseType: 'arraybuffer', // Get raw binary data
-      //     headers: {
-      //       'Content-Type': 'application/json',
-      //       Accept: 'audio/mpeg',
-      //     },
-      //   }
-      // )
-
-      const response = await new Promise<Blob>((resolve) =>
-        setTimeout(() => resolve(createDummyTextToSpeechResponse(data.text)), 1200)
-      )
-
-      return response
+      const payload = {
+        voice: 'alloy',
+        format: 'wav',
+        speed: 1.0,
+        accent: 'General American',
+        emotional_range: 'warm and friendly',
+        intonation: 'natural with slight emphasis on key words',
+        impressions: 'confident and helpful',
+        tone: 'conversational',
+        whispering: false,
+        ...data,
+      }
+      const accept = payload.format === 'mp3' ? 'audio/mpeg' : 'audio/wav'
+      const arrayBuffer = await api.post<ArrayBuffer>('/audio/tts/stream', payload, {
+        responseType: 'arraybuffer',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: accept,
+        },
+      })
+      return new Blob([arrayBuffer], { type: accept })
     } catch (error) {
       console.error('Error converting text to speech:', error)
       throw error

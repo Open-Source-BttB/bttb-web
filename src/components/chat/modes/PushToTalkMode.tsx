@@ -1,25 +1,66 @@
 'use client'
 
 import SpeechToText from '@/components/chat/voice/SpeechToText'
-import { Volume1, Volume2, X } from 'lucide-react'
+import SpokenResponsePlayer, { SpokenResponsePlayerHandle } from '@/components/chat/voice/SpokenResponsePlayer'
+import STTButtonV2 from '@/components/chat/voice/stt-button-v2'
+import useConversationStore from '@/stores/useConversationStore'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { BaseModeProps } from '../types'
+import PlayPauseButton from '../voice/play-pause-button'
 
 type Props = BaseModeProps & {
   speakBack: boolean // true -> speak AI response; false -> text only
 }
 
-export default function PushToTalk({
-  conversationId,
-  agentId,
-  onSendText,
-  assistantMessage,
-  onOpenChangeMode,
-  speakBack,
-}: Props) {
-  console.log('---- speakBack', speakBack)
+export default function PushToTalk({ conversationId, agentId, onSendText, onOpenChangeMode, speakBack }: Props) {
+  const { upsertStreamingUserMessage, clearStreamingUserMessageIfEmpty, setSpokenPlayerRef, setSpeakBackEnabled } =
+    useConversationStore()
+  const userAccumRef = useRef<string>('')
+  const spokenRef = useRef<SpokenResponsePlayerHandle | null>(null)
+  const [_, setIsVoicePlaying] = useState(false)
+
+  useEffect(() => {
+    setSpokenPlayerRef(spokenRef as unknown as React.RefObject<SpokenResponsePlayerHandle>)
+    setSpeakBackEnabled(speakBack)
+    return () => setSpokenPlayerRef(null)
+  }, [setSpokenPlayerRef, speakBack])
+
+  const onTranscriptionDelta = useCallback(
+    (delta: string) => {
+      if (!delta) return
+      userAccumRef.current += delta
+      upsertStreamingUserMessage(userAccumRef.current)
+    },
+    [upsertStreamingUserMessage]
+  )
+
+  const onTranscriptionDone = useCallback(
+    (finalText: string) => {
+      const text = (finalText || userAccumRef.current || '').trim()
+      if (text) {
+        upsertStreamingUserMessage(text)
+        onSendText(text, true)
+      } else {
+        clearStreamingUserMessageIfEmpty()
+      }
+      userAccumRef.current = ''
+    },
+    [upsertStreamingUserMessage, onSendText, clearStreamingUserMessageIfEmpty]
+  )
+
+  const onTranscriptionError = useCallback(
+    (_err: string) => {
+      // On error, clear empty streaming bubble if present
+      userAccumRef.current = ''
+      clearStreamingUserMessageIfEmpty()
+    },
+    [clearStreamingUserMessageIfEmpty]
+  )
+
+  console.log('speakBack', speakBack)
+
   return (
     <div className="relative w-full overflow-hidden rounded-3xl bg-white px-2 pb-14 shadow-sm ring-1 ring-gray-200 @[480px]:px-3 dark:bg-[#303030] dark:ring-gray-700">
-      {/* Bottom action bar */}
       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-2 @[480px]:p-2">
         <button
           type="button"
@@ -32,122 +73,36 @@ export default function PushToTalk({
         <SpeechToText
           conversationId={conversationId}
           agentId={agentId}
-          toggleRecording={() => {}}
-          onTranscriptionComplete={(transcription) => {
-            if (transcription?.trim()) onSendText(transcription.trim())
-          }}
-          aiResponse={speakBack ? assistantMessage || undefined : undefined}
-          onAiResponseProcessed={() => {}}
+          onTranscriptionDelta={onTranscriptionDelta}
+          onTranscriptionDone={onTranscriptionDone}
+          onTranscriptionError={onTranscriptionError}
           isSoundEnabled={speakBack}
         >
-          {({
-            isRecording,
-            isProcessing,
-            isHoldMode,
-            isPlayingResponse,
-            isSoundEnabled,
-            audioLevel,
-            onMouseDown,
-            onMouseUp,
-            onClick,
-            onTouchStart,
-            onTouchEnd,
-            cancelRecording,
-          }) => {
-            const baseClasses =
-              'h-10 px-5 rounded-full text-sm font-medium flex items-center transition-colors relative select-none'
-            const stateClass = isProcessing
-              ? 'bg-blue-500 text-white'
-              : isRecording
-                ? isHoldMode
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-red-600 text-white'
-                : 'bg-green-500 hover:bg-green-600 text-white'
-            const label = isProcessing
-              ? 'Processing…'
-              : isRecording
-                ? isHoldMode
-                  ? 'Talk'
-                  : 'Stop Talking'
-                : 'Push To Talk'
-
-            return (
-              <button
-                type="button"
-                onMouseDown={onMouseDown}
-                onMouseUp={onMouseUp}
-                onClick={onClick}
-                onTouchStart={onTouchStart}
-                onTouchEnd={onTouchEnd}
-                disabled={isProcessing}
-                className={`${baseClasses} ${stateClass}`}
-                style={{ minWidth: 170 }}
+          {(args) => (
+            <div className="flex items-center">
+              <STTButtonV2
+                {...args}
+                onMouseDown={(e) => {
+                  if (speakBack) spokenRef.current?.stopSpeaking()
+                  args.onMouseDown(e)
+                }}
+                onTouchStart={(e) => {
+                  if (speakBack) spokenRef.current?.stopSpeaking()
+                  args.onTouchStart(e)
+                }}
               >
-                <span className="relative z-10 flex h-10 flex-1 items-center gap-2">
-                  {/* Speak-back left icon + vertical pipe separator */}
-                  {isSoundEnabled && (
-                    <>
-                      <span className="relative mr-1 flex items-center justify-center">
-                        {isPlayingResponse ? (
-                          <>
-                            <style>
-                              {`@keyframes volumePulse {
-                                    0% { transform: scale(1); opacity: 1; }
-                                    50% { transform: scale(1.25); opacity: 0.85; }
-                                    100% { transform: scale(1); opacity: 1; }
-                                  }`}
-                            </style>
-                            <Volume2
-                              fill="currentColor"
-                              className={`h-5 w-5 ${isProcessing ? 'text-white/80' : 'text-white'}`}
-                              style={{
-                                animation: 'volumePulse 1s cubic-bezier(0.4,0,0.2,1) infinite',
-                                transition: 'transform 0.2s',
-                              }}
-                            />
-                          </>
-                        ) : (
-                          <Volume1 className={`h-4 w-4 ${isProcessing ? 'text-white/80' : 'text-white'}`} />
-                        )}
-                      </span>
-                      <span className="mx-1 w-px self-stretch bg-white/30" />
-                    </>
-                  )}
-                  <span className="flex-1">{label}</span>
-                  {isRecording && audioLevel > 12 && (
-                    <>
-                      <style>{`@keyframes btnWave{0%,100%{transform:scaleY(0.3)}50%{transform:scaleY(1)}} @keyframes talkWave{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}`}</style>
-                      <span className="ml-1 flex h-4 items-end gap-0.5">
-                        {[1.6, 2.9, 3.3, 2.9, 1.6].map((factor, i) => (
-                          <span
-                            key={i}
-                            className="w-0.5 rounded-full bg-white/90"
-                            style={{
-                              height: `${Math.max(2, Math.min(16, (audioLevel / 255) * 16 * factor))}px`,
-                              animation: `btnWave ${0.45 + i * 0.05}s ease-in-out infinite`,
-                            }}
-                          />
-                        ))}
-                      </span>
-                    </>
-                  )}
-                  {!isHoldMode && isRecording && (
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        cancelRecording()
-                      }}
-                      className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/30 hover:bg-white/50"
-                    >
-                      {' '}
-                      <X className="h-3 w-3" />{' '}
-                    </span>
-                  )}
-                </span>
-              </button>
-            )
-          }}
+                {speakBack && (
+                  <PlayPauseButton
+                    onTogglePlayPause={(pause) =>
+                      pause ? spokenRef.current?.pauseSpeaking() : spokenRef.current?.resumeSpeaking()
+                    }
+                  />
+                )}
+              </STTButtonV2>
+            </div>
+          )}
         </SpeechToText>
+        {speakBack && <SpokenResponsePlayer ref={spokenRef} onPlayingChange={setIsVoicePlaying} />}
       </div>
     </div>
   )

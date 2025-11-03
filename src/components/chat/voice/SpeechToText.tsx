@@ -1,14 +1,16 @@
 'use client'
 
 import { ChatAPI } from '@/api/chat.api'
-import { Check, Loader2, Mic, MicOff, Radio, Volume2, VolumeX, X } from 'lucide-react'
+import { Loader2, Mic, MicOff, Radio, Volume2, VolumeX, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import STTButtonDefault from './stt-button-default'
 
 interface SpeechToTextProps {
   conversationId: string
   agentId: string
-  toggleRecording: (isRecording: boolean) => void
-  onTranscriptionComplete?: (transcription: string) => void
+  onTranscriptionDelta?: (text: string) => void
+  onTranscriptionDone?: (text: string, language?: string) => void
+  onTranscriptionError?: (error: string) => void
   aiResponse?: string
   onAiResponseProcessed?: () => void
   isSoundEnabled?: boolean
@@ -41,8 +43,9 @@ interface SpeechToTextState {
 export default function SpeechToText({
   conversationId,
   agentId,
-  toggleRecording,
-  onTranscriptionComplete,
+  onTranscriptionDelta,
+  onTranscriptionDone,
+  onTranscriptionError,
   aiResponse,
   onAiResponseProcessed,
   isSoundEnabled: isSoundEnabledProps,
@@ -266,11 +269,7 @@ export default function SpeechToText({
 
       setState((prev) => ({ ...prev, isGeneratingAudio: true }))
       try {
-        const audioBlob = await ChatAPI.textToSpeech({
-          text,
-          conversation_id: conversationId,
-          agent_id: agentId,
-        })
+        const audioBlob = await ChatAPI.textToSpeech({ text })
 
         console.log('Response from TTS:', audioBlob)
 
@@ -278,7 +277,7 @@ export default function SpeechToText({
         let finalBlob: Blob
         if (audioBlob instanceof Blob) {
           finalBlob = audioBlob
-        } else if (audioBlob instanceof ArrayBuffer) {
+        } else if ((audioBlob as unknown) instanceof ArrayBuffer) {
           finalBlob = new Blob([audioBlob], { type: 'audio/mpeg' })
         } else {
           console.error('Unexpected response type:', typeof audioBlob)
@@ -427,49 +426,62 @@ export default function SpeechToText({
 
       setState((prev) => ({ ...prev, isProcessing: true, isPlayingResponse: false }))
       try {
-        // Step 1: Transcribe audio
-        const transcribedData = await ChatAPI.speechToText({
-          audio: audioBlob,
-          conversation_id: conversationId,
-          agent_id: agentId,
+        await new Promise<void>((resolve) => {
+          const suspiciousPhrases = [
+            'share this video',
+            'subscribe',
+            'like and subscribe',
+            'follow us',
+            'social media',
+            '📢',
+            '🎥',
+            '👍',
+            '🔔',
+          ]
+
+          let accumulated = ''
+
+          ChatAPI.speechToTextStream(
+            {
+              audio: audioBlob,
+              conversation_id: conversationId,
+              agent_id: agentId,
+            },
+            {
+              onDelta: (text) => {
+                accumulated += text
+                onTranscriptionDelta?.(text)
+              },
+              onDone: (text, language) => {
+                const lowerText = text?.toLowerCase?.() || ''
+                const isSuspicious = suspiciousPhrases.some((phrase) => lowerText.includes(phrase.toLowerCase()))
+                if (isSuspicious && averageAudioLevel < 20) {
+                  console.log('Detected suspicious transcription with low audio level, skipping:', text)
+                  setState((prev) => ({ ...prev, isProcessing: false }))
+                  resolve()
+                  return
+                }
+                onTranscriptionDone?.(text, language)
+                setState((prev) => ({ ...prev, isProcessing: false }))
+                resolve()
+              },
+              onError: (err) => {
+                console.error('Error in transcription stream:', err)
+                onTranscriptionError?.(err)
+                setState((prev) => ({ ...prev, isProcessing: false }))
+                resolve()
+              },
+            }
+          )
         })
-
-        // Additional check: if the transcribed text seems like a false positive
-        const suspiciousPhrases = [
-          'share this video',
-          'subscribe',
-          'like and subscribe',
-          'follow us',
-          'social media',
-          '📢',
-          '🎥',
-          '👍',
-          '🔔',
-        ]
-
-        const lowerText = transcribedData?.text.toLowerCase()
-        const isSuspicious = suspiciousPhrases.some((phrase) => lowerText.includes(phrase.toLowerCase()))
-
-        if (isSuspicious && averageAudioLevel < 20) {
-          console.log('Detected suspicious transcription with low audio level, skipping:', transcribedData.text)
-          setState((prev) => ({ ...prev, isProcessing: false }))
-          return
-        }
-
-        // Send transcription to parent component
-        if (onTranscriptionComplete) {
-          onTranscriptionComplete(transcribedData?.text || '')
-        }
       } catch (error) {
         console.error('Error in transcription:', error)
+        onTranscriptionError?.(error instanceof Error ? error.message : 'Transcription error')
       } finally {
-        setState((prev) => ({
-          ...prev,
-          isProcessing: false,
-        }))
+        setState((prev) => ({ ...prev, isProcessing: false }))
       }
     },
-    [onTranscriptionComplete, averageAudioLevel]
+    [onTranscriptionDelta, onTranscriptionDone, onTranscriptionError, averageAudioLevel]
   )
 
   const startRecording = useCallback(
@@ -506,8 +518,6 @@ export default function SpeechToText({
         audioLevelSamples.current = []
         setAverageAudioLevel(0)
 
-        if (toggleRecording) toggleRecording(true)
-
         // Start audio level detection
         return detectAudioLevel(stream)
       } catch (error) {
@@ -521,7 +531,7 @@ export default function SpeechToText({
         }))
       }
     },
-    [detectAudioLevel, toggleRecording]
+    [detectAudioLevel]
   )
 
   const stopRecording = useCallback(
@@ -541,7 +551,9 @@ export default function SpeechToText({
 
           if (shouldProcess) {
             // Process the recorded audio
-            const audioBlob = new Blob(audioChunks, { type: 'audio/wav' })
+            const recordedMime = mediaRecorder.mimeType || 'audio/webm'
+            const normalizedMime = recordedMime.split(';')[0] || 'audio/webm'
+            const audioBlob = new Blob(audioChunks, { type: normalizedMime })
             await processInputAudio(audioBlob)
           }
 
@@ -560,10 +572,9 @@ export default function SpeechToText({
         if (detectAudioLevelRef.current) {
           detectAudioLevelRef.current.stop()
         }
-        if (toggleRecording) toggleRecording(false)
       })
     },
-    [mediaRecorder, state.isRecording, audioStream, audioChunks, processInputAudio, toggleRecording]
+    [mediaRecorder, state.isRecording, audioStream, audioChunks, processInputAudio]
   )
 
   const handleMouseDown = useCallback(
@@ -777,54 +788,17 @@ export default function SpeechToText({
             }),
         })
       ) : (
-        <button
-          type="button"
+        <STTButtonDefault
+          isRecording={state.isRecording}
+          isProcessing={state.isProcessing}
+          isHoldMode={state.isHoldMode}
+          audioLevel={audioLevel}
           onMouseDown={handleMouseDown}
           onMouseUp={handleMouseUp}
           onClick={handleClick}
-          onContextMenu={handleContextMenu}
-          onDragStart={handleDragStart}
-          draggable={false}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          onTouchCancel={handleTouchEnd}
-          disabled={state.isProcessing}
-          className={`flex h-10 w-10 flex-shrink-0 items-center justify-center ${
-            state.isProcessing
-              ? 'bg-blue-500 hover:bg-blue-600'
-              : state.isRecording
-                ? state.isHoldMode
-                  ? 'animate-pulse bg-blue-500 hover:bg-blue-600'
-                  : 'bg-red-500 hover:bg-red-600'
-                : 'bg-blue-500 hover:bg-blue-600'
-          } relative touch-manipulation rounded-full text-white transition-all duration-200 select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50`}
-          style={{ touchAction: 'manipulation' }}
-        >
-          {state.isProcessing ? (
-            <Loader2 className="pointer-events-none h-5 w-5 animate-spin" />
-          ) : state.isRecording ? (
-            state.isHoldMode ? (
-              <Radio className="pointer-events-none h-5 w-5 animate-pulse" />
-            ) : (
-              <MicOff className="pointer-events-none h-5 w-5" />
-            )
-          ) : (
-            <Mic className="pointer-events-none h-5 w-5" />
-          )}
-
-          {state.isRecording && !state.isCancelled && (
-            <div className="pointer-events-none absolute inset-0 rounded-full">
-              <div
-                className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-blue-400"
-                style={{
-                  opacity: audioLevel / 255,
-                  animationDuration: '1s',
-                  animationIterationCount: 'infinite',
-                }}
-              />
-            </div>
-          )}
-        </button>
+        />
       )}
 
       {/* Default cancel and sound toggle are only shown when no custom children are provided */}

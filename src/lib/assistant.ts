@@ -53,8 +53,18 @@ export interface ChatInput {
 export type Item = MessageItem | ToolCallItem | ReasoningItem
 
 export const processMessages = async () => {
-  const { chatMessages, chatInput, setChatMessages, setAssistantLoading, setAssistantStreaming, conversationId } =
-    useConversationStore.getState()
+  const {
+    chatMessages,
+    chatInput,
+    setChatMessages,
+    setAssistantLoading,
+    setAssistantStreaming,
+    conversationId,
+    spokenPlayerRef,
+    speakBackEnabled,
+  } = useConversationStore.getState()
+
+  const player = spokenPlayerRef?.current
 
   let assistantMessageContent = ''
   let assistantReasoningSummaryContent = ''
@@ -87,6 +97,9 @@ export const processMessages = async () => {
       case 'response.completed':
         console.log('::::::::::::::: response.completed: ', data)
         setAssistantStreaming(false)
+        if (speakBackEnabled && player) {
+          player.flush()
+        }
         break
 
       case 'response.output_text.delta':
@@ -98,6 +111,9 @@ export const processMessages = async () => {
           assistantMessageContent += partial
           captureTimeToFirstByte()
           setAssistantStreaming(true)
+          if (speakBackEnabled && player) {
+            player.addDelta(partial)
+          }
         }
 
         {
@@ -180,6 +196,7 @@ export const processMessages = async () => {
         setChatMessages([...chatMessages])
         setAssistantLoading(false)
         setAssistantStreaming(false)
+        if (player) player.reset()
         break
     }
 

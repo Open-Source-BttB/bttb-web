@@ -71,7 +71,6 @@ function StepSelector({
 
           {includeChatWithLibrarian && (
             <>
-              <Divider />
               <CheckboxField>
                 <Checkbox
                   name="chat-with-librarian"
@@ -80,7 +79,7 @@ function StepSelector({
                   onChange={(checked) => onToggleChat && onToggleChat(checked)}
                   aria-label={`${chatSelected ? 'Deselect' : 'Select'} Chat With Librarian`}
                 />
-                <Label>Chat With Librarian</Label>
+                <Label>{`Step ${steps.length + 1} · Chat with Librarian`}</Label>
                 <Description>Finish with a guided chat about your session.</Description>
               </CheckboxField>
             </>
@@ -344,7 +343,7 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
                     )}
                     {`${index + 1}. ${step.videoTitle}`}
                   </div>
-                  <div className="text-xs text-gray-400">{step.videoDescription}</div>
+                  {/* <div className="text-xs text-gray-400">{step.videoDescription}</div> */}
                 </div>
               </div>
             ))}

@@ -21,7 +21,7 @@ export default function Assistant({ conversationId }: AssistantProps) {
     introMessageItem,
   } = useConversationStore()
 
-  const handleSendMessage = async (message: string) => {
+  const handleSendMessage = async (message: string, wasAddedToChat: boolean = false) => {
     message = message.trim()
     if (!message) return
 
@@ -33,7 +33,9 @@ export default function Assistant({ conversationId }: AssistantProps) {
 
     try {
       setAssistantLoading(true)
-      addChatMessage(userItem)
+      if (!wasAddedToChat) {
+        addChatMessage(userItem)
+      }
       setChatInput({ text: message })
       await processMessages()
     } catch (error) {

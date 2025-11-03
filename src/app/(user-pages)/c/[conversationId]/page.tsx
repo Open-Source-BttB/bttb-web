@@ -1,4 +1,4 @@
-import Assistant from '@/components/chat/assistant'
+import Assistant from '@/components/chat/assistant-component'
 import { ChatPageSkeleton } from '@/components/skeletons/ChatPageSkeleton'
 import { Suspense } from 'react'
 

@@ -1,8 +1,10 @@
 'use client'
 
 import SpeechToText from '@/components/chat/voice/SpeechToText'
+import SpokenResponsePlayer from '@/components/chat/voice/SpokenResponsePlayer'
+import STTButtonV1 from '@/components/chat/voice/stt-button-v1'
 import VoiceSession, { VoiceSessionState } from '@/components/chat/voice/VoiceSession'
-import { ArrowUp, ListRestart, Loader2, Mic, MicOff, Radio, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowUp, ListRestart } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BaseModeProps } from '../types'
 
@@ -50,7 +52,6 @@ export default function MultiMode({
     }
   }
 
-  console.log('voiceSessionState', voiceSessionState)
   return (
     <form onSubmit={handleSubmit} className="w-full">
       <div className="relative w-full overflow-hidden rounded-3xl bg-white px-2 pb-14 shadow-sm ring-1 ring-gray-200 @[480px]:px-3 dark:bg-[#303030] dark:ring-gray-700">
@@ -88,128 +89,10 @@ export default function MultiMode({
           {/* Center-left: Push-To-Talk cluster (volume toggle + mic button) */}
           {voiceSessionState === VoiceSessionState.Idle && (
             <div className="flex items-center gap-2">
-              <SpeechToText
-                conversationId={conversationId}
-                agentId={agentId}
-                toggleRecording={() => {}}
-                onTranscriptionComplete={(transcription) => {
-                  if (transcription?.trim()) onSendText(transcription.trim())
-                }}
-                aiResponse={assistantMessage || undefined}
-                onAiResponseProcessed={() => {}}
-                isSoundEnabled={false}
-              >
-                {({
-                  isRecording,
-                  isProcessing,
-                  isHoldMode,
-                  isPlayingResponse,
-                  audioLevel,
-                  onMouseDown,
-                  onMouseUp,
-                  onClick,
-                  onTouchStart,
-                  onTouchEnd,
-                  cancelRecording,
-                  toggleSound,
-                  isSoundEnabled,
-                }) => {
-                  // Colors: ready (green), recording (red), hold (blue w/ pulse), processing (blue)
-                  const micBgClass = isProcessing
-                    ? 'bg-blue-500 hover:bg-blue-600'
-                    : isRecording
-                      ? isHoldMode
-                        ? 'bg-blue-500 hover:bg-blue-600 animate-pulse'
-                        : 'bg-red-600 hover:bg-red-700'
-                      : 'bg-green-500 hover:bg-green-600'
-
-                  return (
-                    <div className="flex items-center gap-2">
-                      {/* Volume toggle to left of mic */}
-                      <button
-                        type="button"
-                        onClick={toggleSound}
-                        className={`flex h-6 w-6 items-center justify-center rounded-full ${
-                          isSoundEnabled
-                            ? 'bg-blue-500 text-white hover:bg-blue-600'
-                            : 'bg-gray-500 text-white hover:bg-gray-600'
-                        }`}
-                        aria-label={isSoundEnabled ? 'AI speak-back on' : 'AI speak-back off'}
-                      >
-                        {isSoundEnabled ? (
-                          <>
-                            <style>{`@keyframes mmVolumePulse{0%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.9}100%{transform:scale(1);opacity:1}}`}</style>
-                            <Volume2
-                              className="h-3 w-3"
-                              style={{
-                                animation: isPlayingResponse
-                                  ? 'mmVolumePulse 1s cubic-bezier(0.4,0,0.2,1) infinite'
-                                  : undefined,
-                                transition: 'transform .2s',
-                              }}
-                            />
-                          </>
-                        ) : (
-                          <VolumeX className="h-3 w-3" />
-                        )}
-                      </button>
-
-                      {/* Mic button (icon-only PTT) */}
-                      <button
-                        type="button"
-                        onMouseDown={onMouseDown}
-                        onMouseUp={onMouseUp}
-                        onClick={onClick}
-                        onTouchStart={onTouchStart}
-                        onTouchEnd={onTouchEnd}
-                        disabled={isProcessing}
-                        className={`flex h-14 w-14 items-center justify-center rounded-full text-white ${micBgClass} relative select-none`}
-                        aria-label={
-                          isProcessing
-                            ? 'Processing'
-                            : isRecording
-                              ? isHoldMode
-                                ? 'Hold to talk'
-                                : 'Recording'
-                              : 'Push to talk'
-                        }
-                      >
-                        {isProcessing ? (
-                          <Loader2 className="h-7 w-7 animate-spin" />
-                        ) : (
-                          <>
-                            <style>{`@keyframes mmMicPulse{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}`}</style>
-                            <span
-                              className="inline-flex"
-                              style={{
-                                animation: isRecording ? 'mmMicPulse 0.9s ease-in-out infinite' : undefined,
-                                transformOrigin: 'center',
-                              }}
-                            >
-                              {isRecording || isHoldMode ? <Radio className="h-7 w-7" /> : <Mic className="h-7 w-7" />}
-                            </span>
-                          </>
-                        )}
-                      </button>
-
-                      {/* Cancel recording */}
-                      {!isHoldMode && isRecording && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            cancelRecording()
-                          }}
-                          className="flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white hover:bg-red-700"
-                          aria-label="Cancel recording"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      )}
-                    </div>
-                  )
-                }}
+              <SpeechToText conversationId={conversationId} agentId={agentId} isSoundEnabled={false}>
+                {(args) => <STTButtonV1 {...args} />}
               </SpeechToText>
+              <SpokenResponsePlayer text={assistantMessage ?? ''} />
             </div>
           )}
 

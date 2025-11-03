@@ -307,6 +307,57 @@ class ApiClient {
     }
   }
 
+  async streamForm(
+    url: string,
+    formData: FormData,
+    config: AxiosRequestConfig | undefined,
+    onMessage: (data: SSEData) => void
+  ): Promise<void> {
+    if (isServer) {
+      throw new Error('streamForm is only supported on the client')
+    }
+
+    const finalConfig = await this.injectCookies(config)
+    const fullUrl = new URL(url, this.api.defaults.baseURL)
+
+    const headers: Record<string, string> = {
+      Accept: 'text/event-stream',
+      ...((finalConfig.headers as Record<string, string>) || {}),
+      // Do NOT set Content-Type; browser will set proper multipart boundary
+    }
+
+    const fetchInit: RequestInit = {
+      method: 'POST',
+      headers,
+      body: formData,
+      credentials: 'include',
+    }
+
+    let res: Response | null = null
+    try {
+      res = await this.fetchWithAuth(fullUrl.toString(), fetchInit as ExtendedFetchInit)
+      const contentType = res.headers.get('content-type') || ''
+
+      if (!res.ok) {
+        throw new Error(`SSE request failed: ${res.status}`)
+      }
+
+      if (!contentType.includes('text/event-stream')) {
+        // Not a stream, read once
+        const text = await res.text()
+        this.processSSEBuffer(text, onMessage)
+        return
+      }
+
+      const body = res.body as any
+      if (!body) return
+      await this.readWebStream(body, onMessage)
+    } catch (err) {
+      // Propagate
+      throw err
+    }
+  }
+
   private async fetchWithAuth(url: string, init?: ExtendedFetchInit): Promise<Response> {
     // Client-only guard; server never uses fetch path for axios-like requests
     if (isServer) return fetch(url, init as RequestInit)

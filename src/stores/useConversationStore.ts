@@ -1,3 +1,4 @@
+import { SpokenResponsePlayerHandle } from '@/components/chat/voice/SpokenResponsePlayer'
 import { INITIAL_MESSAGE } from '@/config/constants'
 import { ChatInput, Item, MessageItem } from '@/lib/assistant'
 import { create } from 'zustand'
@@ -17,6 +18,12 @@ interface ConversationState {
   setAssistantLoading: (loading: boolean) => void
   setAssistantStreaming: (streaming: boolean) => void
   rawSet: (state: any) => void
+  upsertStreamingUserMessage: (text: string) => void
+  clearStreamingUserMessageIfEmpty: () => void
+  spokenPlayerRef: React.RefObject<SpokenResponsePlayerHandle> | null
+  setSpokenPlayerRef: (ref: React.RefObject<SpokenResponsePlayerHandle> | null) => void
+  speakBackEnabled: boolean
+  setSpeakBackEnabled: (enabled: boolean) => void
 }
 
 const introMessageItem: MessageItem = {
@@ -25,7 +32,7 @@ const introMessageItem: MessageItem = {
   content: [{ type: 'output_text', text: INITIAL_MESSAGE }],
 }
 
-const useConversationStore = create<ConversationState>((set) => ({
+const useConversationStore = create<ConversationState>((set, get) => ({
   introMessageItem,
   chatMessages: [],
   chatInput: { text: '' },
@@ -39,6 +46,47 @@ const useConversationStore = create<ConversationState>((set) => ({
   addChatMessage: (item: Item) => set((state) => ({ chatMessages: [...state.chatMessages, item] })),
   setAssistantLoading: (loading: boolean) => set({ isAssistantLoading: loading }),
   rawSet: set,
+  upsertStreamingUserMessage: (text: string) => {
+    const messages = [...(get().chatMessages || [])]
+    const last = messages[messages.length - 1]
+    const isLastUser = !!last && last.type === 'message' && (last as MessageItem).role === 'user'
+    if (isLastUser) {
+      const msg = last as MessageItem
+      const contentItem = msg.content[0]
+      if (contentItem && contentItem.type === 'input_text') {
+        contentItem.text = text
+      } else {
+        msg.content = [{ type: 'input_text', text }]
+      }
+    } else {
+      const newMsg: MessageItem = {
+        type: 'message',
+        role: 'user',
+        content: [{ type: 'input_text', text }],
+      }
+      messages.push(newMsg as Item)
+    }
+    set({ chatMessages: messages })
+  },
+  clearStreamingUserMessageIfEmpty: () => {
+    // If empty, remove trailing empty user message
+    const messages = [...(get().chatMessages || [])]
+    const last = messages[messages.length - 1]
+    const isLastUser = !!last && last.type === 'message' && (last as MessageItem).role === 'user'
+    if (isLastUser) {
+      const msg = last as MessageItem
+      const contentItem = msg.content[0]
+      const text = contentItem?.text || ''
+      if (!text?.trim()) {
+        messages.pop()
+        set({ chatMessages: messages })
+      }
+    }
+  },
+  spokenPlayerRef: null,
+  setSpokenPlayerRef: (ref) => set({ spokenPlayerRef: ref }),
+  speakBackEnabled: false, // toggle from UI mode
+  setSpeakBackEnabled: (enabled: boolean) => set({ speakBackEnabled: enabled }),
 }))
 
 export default useConversationStore
