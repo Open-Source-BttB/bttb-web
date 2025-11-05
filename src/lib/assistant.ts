@@ -18,6 +18,8 @@ export interface MessageItem {
   // time to first byte in ms for assistant responses
   ttfbMs?: number
   error?: string
+  // id given by model for the message
+  item_id?: string
 }
 
 export interface ReasoningItem {
@@ -135,8 +137,6 @@ export const processMessages = async () => {
             } as MessageItem)
           }
         }
-        console.log('::::::::::::::: chatMessages: ', assistantMessageContent)
-
         setChatMessages([...chatMessages])
         setAssistantLoading(false)
         break

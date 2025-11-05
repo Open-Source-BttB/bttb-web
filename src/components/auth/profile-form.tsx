@@ -2,7 +2,7 @@
 
 import { Sex, User } from '@/components/auth/types'
 import { useAuth } from '@/hooks'
-import { AuthAPI } from '@/lib/api/auth.api'
+import { UserAPI } from '@/lib/api/user.api'
 import { Button, ErrorBanner, Field, Heading, Input, Label, Select, Text } from '@/ui-kit'
 import { useCallback, useMemo, useState } from 'react'
 
@@ -47,7 +47,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
           sex: sex === '' ? null : sex,
         }
 
-        const updated = await AuthAPI.updateMyProfile(payload)
+        const updated = await UserAPI.updateMyProfile(payload)
         if (updated) {
           setUser(updated)
           setSuccess('Profile updated successfully')

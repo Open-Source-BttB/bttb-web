@@ -16,18 +16,16 @@ export interface User {
   created_at?: string
   updated_at?: string
   role: UserRole
-  preferences?: UserPreferences
+  preferences?: UserPreference[]
 }
 
 export interface UserRole {
   is_admin: boolean
 }
 
-export interface UserPreferences {
-  theme?: string
-  language?: string
-  timezone?: string
-  chat_mode?: ChatMode
+export interface UserPreference {
+  key: string
+  value: unknown
 }
 
 export interface AuthState {

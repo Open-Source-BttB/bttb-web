@@ -49,7 +49,11 @@ export default function VoiceSession({
     }
   }, [saveVoiceChatMessage])
 
-  const onOutputTranscription = useCallback(
+  const onOutputTranscription = useCallback((_text: string) => {
+    // ignore partials; persist on done
+  }, [])
+
+  const onOutputTranscriptionDone = useCallback(
     (text: string) => {
       if (saveVoiceChatMessage) saveVoiceChatMessage(text, 'assistant')
     },
@@ -69,9 +73,11 @@ export default function VoiceSession({
     onSessionState?.(voiceChatState)
   }, [voiceChatState])
 
+  console.log('activateConversation', activateConversation)
+
   return (
     <>
-      {voiceChatState !== 'active' && (
+      {voiceChatState !== VoiceSessionState.Active && (
         <button
           type="button"
           onClick={() => setActivateConversation(true)}
@@ -79,19 +85,19 @@ export default function VoiceSession({
             verbose ? 'flex h-10 min-w-32 items-center gap-2 rounded-full bg-slate-800 px-3.5 text-sm text-white' : ''
           }`}
         >
-          <AudioVisualizerIcon isConnecting={voiceChatState === 'starting'} />
-          {verbose && <span> {voiceChatState === 'starting' ? 'Connecting...' : 'Start Session'}</span>}
+          <AudioVisualizerIcon isConnecting={voiceChatState === VoiceSessionState.Starting} />
+          {verbose && <span> {voiceChatState === VoiceSessionState.Starting ? 'Connecting...' : 'Start Session'}</span>}
         </button>
       )}
 
       {activateConversation && (
         <VoiceChat
           verbose={verbose}
-          agentId={agentId}
           conversationId={conversationId}
           onInputTranscription={onInputTranscription}
           onInputTranscriptionDone={onInputTranscriptionDone}
           onOutputTranscription={onOutputTranscription}
+          onOutputTranscriptionDone={onOutputTranscriptionDone}
           onSessionStarting={() => setVoiceChatState(VoiceSessionState.Starting)}
           onSessionActive={() => setVoiceChatState(VoiceSessionState.Active)}
           onSessionEnded={(manuallyStopped) => {

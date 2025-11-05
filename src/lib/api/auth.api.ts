@@ -46,15 +46,11 @@ export const AuthAPI = {
       // delay for 500ms
       // await new Promise((resolve) => setTimeout(resolve, 3000))
       const response = await api.get<User>('/user')
-      if (response.role) {
-        return response
-      } else {
-        return {
-          ...response,
-          role: { is_admin: false },
-        }
+      const role = response.role || { is_admin: false }
+      return {
+        ...response,
+        role,
       }
-      return response
     } catch (error) {
       console.error('NO USER. Error fetching user:', error)
       return null
@@ -92,22 +88,6 @@ export const AuthAPI = {
       }
     }
   }),
-
-  /**
-   * Update user profile
-   */
-  updateMyProfile: async (data: UpdateProfileRequest): Promise<User | null> => {
-    try {
-      const response = await api.patch<User>(`/user/me`, data)
-      return {
-        ...response,
-        role: { is_admin: false },
-      }
-    } catch (error) {
-      console.error('Error updating user profile:', error)
-      throw error
-    }
-  },
 
   /**
    * Refresh the authentication token

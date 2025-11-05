@@ -1,16 +1,15 @@
 'use client'
-import { ChatAPI } from '@/lib/api/chat.api'
 import { Item, MessageItem, processMessages } from '@/lib/assistant'
 import useConversationStore from '@/stores/useConversationStore'
 import React, { useEffect } from 'react'
-import Chat from './chat1'
+import Chat from './chat'
 
 interface AssistantProps {
   conversationId: string
-  // items: Item[]
+  chatItems: Item[]
 }
 
-export default function Assistant({ conversationId }: AssistantProps) {
+export default function Assistant({ conversationId, chatItems }: AssistantProps) {
   const {
     chatMessages,
     setChatMessages,
@@ -69,23 +68,30 @@ export default function Assistant({ conversationId }: AssistantProps) {
   }
 
   useEffect(() => {
+    // setConversationId(conversationId)
+    // const loadInitialMessages = async () => {
+    //   setAssistantLoading(true)
+    //   const chatItems = await ChatAPI.getMessages(conversationId)
+    //   setAssistantLoading(false)
+    //   if (chatItems.length === 0) {
+    //     setChatMessages([introMessageItem])
+    //   } else {
+    //     setChatMessages(chatItems)
+    //   }
+    // }
+    // loadInitialMessages()
     setConversationId(conversationId)
-    const loadInitialMessages = async () => {
-      setAssistantLoading(true)
-      const chatItems = await ChatAPI.getMessages(conversationId)
-      setAssistantLoading(false)
-      if (chatItems.length === 0) {
-        setChatMessages([introMessageItem])
-      } else {
-        setChatMessages(chatItems)
-      }
+    if (chatItems.length === 0) {
+      setChatMessages([introMessageItem])
+    } else {
+      setChatMessages(chatItems)
     }
-    loadInitialMessages()
-  }, [])
+  }, [conversationId, chatItems])
 
   return (
     <div className="h-full w-full bg-white p-4">
       <Chat
+        conversationId={conversationId}
         items={chatMessages}
         onSendMessage={handleSendMessage}
         onRetryMessage={handleRetryMessage}

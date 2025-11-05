@@ -72,7 +72,7 @@ export default function ModeSelectorModal({
         <div className="flex-1 space-y-3 overflow-y-auto px-6 py-4">
           {(
             [
-              // ChatMode.Conversation,
+              ChatMode.Conversation,
               ChatMode.PushToTalk,
               ChatMode.Text,
               ChatMode.PushToTalkToText,

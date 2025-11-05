@@ -110,6 +110,7 @@ export type ChatMessage = {
   token_count?: number
   created_at: string
   updated_at: string
+  metadata: any
 }
 
 export type Memory = {
@@ -134,7 +135,7 @@ export type BaseModeProps = {
   onOpenChangeMode?: () => void
 }
 
-export type VoiceSession = {
+export type RealtimeSessionResponse = {
   client_secret: {
     expires_at: number
     value: string
