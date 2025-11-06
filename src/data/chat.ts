@@ -1,85 +1,85 @@
-import type { ChatMessage, VoiceSession } from '../components/chat/types'
+import type { ChatMessage } from '../components/chat/types'
 
 /**
  * Creates a dummy VoiceSession object for mocking/testing purposes.
  * @returns {VoiceSession} A mock VoiceSession object with sample data.
  */
-export function createDummyVoiceSession(): VoiceSession {
-  return {
-    client_secret: {
-      expires_at: Date.now() + 3600 * 1000,
-      value: 'dummy-client-secret',
-    },
-    expires_at: Date.now() + 3600 * 1000,
-    id: 'dummy-session-id',
-    include: null,
-    input_audio_format: 'wav',
-    input_audio_noise_reduction: null,
-    input_audio_transcription: null,
-    instructions: 'Test instructions for the voice session.',
-    max_response_output_tokens: '256',
-    modalities: ['audio', 'text'],
-    model: 'test-model',
-    object: 'voice-session',
-    output_audio_format: 'mp3',
-    prompt: null,
-    speed: 1,
-    temperature: 0.7,
-    tool_choice: 'default',
-    tools: [],
-    tracing: null,
-    turn_detection: {
-      create_response: true,
-      interrupt_response: false,
-      prefix_padding_ms: 100,
-      silence_duration_ms: 500,
-      threshold: 0.5,
-      type: 'default',
-    },
-    voice: 'en-US-test-voice',
-  }
-}
+// export function createDummyVoiceSession():  {
+//   return {
+//     client_secret: {
+//       expires_at: Date.now() + 3600 * 1000,
+//       value: 'dummy-client-secret',
+//     },
+//     expires_at: Date.now() + 3600 * 1000,
+//     id: 'dummy-session-id',
+//     include: null,
+//     input_audio_format: 'wav',
+//     input_audio_noise_reduction: null,
+//     input_audio_transcription: null,
+//     instructions: 'Test instructions for the voice session.',
+//     max_response_output_tokens: '256',
+//     modalities: ['audio', 'text'],
+//     model: 'test-model',
+//     object: 'voice-session',
+//     output_audio_format: 'mp3',
+//     prompt: null,
+//     speed: 1,
+//     temperature: 0.7,
+//     tool_choice: 'default',
+//     tools: [],
+//     tracing: null,
+//     turn_detection: {
+//       create_response: true,
+//       interrupt_response: false,
+//       prefix_padding_ms: 100,
+//       silence_duration_ms: 500,
+//       threshold: 0.5,
+//       type: 'default',
+//     },
+//     voice: 'en-US-test-voice',
+//   }
+// }
 
 /**
  * Creates a dummy ChatMessage object for mocking/testing purposes.
  * @param overrides - Optional overrides for the default message properties
  * @returns {ChatMessage} A mock ChatMessage object with sample data.
  */
-export function createDummyChatMessage(overrides: Partial<ChatMessage> = {}): ChatMessage {
-  return {
-    id: `dummy-message-${Date.now()}`,
-    user_id: 'dummy-user-id',
-    conversation_id: 'dummy-conversation-id',
-    role: 'assistant',
-    content: 'This is a dummy chat message for testing purposes.',
-    token_count: 10,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    ...overrides,
-  }
-}
+// export function createDummyChatMessage(overrides: Partial<ChatMessage> = {}): ChatMessage {
+//   return {
+//     id: `dummy-message-${Date.now()}`,
+//     user_id: 'dummy-user-id',
+//     conversation_id: 'dummy-conversation-id',
+//     role: 'assistant',
+//     content: 'This is a dummy chat message for testing purposes.',
+//     token_count: 10,
+//     created_at: new Date().toISOString(),
+//     updated_at: new Date().toISOString(),
+//     ...overrides,
+//   }
+// }
 
 /**
  * Creates dummy ChatMessage array for mocking/testing purposes.
  * @param count - Number of messages to generate (default: 3)
  * @returns {ChatMessage[]} Array of mock ChatMessage objects.
  */
-export function createDummyChatMessages(count: number = 3): ChatMessage[] {
-  const messages: ChatMessage[] = []
+// export function createDummyChatMessages(count: number = 3): ChatMessage[] {
+//   const messages: ChatMessage[] = []
 
-  for (let i = 0; i < count; i++) {
-    messages.push(
-      createDummyChatMessage({
-        id: `dummy-message-${i + 1}`,
-        role: i % 2 === 0 ? 'user' : 'assistant',
-        content: `This is dummy message ${i + 1} for testing purposes.`,
-        created_at: new Date(Date.now() - (count - i) * 60000).toISOString(), // Spread messages over time
-      })
-    )
-  }
+//   for (let i = 0; i < count; i++) {
+//     messages.push(
+//       createDummyChatMessage({
+//         id: `dummy-message-${i + 1}`,
+//         role: i % 2 === 0 ? 'user' : 'assistant',
+//         content: `This is dummy message ${i + 1} for testing purposes.`,
+//         created_at: new Date(Date.now() - (count - i) * 60000).toISOString(), // Spread messages over time
+//       })
+//     )
+//   }
 
-  return messages
-}
+//   return messages
+// }
 
 /**
  * Creates dummy speech-to-text response for mocking/testing purposes.

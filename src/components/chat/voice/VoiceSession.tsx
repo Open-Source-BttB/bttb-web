@@ -73,8 +73,6 @@ export default function VoiceSession({
     onSessionState?.(voiceChatState)
   }, [voiceChatState])
 
-  console.log('activateConversation', activateConversation)
-
   return (
     <>
       {voiceChatState !== VoiceSessionState.Active && (

@@ -2,6 +2,7 @@
 
 import { useAuth } from '@/hooks'
 import { AuthAPI } from '@/lib/api/auth.api'
+import { UserAPI } from '@/lib/api/user.api'
 import { Heading } from '@/ui-kit'
 import { Mail } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -37,7 +38,7 @@ export default function CompleteProfilePage() {
     setError(null)
 
     try {
-      const updatedUser = await AuthAPI.updateMyProfile({
+      const updatedUser = await UserAPI.updateMyProfile({
         first_name: firstName.trim() || null,
         last_name: lastName.trim() || null,
         age: null,

@@ -123,9 +123,9 @@ export default function MultiMode({
                 saveVoiceChatMessage={saveVoiceChatMessage}
                 onSessionState={(state) => {
                   setVoiceSessionState(state)
-                  if (state === VoiceSessionState.Ended) {
-                    setAssistantMessage?.(null)
-                  }
+                  // if (state === VoiceSessionState.Ended) {
+                  //   setAssistantMessage?.(null)
+                  // }
                 }}
               />
             )}

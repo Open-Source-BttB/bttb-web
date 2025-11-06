@@ -1,3 +1,4 @@
+import { ChatMode, ConversationMode } from '@/components/chat/types'
 import { SpokenResponsePlayerHandle } from '@/components/chat/voice/SpokenResponsePlayer'
 import { INITIAL_MESSAGE } from '@/config/constants'
 import { ChatInput, Item, MessageItem } from '@/lib/assistant'
@@ -11,7 +12,9 @@ interface ConversationState {
   isAssistantLoading: boolean
   isAssistantStreaming: boolean
   conversationId: string
+  conversationMode: ConversationMode
   setConversationId: (id: string) => void
+  setConversationMode: (mode: ConversationMode) => void
   setChatInput: (input: ChatInput) => void
   setChatMessages: (items: Item[]) => void
   addChatMessage: (item: Item) => void
@@ -37,6 +40,8 @@ const useConversationStore = create<ConversationState>((set, get) => ({
   chatMessages: [],
   chatInput: { text: '' },
   conversationId: '',
+  conversationMode: ConversationMode.Conversation,
+  setConversationMode: (mode: ConversationMode) => set({ conversationMode: mode }),
   setConversationId: (id) => set({ conversationId: id }),
   setChatInput: (input) => set({ chatInput: input }),
   isAssistantLoading: false,

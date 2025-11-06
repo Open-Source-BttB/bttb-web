@@ -12,6 +12,7 @@ import {
 import { useAuth } from '@/hooks'
 import { AuthAPI, UpdateProfileRequest } from '@/lib/api/auth.api'
 import { SurveyAPI } from '@/lib/api/survey.api'
+import { UserAPI } from '@/lib/api/user.api'
 import { Card, Spinner } from '@/ui'
 import {
   Button,
@@ -82,7 +83,7 @@ function UserInfoForm({ userInfoFields, user, onNext }: UserInfoFormProps) {
         userInfo.age = Number(userInfo.age)
         try {
           setIsSubmitting(true)
-          await AuthAPI.updateMyProfile(userInfo as UpdateProfileRequest)
+          await UserAPI.updateMyProfile(userInfo as UpdateProfileRequest)
           onNext()
         } catch (error) {
           setError('Failed to update profile')

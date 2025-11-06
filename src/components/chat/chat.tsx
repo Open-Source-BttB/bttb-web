@@ -12,7 +12,7 @@ import ModeUI from './mode-ui'
 import ModeSelectorModal from './modes/ModeSelectorModal'
 import Reasoning from './reasoning'
 import ToolCall from './tool-call'
-import { ChatMode } from './types'
+import { ChatMode, ConversationMode } from './types'
 
 interface ChatProps {
   conversationId: string
@@ -29,7 +29,7 @@ const Chat: React.FC<ChatProps> = ({ conversationId, items, onSendMessage, onRet
   const userInteractionRef = useRef<boolean>(false)
 
   const itemsEndRef = useRef<HTMLDivElement>(null)
-  const { isAssistantLoading, isAssistantStreaming } = useConversationStore()
+  const { isAssistantLoading, isAssistantStreaming, conversationMode } = useConversationStore()
   const [selectedMode, setSelectedMode] = useState<ChatMode>(
     (user && getPreference<ChatMode>(user, 'chat_mode', ChatMode.Text)) || ChatMode.Text
   )
@@ -50,9 +50,14 @@ const Chat: React.FC<ChatProps> = ({ conversationId, items, onSendMessage, onRet
 
   const scrollRef = useRef<boolean>(false)
   useEffect(() => {
+    if (conversationMode == ConversationMode.Conversation) {
+      scrollToBottom()
+      return
+    }
+
     if (items.length === 0 || scrollRef.current) return
     scrollToBottom()
-  }, [items])
+  }, [items, conversationMode])
 
   useEffect(() => {
     if (isAssistantLoading) {

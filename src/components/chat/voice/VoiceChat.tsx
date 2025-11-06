@@ -99,7 +99,7 @@ export default function VoiceChat({
 
   return (
     <>
-      <audio ref={rt.audioRef} style={{ display: 'none' }} />
+      {/* <audio ref={rt.audioRef} /> */}
       <Controls
         verbose={verbose}
         handleConnectClick={rt.handleConnectClick}

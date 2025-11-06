@@ -1,5 +1,5 @@
 import { ChatMessage, RealtimeSessionResponse } from '@/components/chat/types'
-import { createDummyChatMessage, createDummySpeechToTextResponse, createDummySystemPrompt } from '@/data/chat'
+// import { createDummyChatMessage, createDummySpeechToTextResponse, createDummySystemPrompt } from '@/data/chat'
 import { ChatInput, Item } from '../assistant'
 import { api, SSEData } from './api'
 
@@ -168,36 +168,36 @@ export const ChatAPI = {
   //   }
   // },
 
-  speechToText: async (data: {
-    audio: Blob
-    conversation_id: string
-    agent_id: string
-  }): Promise<{ text: string; language: string }> => {
-    try {
-      // const formData = new FormData()
-      // formData.append('audio', data.audio, 'audio.mp3')
-      // formData.append('conversation_id', data.conversation_id)
-      // formData.append('agent_id', data.agent_id)
-      // const response = await api.post<{ text: string; language: string }>('/speech-to-text', formData)
+  // speechToText: async (data: {
+  //   audio: Blob
+  //   conversation_id: string
+  //   agent_id: string
+  // }): Promise<{ text: string; language: string }> => {
+  //   try {
+  //     // const formData = new FormData()
+  //     // formData.append('audio', data.audio, 'audio.mp3')
+  //     // formData.append('conversation_id', data.conversation_id)
+  //     // formData.append('agent_id', data.agent_id)
+  //     // const response = await api.post<{ text: string; language: string }>('/speech-to-text', formData)
 
-      const response = await new Promise<{ text: string; language: string }>((resolve) =>
-        setTimeout(
-          () =>
-            resolve(
-              createDummySpeechToTextResponse({
-                text: 'Tell me a short story.',
-                language: 'en-US',
-              })
-            ),
-          1000
-        )
-      )
-      return response
-    } catch (error) {
-      console.error('Error transcribing audio:', error)
-      throw error
-    }
-  },
+  //     const response = await new Promise<{ text: string; language: string }>((resolve) =>
+  //       setTimeout(
+  //         () =>
+  //           resolve(
+  //             createDummySpeechToTextResponse({
+  //               text: 'Tell me a short story.',
+  //               language: 'en-US',
+  //             })
+  //           ),
+  //         1000
+  //       )
+  //     )
+  //     return response
+  //   } catch (error) {
+  //     console.error('Error transcribing audio:', error)
+  //     throw error
+  //   }
+  // },
 
   /**
    * Stream speech-to-text over SSE with delta/done/error events
@@ -299,26 +299,26 @@ export const ChatAPI = {
   /**
    * Get system prompt for an agent
    */
-  getSystemPrompt: async (agentId: string, skipMemory = false): Promise<SystemPrompt> => {
-    try {
-      // const response = await api.get<SystemPrompt>(`/agents/${agentId}/system-prompt?skip_memory=${skipMemory}`)
-      const response = await new Promise<SystemPrompt>((resolve) =>
-        setTimeout(
-          () =>
-            resolve(
-              createDummySystemPrompt({
-                prompt: `You are a helpful AI assistant for agent ${agentId}. You should be friendly, professional, and provide accurate information. ${skipMemory ? 'Skip memory context for this conversation.' : 'Use relevant context from previous conversations.'}`,
-                updated_at: new Date().toISOString(),
-              })
-            ),
-          400
-        )
-      )
-      console.log('getSystemPrompt: ', response)
-      return response
-    } catch (error) {
-      console.error('Error getting system prompt:', error)
-      throw error
-    }
-  },
+  // getSystemPrompt: async (agentId: string, skipMemory = false): Promise<SystemPrompt> => {
+  //   try {
+  //     // const response = await api.get<SystemPrompt>(`/agents/${agentId}/system-prompt?skip_memory=${skipMemory}`)
+  //     const response = await new Promise<SystemPrompt>((resolve) =>
+  //       setTimeout(
+  //         () =>
+  //           resolve(
+  //             createDummySystemPrompt({
+  //               prompt: `You are a helpful AI assistant for agent ${agentId}. You should be friendly, professional, and provide accurate information. ${skipMemory ? 'Skip memory context for this conversation.' : 'Use relevant context from previous conversations.'}`,
+  //               updated_at: new Date().toISOString(),
+  //             })
+  //           ),
+  //         400
+  //       )
+  //     )
+  //     console.log('getSystemPrompt: ', response)
+  //     return response
+  //   } catch (error) {
+  //     console.error('Error getting system prompt:', error)
+  //     throw error
+  //   }
+  // },
 }

@@ -1,12 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { BASE_URL } from './consts'
 
 import { ConversationMode } from '@/components/chat/types'
 import { ChatAPI } from '@/lib/api/chat.api'
-import { MemoryAPI } from '@/lib/api/memory.api'
-import { ChatInput, Item, MessageItem } from '@/lib/assistant'
+import { Item, MessageItem } from '@/lib/assistant'
 import useConversationStore from '@/stores/useConversationStore'
 
 const START_CONVERSATION_MODE: ConversationMode = ConversationMode.Conversation
@@ -41,7 +40,6 @@ export function useRealtime({
   onSessionEnded,
   persistMessage,
 }: UseRealtimeArgs) {
-  const [conversationMode, setConversationMode] = useState<ConversationMode>(START_CONVERSATION_MODE)
   const [allowAutoStart, setAllowAutoStart] = useState(true)
   const [isSessionActive, setIsSessionActive] = useState(false)
   const [isSessionStarted, setIsSessionStarted] = useState(false)
@@ -221,6 +219,7 @@ export function useRealtime({
     stopModelSpeaking()
     await new Promise((r) => setTimeout(r, 50))
     sendClientEvent({ type: 'input_audio_buffer.clear' })
+    sendClientEvent({ type: 'output_audio_buffer.clear' })
     startRecording()
   }, [isSessionActive, stopModelSpeaking, sendClientEvent, startRecording])
 
@@ -259,7 +258,7 @@ export function useRealtime({
 
   const handleSelectMode = useCallback(
     (mode: ConversationMode) => {
-      setConversationMode(mode)
+      useConversationStore.getState().setConversationMode(mode as ConversationMode)
       if (mode === ConversationMode.Conversation) {
         startRecording()
       } else {
@@ -288,7 +287,7 @@ export function useRealtime({
   const startSession = async () => {
     try {
       if (isSessionStarted) return
-      console.log('startSession started', isStartingRef.current, isSessionStarted)
+      // console.log('startSession started', isStartingRef.current, isSessionStarted)
       isStartingRef.current = true
       setIsSessionStarted(true)
       onSessionStarting?.()
@@ -392,7 +391,7 @@ export function useRealtime({
       const event = JSON.parse(e.data)
 
       console.log('event.type', event.type)
-      console.log('event', { ...event })
+      console.log('eventt', { ...event })
 
       switch (event.type) {
         case 'session.created': {
@@ -431,7 +430,7 @@ export function useRealtime({
             content,
             metadata: {
               ProviderProperties: {
-                voice_chat: conversationMode,
+                voice_chat: useConversationStore.getState().conversationMode,
               },
             },
           })
@@ -470,7 +469,7 @@ export function useRealtime({
             content: event.transcript,
             metadata: {
               ProviderProperties: {
-                voice_chat: conversationMode,
+                voice_chat: useConversationStore.getState().conversationMode,
               },
             },
           })
@@ -516,7 +515,6 @@ export function useRealtime({
     },
     [
       chatMessages,
-      conversationMode,
       generateResponse,
       handleUserInteraction,
       sessionUpdate,
