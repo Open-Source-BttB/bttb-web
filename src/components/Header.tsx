@@ -145,13 +145,22 @@ export function Header() {
   }, [user])
 
   useEffect(() => {
-    function onScroll() {
+    function onWindowScroll() {
       setIsScrolled(window.scrollY > 0)
     }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    function onContentScroll(e: CustomEvent<{ scrolled?: boolean }>) {
+      const scrolled = e?.detail?.scrolled
+      if (typeof scrolled === 'boolean') {
+        setIsScrolled(scrolled)
+      }
+    }
+
+    onWindowScroll()
+    window.addEventListener('scroll', onWindowScroll, { passive: true })
+    window.addEventListener('content-scroll', onContentScroll as unknown as EventListener)
     return () => {
-      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', onWindowScroll)
+      window.removeEventListener('content-scroll', onContentScroll as unknown as EventListener)
     }
   }, [])
 

@@ -32,7 +32,7 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
         <div
           className={`${role === 'user' ? 'max-w-[80%]' : 'max-w-full md:max-w-[80%]'} ${
             role === 'user'
-              ? 'rounded-[20px] rounded-br-[5px] bg-indigo-500 text-white'
+              ? 'rounded-[20px] rounded-br-[5px] bg-indigo-500 text-white dark:bg-indigo-600'
               : 'markdown-body rounded-[20px] rounded-bl-[5px] bg-white text-gray-900 dark:bg-gray-900 dark:text-white'
           } px-6 py-4 break-words`}
         >

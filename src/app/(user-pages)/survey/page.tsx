@@ -48,7 +48,7 @@ export default async function SurveyPage({ searchParams }: SurveyPageProps) {
   }
 
   if (!surveyData) {
-    return <div className="text-center text-gray-500">No survey found</div>
+    return <div className="text-center text-slate-500 dark:text-slate-400">No survey found</div>
   }
 
   return (

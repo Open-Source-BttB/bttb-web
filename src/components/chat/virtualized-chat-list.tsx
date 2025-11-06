@@ -57,8 +57,13 @@ export default function VirtualizedChatList<T>({
   // Lazy load older on reach top
   const onScroll = React.useCallback(() => {
     const el = parentRef.current
-    if (!el || !onReachTop) return
-    if (el.scrollTop <= 16) {
+    if (!el) return
+    // Inform header/content listeners about scroll state
+    try {
+      window.dispatchEvent(new CustomEvent('content-scroll', { detail: { scrolled: el.scrollTop > 0 } }))
+    } catch {}
+
+    if (onReachTop && el.scrollTop <= 16) {
       onReachTop()
     }
   }, [onReachTop])

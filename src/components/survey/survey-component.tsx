@@ -99,10 +99,10 @@ function UserInfoForm({ userInfoFields, user, onNext }: UserInfoFormProps) {
   return (
     <Card className="mx-auto max-w-md">
       <div className="mb-6 text-center">
-        <Heading level={2} className="mb-2 text-xl font-semibold text-gray-900">
+        <Heading level={2} className="mb-2 text-xl font-semibold text-slate-900 dark:text-slate-100">
           Tell us about yourself
         </Heading>
-        <Text className="text-gray-600">This helps us personalize your spiritual journey</Text>
+        <Text className="text-slate-500 dark:text-slate-400">This helps us personalize your spiritual journey</Text>
       </div>
 
       <form onSubmit={handleUserInfoSubmit} className="space-y-4">
@@ -206,8 +206,8 @@ function SurveyQuestionForm({
   return (
     <Card className="mx-auto max-w-md">
       <div className="mb-6">
-        <Text className="mb-6 text-gray-700"> Question {question.order_index}</Text>
-        <Heading level={2} className="mb-4 text-lg font-semibold text-gray-900">
+        <Text className="mb-6 text-slate-700 dark:text-slate-300"> Question {question.order_index}</Text>
+        <Heading level={2} className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
           {question.question}
         </Heading>
       </div>
@@ -224,7 +224,7 @@ function SurveyQuestionForm({
             {options.map((option) => (
               <RadioField
                 key={option.id}
-                className="flex cursor-pointer items-center rounded-lg border border-gray-200 px-2 hover:bg-gray-50"
+                className="flex cursor-pointer items-center rounded-lg border border-gray-200 px-2 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-700"
               >
                 <Radio value={option.id.toString()} />
                 <Label className="p-2 pl-3">{option.option}</Label>

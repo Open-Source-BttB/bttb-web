@@ -16,12 +16,12 @@ export default function Home() {
       </section> */}
 
       {/* CTA Section - full-width hero style */}
-      <section className="relative isolate overflow-hidden bg-white px-6 py-20 text-center sm:py-28 lg:px-8 dark:bg-gray-900">
+      <section className="relative isolate overflow-hidden bg-white px-6 py-20 text-center sm:py-28 lg:px-8 dark:bg-slate-900">
         <div className="mx-auto max-w-3xl">
-          <div className="text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl dark:text-white">
+          <div className="text-4xl font-semibold tracking-tight text-balance text-slate-900 sm:text-5xl dark:text-slate-100">
             Boost your spiritual rhythm. Start your daily workout today.
           </div>
-          <div className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-gray-700 dark:text-gray-300">
+          <div className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-slate-700 dark:text-slate-300">
             Short, focused prompts help you pause, reflect, and apply Scripture. Join in and build a sustainable daily
             habit.
           </div>
@@ -47,8 +47,10 @@ export default function Home() {
 
       {/* Alternating full-width sections: text, image, text, image */}
       <section className="w-full px-4 py-12 text-center">
-        <div className="mb-3 text-3xl font-bold text-gray-900 sm:text-4xl">Find Daily Encouragement</div>
-        <div className="mx-auto max-w-2xl text-lg leading-8 text-gray-700 sm:text-xl">
+        <div className="mb-3 text-3xl font-bold text-slate-900 sm:text-4xl dark:text-slate-100">
+          Find Daily Encouragement
+        </div>
+        <div className="mx-auto max-w-2xl text-lg leading-8 text-slate-700 sm:text-xl dark:text-slate-300">
           Build a steady rhythm of reflection and Scripture. Short, focused prompts help you slow down, pray, and apply
           timeless truth to everyday life.
         </div>
@@ -63,8 +65,8 @@ export default function Home() {
       </section>
 
       <section className="w-full px-4 py-12 text-center">
-        <div className="mb-3 text-3xl font-bold text-gray-900 sm:text-4xl">Grow In Community</div>
-        <div className="mx-auto max-w-2xl text-lg leading-8 text-gray-700 sm:text-xl">
+        <div className="mb-3 text-3xl font-bold text-slate-900 sm:text-4xl dark:text-slate-100">Grow In Community</div>
+        <div className="mx-auto max-w-2xl text-lg leading-8 text-slate-700 sm:text-xl dark:text-slate-300">
           Stay connected and encouraged. Track your progress, return daily, and keep moving forward—one simple step at a
           time.
         </div>

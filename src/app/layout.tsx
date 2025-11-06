@@ -29,7 +29,7 @@ export default function RootLayout({
       className={clsx(GeistMono.variable, InterVariable.variable, 'antialiased')}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-white dark:bg-slate-900">
+      <body className="min-h-screen bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
         {/* <body className="min-h-screen bg-blue-300"> */}
         <div className="isolate">
           {/* <div>{children}</div> */}

@@ -37,8 +37,8 @@ export default async function ConversationPage({ params }: { params: Promise<Pro
   }
 
   return (
-    <div className="flex h-[calc(100vh-60px)] flex-col bg-white dark:bg-gray-900">
-      <div className="relative flex-1 bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-[calc(100vh-60px)] flex-col bg-white dark:bg-slate-900">
+      <div className="relative flex-1 bg-white dark:bg-slate-900">
         <Suspense fallback={<ChatPageSkeleton />}>
           <Assistant conversationId={conversationId} chatItems={chatItems} />
         </Suspense>

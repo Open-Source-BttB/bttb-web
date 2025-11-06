@@ -47,10 +47,12 @@ function StepSelector({
   return (
     <Card className="space-y-6 p-8 shadow-lg">
       <div className="space-y-1 text-left">
-        <Heading level={2} className="text-lg font-semibold text-gray-900">
+        <Heading level={2} className="text-lg font-semibold text-slate-900 dark:text-slate-100">
           Choose your steps
         </Heading>
-        <Text className="text-sm text-gray-600">Select the practices you would like to include.</Text>
+        <Text className="text-sm text-slate-500 dark:text-slate-400">
+          Select the practices you would like to include.
+        </Text>
       </div>
 
       <Fieldset>
@@ -100,18 +102,19 @@ function StepSelector({
 }
 
 const getStepCardClasses = (step?: WorkoutStep) => {
-  const defaultClasses = 'border-gray-200 bg-white text-gray-800'
+  const defaultClasses =
+    'border-gray-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100'
   if (!step) {
     return defaultClasses
   }
   if (!step.isSelected) {
-    return 'border-gray-200 bg-gray-50 text-gray-400'
+    return 'border-gray-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
   }
   if (step.isCurrent) {
-    return 'border-blue-200 bg-blue-50 text-blue-700 shadow-md'
+    return 'border-indigo-300 bg-indigo-50 text-indigo-700 shadow-md dark:border-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
   }
   if (step.isCompleted) {
-    return 'border-green-200 bg-green-50/80 text-green-700'
+    return 'border-green-200 bg-green-50/80 text-green-700 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300'
   }
   return defaultClasses
 }
@@ -311,14 +314,16 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
         <section className="space-y-4">
           {descriptionState.content && (
             <div className="max-w-3xl">
-              <Text className={`text-sm text-gray-700 ${descriptionState.expanded ? '' : 'line-clamp-2'}`}>
+              <Text
+                className={`text-sm text-slate-700 dark:text-slate-300 ${descriptionState.expanded ? '' : 'line-clamp-2'}`}
+              >
                 {descriptionState.content}
               </Text>
               {descriptionState.content.length > 160 && (
                 <div className="flex items-center justify-end gap-2">
                   <button
                     type="button"
-                    className="mt-2 px-8 text-[.7rem] font-medium text-zinc-400 hover:text-zinc-500"
+                    className="mt-2 px-8 text-[.7rem] font-medium text-slate-400 hover:text-slate-500 dark:text-slate-400 dark:hover:text-slate-300"
                     onClick={descriptionState.toggle}
                   >
                     {descriptionState.expanded ? 'Show less' : 'Show more'}
@@ -356,7 +361,7 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
                       <ChatBubbleLeftIcon className="h-4 w-4 text-zinc-400" aria-hidden="true" />
                       {`${steps.length + 1}. Chat with Librarian`}
                     </div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
                       You'll have a chance to reflect or ask questions with our friendly Librarian after your last step.
                     </div>
                   </div>
@@ -366,7 +371,7 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
           </div>
 
           {hasCompletedSession && !chatWithLibrarian && (
-            <Card className="mt-6 border border-green-200 bg-green-50 p-5 text-center">
+            <Card className="mt-6 border border-green-200 bg-green-50 p-5 text-center dark:border-green-700 dark:bg-green-900/30">
               <Text className="text-lg font-semibold text-green-700">Beautiful work! You completed this session.</Text>
             </Card>
           )}

@@ -6,10 +6,10 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-8">
       <div className="py-8 text-center">
-        <Heading level={1} className="mb-4 text-3xl font-bold text-gray-900">
+        <Heading level={1} className="mb-4 text-3xl font-bold text-slate-900 dark:text-slate-100">
           Admin Dashboard
         </Heading>
-        <Text className="text-lg text-gray-600">Manage agents and system settings</Text>
+        <Text className="text-lg text-slate-500 dark:text-slate-400">Manage agents and system settings</Text>
       </div>
 
       <div className="grid gap-6 px-6 md:grid-cols-2 lg:grid-cols-3">
@@ -27,10 +27,10 @@ export default function AdminDashboard() {
                 </svg>
               </div>
               <div>
-                <Heading level={3} className="font-semibold text-gray-900">
+                <Heading level={3} className="font-semibold text-slate-900 dark:text-slate-100">
                   Agents Management
                 </Heading>
-                <Text className="text-sm text-gray-600">Manage agents and their settings</Text>
+                <Text className="text-sm text-slate-500 dark:text-slate-400">Manage agents and their settings</Text>
               </div>
             </div>
           </Card>
@@ -50,10 +50,12 @@ export default function AdminDashboard() {
                 </svg>
               </div>
               <div>
-                <Heading level={3} className="font-semibold text-gray-900">
+                <Heading level={3} className="font-semibold text-slate-900 dark:text-slate-100">
                   Content Management
                 </Heading>
-                <Text className="text-sm text-gray-600">Manage spiritual content and resources</Text>
+                <Text className="text-sm text-slate-500 dark:text-slate-400">
+                  Manage spiritual content and resources
+                </Text>
               </div>
             </div>
           </Card>
@@ -72,17 +74,17 @@ export default function AdminDashboard() {
               </svg>
             </div>
             <div>
-              <Heading level={3} className="font-semibold text-gray-900">
+              <Heading level={3} className="font-semibold text-slate-900 dark:text-slate-100">
                 Reports & Analytics
               </Heading>
-              <Text className="text-sm text-gray-600">View usage statistics and insights</Text>
+              <Text className="text-sm text-slate-500 dark:text-slate-400">View usage statistics and insights</Text>
             </div>
           </div>
         </Card>
       </div>
 
       <div className="text-center">
-        <Text className="text-gray-500">Admin functionality is currently under development.</Text>
+        <Text className="text-slate-500 dark:text-slate-400">Admin functionality is currently under development.</Text>
       </div>
     </div>
   )

@@ -68,7 +68,7 @@ export default function Assistant({ conversationId, chatItems }: AssistantProps)
   }
 
   return (
-    <div className="h-full w-full bg-white p-4">
+    <div className="h-full w-full bg-white p-4 dark:bg-zinc-900">
       <Chat
         conversationId={conversationId}
         items={chatItems}

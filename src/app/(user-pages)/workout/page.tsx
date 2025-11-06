@@ -38,7 +38,7 @@ export default async function WorkoutPage({ searchParams }: WorkoutPageProps) {
   }
 
   if (!plan) {
-    return <div className="text-center text-gray-500">No plan found</div>
+    return <div className="text-center text-slate-500 dark:text-slate-400">No plan found</div>
   }
 
   return (
