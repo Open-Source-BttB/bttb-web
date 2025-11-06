@@ -6,6 +6,7 @@ import { BASE_URL } from './consts'
 import { ConversationMode } from '@/components/chat/types'
 import { ChatAPI } from '@/lib/api/chat.api'
 import { Item, MessageItem } from '@/lib/assistant'
+import { RealtimeTranscriptService } from '@/lib/realtime-transcript'
 import useConversationStore from '@/stores/useConversationStore'
 
 const START_CONVERSATION_MODE: ConversationMode = ConversationMode.Conversation
@@ -40,6 +41,7 @@ export function useRealtime({
   onSessionEnded,
   persistMessage,
 }: UseRealtimeArgs) {
+  const [conversationMode, setConversationMode] = useState<ConversationMode>(START_CONVERSATION_MODE)
   const [allowAutoStart, setAllowAutoStart] = useState(true)
   const [isSessionActive, setIsSessionActive] = useState(false)
   const [isSessionStarted, setIsSessionStarted] = useState(false)
@@ -258,7 +260,6 @@ export function useRealtime({
 
   const handleSelectMode = useCallback(
     (mode: ConversationMode) => {
-      useConversationStore.getState().setConversationMode(mode as ConversationMode)
       if (mode === ConversationMode.Conversation) {
         startRecording()
       } else {
@@ -333,6 +334,10 @@ export function useRealtime({
   const stopSession = (manuallyStopped: boolean = false) => {
     try {
       console.log('stopSession', manuallyStopped)
+      // Reset transcript placeholders on stop
+      try {
+        transcript.reset()
+      } catch {}
       if (dataChannel) {
         dataChannel.close()
       }
@@ -377,7 +382,15 @@ export function useRealtime({
     }
   }, [isListening, startRecording, stopRecording])
 
-  const { chatMessages, setChatMessages } = useConversationStore.getState()
+  // Transcript placeholder service for ordered streaming
+  const transcriptServiceRef = useRef<RealtimeTranscriptService | null>(null)
+  if (!transcriptServiceRef.current) {
+    transcriptServiceRef.current = new RealtimeTranscriptService({
+      getMessages: () => useConversationStore.getState().chatMessages,
+      setMessages: (msgs) => useConversationStore.getState().setChatMessages(msgs),
+    })
+  }
+  const transcript = transcriptServiceRef.current
 
   const isLastItemAssistantMessage = (item: Item) => {
     return !(!item || item.type !== 'message' || item.role !== 'assistant')
@@ -430,78 +443,57 @@ export function useRealtime({
             content,
             metadata: {
               ProviderProperties: {
-                voice_chat: useConversationStore.getState().conversationMode,
+                voice_chat: useConversationStore.getState().chatMode,
               },
             },
           })
 
           break
         }
+        case 'input_audio_buffer.speech_started': {
+          if (event.item_id) transcript.onUserSpeechStarted(event.item_id)
+          break
+        }
         case 'conversation.item.input_audio_transcription.delta': {
-          let partial = ''
-          if (typeof event.delta === 'string') {
-            partial = event.delta
-          }
-          userMessageContentRef.current += partial
-          {
-            const lastItem = chatMessages[chatMessages.length - 1]
-            if (isLastItemUserMessage(lastItem)) {
-              const contentItem = (lastItem as MessageItem).content[0]
-              if (contentItem && contentItem.type === 'output_text') {
-                contentItem.text += partial
-              }
-            } else {
-              chatMessages.push({
-                type: 'message',
-                role: 'user',
-                content: [{ type: 'output_text', text: userMessageContentRef.current }],
-              } as MessageItem)
-            }
-          }
-          setChatMessages([...chatMessages])
+          const delta = typeof event.delta === 'string' ? event.delta : ''
+          if (event.item_id && delta) transcript.onUserTranscriptionDelta(event.item_id, delta)
           break
         }
         case 'conversation.item.input_audio_transcription.completed': {
-          userMessageContentRef.current = ''
+          if (event.item_id) transcript.onUserTranscriptionCompleted(event.item_id, event.transcript)
 
           await ChatAPI.saveMessage(conversationId, {
             role: 'user',
             content: event.transcript,
             metadata: {
               ProviderProperties: {
-                voice_chat: useConversationStore.getState().conversationMode,
+                voice_chat: useConversationStore.getState().chatMode,
               },
             },
           })
           break
         }
+        case 'response.output_item.added': {
+          const item = event.item
+          if (item && item.type === 'message' && item.role === 'assistant') transcript.onAssistantItemAdded(item.id)
+          break
+        }
+        case 'conversation.item.added': {
+          const item = event.item
+          if (item && item.type === 'message' && item.role === 'assistant') transcript.onAssistantItemAdded(item.id)
+          break
+        }
         case 'response.output_audio_transcript.delta': {
-          let partial = ''
-          if (typeof event.delta === 'string') {
-            partial = event.delta
-          }
-          assistantMessageContentRef.current += partial
-
-          {
-            const lastItem = chatMessages[chatMessages.length - 1]
-            if (isLastItemAssistantMessage(lastItem)) {
-              const contentItem = (lastItem as MessageItem).content[0]
-              if (contentItem && contentItem.type === 'output_text') {
-                contentItem.text += partial
-              }
-            } else {
-              chatMessages.push({
-                type: 'message',
-                role: 'assistant',
-                content: [{ type: 'output_text', text: assistantMessageContentRef.current }],
-              } as MessageItem)
-            }
-          }
-          setChatMessages([...chatMessages])
+          const delta = typeof event.delta === 'string' ? event.delta : ''
+          if (event.item_id && delta) transcript.onAssistantTranscriptDelta(event.item_id, delta)
           break
         }
         case 'response.output_audio_transcript.done': {
-          assistantMessageContentRef.current = ''
+          if (event.item_id) transcript.onAssistantTranscriptDone(event.item_id)
+          break
+        }
+        case 'response.output_audio.done': {
+          if (event.item_id) transcript.onAssistantTranscriptDone(event.item_id)
           break
         }
         case 'error': {
@@ -513,15 +505,7 @@ export function useRealtime({
         }
       }
     },
-    [
-      chatMessages,
-      generateResponse,
-      handleUserInteraction,
-      sessionUpdate,
-      setChatMessages,
-      startRecording,
-      stopRecording,
-    ]
+    [generateResponse, handleUserInteraction, sessionUpdate, startRecording, stopRecording]
   )
 
   const onDataChannelOpen = useCallback(async () => {

@@ -67,32 +67,11 @@ export default function Assistant({ conversationId, chatItems }: AssistantProps)
     // }
   }
 
-  useEffect(() => {
-    // setConversationId(conversationId)
-    // const loadInitialMessages = async () => {
-    //   setAssistantLoading(true)
-    //   const chatItems = await ChatAPI.getMessages(conversationId)
-    //   setAssistantLoading(false)
-    //   if (chatItems.length === 0) {
-    //     setChatMessages([introMessageItem])
-    //   } else {
-    //     setChatMessages(chatItems)
-    //   }
-    // }
-    // loadInitialMessages()
-    setConversationId(conversationId)
-    if (chatItems.length === 0) {
-      setChatMessages([introMessageItem])
-    } else {
-      setChatMessages(chatItems)
-    }
-  }, [conversationId, chatItems])
-
   return (
     <div className="h-full w-full bg-white p-4">
       <Chat
         conversationId={conversationId}
-        items={chatMessages}
+        items={chatItems}
         onSendMessage={handleSendMessage}
         onRetryMessage={handleRetryMessage}
         onApprovalResponse={handleApprovalResponse}

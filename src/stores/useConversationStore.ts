@@ -12,9 +12,9 @@ interface ConversationState {
   isAssistantLoading: boolean
   isAssistantStreaming: boolean
   conversationId: string
-  conversationMode: ConversationMode
+  chatMode: ChatMode
   setConversationId: (id: string) => void
-  setConversationMode: (mode: ConversationMode) => void
+  setChatMode: (mode: ChatMode) => void
   setChatInput: (input: ChatInput) => void
   setChatMessages: (items: Item[]) => void
   addChatMessage: (item: Item) => void
@@ -40,8 +40,8 @@ const useConversationStore = create<ConversationState>((set, get) => ({
   chatMessages: [],
   chatInput: { text: '' },
   conversationId: '',
-  conversationMode: ConversationMode.Conversation,
-  setConversationMode: (mode: ConversationMode) => set({ conversationMode: mode }),
+  chatMode: ChatMode.Text,
+  setChatMode: (mode: ChatMode) => set({ chatMode: mode }),
   setConversationId: (id) => set({ conversationId: id }),
   setChatInput: (input) => set({ chatInput: input }),
   isAssistantLoading: false,

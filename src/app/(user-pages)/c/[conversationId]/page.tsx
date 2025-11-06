@@ -18,6 +18,7 @@ export default async function ConversationPage({ params }: { params: Promise<Pro
 
   try {
     chatItems = await ChatAPI.getMessages(conversationId)
+    console.log('chatItems.length', chatItems.length)
   } catch (error) {
     if ((error as AxiosError)?.response?.status === 401) {
       unauthorized = true
