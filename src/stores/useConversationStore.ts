@@ -27,6 +27,9 @@ interface ConversationState {
   setSpokenPlayerRef: (ref: React.RefObject<SpokenResponsePlayerHandle> | null) => void
   speakBackEnabled: boolean
   setSpeakBackEnabled: (enabled: boolean) => void
+  // UI hint: model is quiet, user can start speaking
+  canSpeakHintVisible: boolean
+  setCanSpeakHintVisible: (visible: boolean) => void
 }
 
 const introMessageItem: MessageItem = {
@@ -92,6 +95,8 @@ const useConversationStore = create<ConversationState>((set, get) => ({
   setSpokenPlayerRef: (ref) => set({ spokenPlayerRef: ref }),
   speakBackEnabled: false, // toggle from UI mode
   setSpeakBackEnabled: (enabled: boolean) => set({ speakBackEnabled: enabled }),
+  canSpeakHintVisible: false,
+  setCanSpeakHintVisible: (visible: boolean) => set({ canSpeakHintVisible: visible }),
 }))
 
 export default useConversationStore

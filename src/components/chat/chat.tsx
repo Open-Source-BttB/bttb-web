@@ -5,6 +5,7 @@ import { UserAPI } from '@/lib/api/user.api'
 import { Item, MessageItem } from '@/lib/assistant'
 import { getPreference } from '@/lib/user/preferences'
 import useConversationStore from '@/stores/useConversationStore'
+import { MicIcon } from 'lucide-react'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { PulsingDots } from '../ui'
 import Message from './message'
@@ -22,6 +23,8 @@ interface ChatProps {
   onRetryMessage: (messageItem: MessageItem) => void
   onApprovalResponse: (approve: boolean, id: string) => void
 }
+
+const DEFAULT_MODE = ChatMode.Text
 
 const Chat: React.FC<ChatProps> = ({
   conversationId,
@@ -44,10 +47,18 @@ const Chat: React.FC<ChatProps> = ({
     setChatMessages,
     setConversationId,
     introMessageItem,
+    canSpeakHintVisible,
   } = useConversationStore()
-  const [selectedMode, setSelectedMode] = useState<ChatMode>(
-    (user && getPreference<ChatMode>(user, 'chat_mode', ChatMode.Text)) || ChatMode.Text
-  )
+
+  const [selectedMode, setSelectedMode] = useState<ChatMode | null>(() => {
+    const pref = user && getPreference<ChatMode>(user, 'chat_mode')
+    console.log('pref', pref)
+
+    if (!pref) {
+      setTimeout(() => setIsModeModalOpen(true), 10)
+    }
+    return pref ?? null
+  })
   const [isModeModalOpen, setIsModeModalOpen] = useState(false)
 
   const scrollToBottom = () => {
@@ -103,17 +114,44 @@ const Chat: React.FC<ChatProps> = ({
   }, [chatMessages])
 
   const hasScrolledRef = useRef(false)
-  useEffect(() => {
-    if (chatMessages.length > 0 && !hasScrolledRef.current) {
+  // useEffect(() => {
+  //   if (chatMessages.length > 0 && !hasScrolledRef.current) {
+  //     hasScrolledRef.current = true
+  //   }
+  // }, [])
+
+  const shouldStickToEnd = useMemo(() => {
+    console.log('shouldStickToEnd hasScrolledRef', hasScrolledRef.current)
+    console.log('shouldStickToEnd chatMessages.length', chatMessages.length)
+    console.log('shouldStickToEnd chatMode', chatMode)
+
+    const itShould = (!hasScrolledRef.current && chatMessages.length > 0) || chatMode === ChatMode.Conversation
+    if (hasScrolledRef.current && chatMessages.length > 0) {
       hasScrolledRef.current = true
     }
-  }, [])
+    return itShould
+  }, [conversationId, chatMessages.length, chatMode])
 
-  const shouldStickToEnd = (!hasScrolledRef.current && chatMessages.length > 0) || chatMode === ChatMode.Conversation
+  console.log('shouldStickToEnd', shouldStickToEnd)
+
+  useEffect(() => {
+    return () => {
+      setChatMessages([])
+    }
+  }, [])
 
   return (
     <div className="absolute inset-0">
       <div className="absolute inset-0 flex flex-col">
+        {/* Quiet hint banner (absolute) */}
+        {canSpeakHintVisible && (
+          <div className="pointer-events-none absolute right-0 bottom-20 left-0 z-10 flex justify-center">
+            <div className="pointer-events-auto flex items-center gap-2 rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-sm text-blue-900 shadow-sm">
+              <MicIcon className="h-5 w-5 text-blue-500" aria-hidden="true" />
+              <span>You can start speaking now</span>
+            </div>
+          </div>
+        )}
         {/* Chat messages (virtualized) */}
         <VirtualizedChatList
           items={chatMessages}
@@ -157,7 +195,7 @@ const Chat: React.FC<ChatProps> = ({
         <div className="mx-auto mb-3 w-full max-w-4xl px-2">
           {
             <ModeUI
-              mode={selectedMode || ChatMode.Text}
+              mode={selectedMode || DEFAULT_MODE}
               conversationId={conversationId}
               agentId={agentId}
               onSendText={onSendMessage}
@@ -171,8 +209,13 @@ const Chat: React.FC<ChatProps> = ({
 
       <ModeSelectorModal
         isOpen={isModeModalOpen}
-        mode={selectedMode || ChatMode.Text}
-        onClose={() => setIsModeModalOpen(false)}
+        mode={selectedMode || DEFAULT_MODE}
+        onClose={() => {
+          setIsModeModalOpen(false)
+          if (!selectedMode) {
+            handleSelectMode(DEFAULT_MODE)
+          }
+        }}
         onSelect={handleSelectMode}
       />
     </div>

@@ -206,6 +206,9 @@ export function useRealtime({
 
   const stopRecording = useCallback(() => {
     setIsListening(false)
+    try {
+      useConversationStore.getState().setCanSpeakHintVisible(false)
+    } catch {}
     if (audioStream) {
       audioStream.getTracks().forEach((track) => track.stop())
     }
@@ -338,6 +341,9 @@ export function useRealtime({
       try {
         transcript.reset()
       } catch {}
+      try {
+        useConversationStore.getState().setCanSpeakHintVisible(false)
+      } catch {}
       if (dataChannel) {
         dataChannel.close()
       }
@@ -406,6 +412,15 @@ export function useRealtime({
       console.log('event.type', event.type)
       console.log('eventt', { ...event })
 
+      const hideQuietHint = () => useConversationStore.getState().setCanSpeakHintVisible(false)
+      const showQuietHintSoon = () => {
+        const setVisible = useConversationStore.getState().setCanSpeakHintVisible
+        try {
+          ;(window as any).__rtQuietTimer && clearTimeout((window as any).__rtQuietTimer)
+        } catch {}
+        ;(window as any).__rtQuietTimer = setTimeout(() => setVisible(true), 500)
+      }
+
       switch (event.type) {
         case 'session.created': {
           sessionUpdate()
@@ -415,12 +430,18 @@ export function useRealtime({
           } else {
             stopRecording()
           }
+          showQuietHintSoon()
+          break
+        }
+        case 'session.updated': {
+          showQuietHintSoon()
           break
         }
         case 'response.created': {
           setIsModelSpeaking(true)
           setCurrentResponseId(event.response.id)
           await handleUserInteraction()
+          hideQuietHint()
           break
         }
         case 'response.cancelled': {
@@ -451,12 +472,14 @@ export function useRealtime({
           break
         }
         case 'input_audio_buffer.speech_started': {
+          hideQuietHint()
           if (event.item_id) transcript.onUserSpeechStarted(event.item_id)
           break
         }
         case 'conversation.item.input_audio_transcription.delta': {
           const delta = typeof event.delta === 'string' ? event.delta : ''
           if (event.item_id && delta) transcript.onUserTranscriptionDelta(event.item_id, delta)
+          hideQuietHint()
           break
         }
         case 'conversation.item.input_audio_transcription.completed': {
@@ -476,16 +499,19 @@ export function useRealtime({
         case 'response.output_item.added': {
           const item = event.item
           if (item && item.type === 'message' && item.role === 'assistant') transcript.onAssistantItemAdded(item.id)
+          hideQuietHint()
           break
         }
         case 'conversation.item.added': {
           const item = event.item
           if (item && item.type === 'message' && item.role === 'assistant') transcript.onAssistantItemAdded(item.id)
+          hideQuietHint()
           break
         }
         case 'response.output_audio_transcript.delta': {
           const delta = typeof event.delta === 'string' ? event.delta : ''
           if (event.item_id && delta) transcript.onAssistantTranscriptDelta(event.item_id, delta)
+          hideQuietHint()
           break
         }
         case 'response.output_audio_transcript.done': {
@@ -512,6 +538,12 @@ export function useRealtime({
     setIsSessionActive(true)
     onSessionActive?.()
   }, [onSessionActive])
+
+  const onDataChannelClose = useCallback(() => {
+    try {
+      useConversationStore.getState().setCanSpeakHintVisible(false)
+    } catch {}
+  }, [])
 
   // useEffect(() => {
   //   if (!dataChannel) return
@@ -733,5 +765,6 @@ export function useRealtime({
     handleUserInteraction,
     onDataChannelMessage,
     onDataChannelOpen,
+    onDataChannelClose,
   }
 }

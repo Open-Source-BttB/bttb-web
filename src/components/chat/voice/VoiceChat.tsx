@@ -57,13 +57,16 @@ export default function VoiceChat({
     if (!dc) return
     const onMsg = rt.onDataChannelMessage as any
     const onOpen = rt.onDataChannelOpen as any
+    const onClose = rt.onDataChannelClose as any
     dc.addEventListener('message', onMsg)
     dc.addEventListener('open', onOpen)
+    dc.addEventListener('close', onClose)
     return () => {
       dc.removeEventListener('message', onMsg)
       dc.removeEventListener('open', onOpen)
+      dc.removeEventListener('close', onClose)
     }
-  }, [rt.dataChannel, rt.onDataChannelMessage, rt.onDataChannelOpen])
+  }, [rt.dataChannel, rt.onDataChannelMessage, rt.onDataChannelOpen, (rt as any).onDataChannelClose])
 
   // Mobile interaction unlock for audio
   useEffect(() => {
