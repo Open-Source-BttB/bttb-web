@@ -1,9 +1,10 @@
 'use client'
 
+import ModelSettings, { ModelSettingsHandle } from '@/components/ai/ModelSettings'
 import { Agent } from '@/components/chat/types'
 import { AgentAPI } from '@/lib/api/agent.api'
 import { Dialog, DialogTitle } from '@/ui-kit'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 interface Props {
   agent: Agent
@@ -14,10 +15,13 @@ export default function AgentSettingsModal({ agent, onClose }: Props) {
   const [name, setName] = useState(agent.name)
   const [description, setDescription] = useState(agent.description || '')
   const [saving, setSaving] = useState(false)
+  const settingsRef = useRef<ModelSettingsHandle>(null)
 
   async function handleSave() {
     setSaving(true)
     try {
+      // First save model settings (if present)
+      await settingsRef.current?.save()
       await AgentAPI.updateAgent(agent.id, { name, description })
       onClose()
     } finally {
@@ -26,7 +30,7 @@ export default function AgentSettingsModal({ agent, onClose }: Props) {
   }
 
   return (
-    <Dialog open onClose={onClose} size="md">
+    <Dialog open onClose={onClose} size="2xl">
       <div className="space-y-4">
         <DialogTitle className="text-lg font-semibold text-slate-900 dark:text-slate-100">Agent settings</DialogTitle>
 
@@ -48,6 +52,8 @@ export default function AgentSettingsModal({ agent, onClose }: Props) {
             className="w-full resize-y rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
           />
         </div>
+
+        <ModelSettings ref={settingsRef} agentId={agent.id} showActions={false} />
 
         <div className="flex items-center justify-end gap-2 pt-2">
           <button

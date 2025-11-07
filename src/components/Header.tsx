@@ -189,7 +189,7 @@ export function Header() {
       </div>
 
       <div className="relative flex basis-0 items-center justify-end gap-2 sm:gap-3 md:grow">
-        {/* <ThemeToggle /> */}
+        <ThemeToggle />
 
         {!user && (
           <>
