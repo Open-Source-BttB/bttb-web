@@ -7,8 +7,8 @@ export interface AgentModelConfig {
   name?: string
   parameters: Record<string, any>
   is_active?: boolean
-  created_at?: string
-  updated_at?: string
+  //   created_at?: string
+  //   updated_at?: string
 }
 
 export interface AgentWithModelConfig {

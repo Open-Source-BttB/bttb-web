@@ -138,6 +138,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
 
       if (agentConfig?.id) {
         const updated = await AgentsAPI.updateModelConfig(agentConfig.id, {
+          name: selectedModel.model_name,
           ai_model_id: selectedModel.id,
           parameters,
           is_active: true,
@@ -146,6 +147,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
         onSaved?.(updated.id)
       } else {
         const created = await AgentsAPI.createModelConfig({
+          name: selectedModel.model_name,
           ai_model_id: selectedModel.id,
           agent_id: agentId,
           parameters,
