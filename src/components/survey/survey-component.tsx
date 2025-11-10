@@ -97,7 +97,7 @@ function UserInfoForm({ userInfoFields, user, onNext }: UserInfoFormProps) {
   )
 
   return (
-    <Card className="mx-auto max-w-md">
+    <Card className="mx-auto max-w-lg">
       <div className="mb-6 text-center">
         <Heading level={2} className="mb-2 text-xl font-semibold text-slate-900 dark:text-slate-100">
           Tell us about yourself
@@ -204,7 +204,7 @@ function SurveyQuestionForm({
   }, [question.options])
 
   return (
-    <Card className="mx-auto max-w-md">
+    <Card className="mx-auto max-w-lg">
       <div className="mb-6">
         <Text className="mb-6 text-slate-700 dark:text-slate-300"> Question {question.order_index}</Text>
         <Heading level={2} className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
