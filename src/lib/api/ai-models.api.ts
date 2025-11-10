@@ -1,3 +1,4 @@
+import { AIModelConfig } from '@/components/ai/types'
 import { api } from './api'
 
 export interface ProviderParamDefinition {
@@ -35,14 +36,85 @@ export interface AIModel {
 
 export const AIModelsAPI = {
   getModels: async (): Promise<AIModel[]> => {
-    const path = '/ai/models'
-    const data = await api.get<AIModel[]>(path)
-    return Array.isArray(data) ? data : []
+    try {
+      const data = await api.get<AIModel[]>('/ai/models')
+      return Array.isArray(data) ? data : []
+    } catch (error) {
+      console.error('Error getting models:', error)
+      return []
+    }
   },
 
   getProviders: async (): Promise<AIProvider[]> => {
-    const path = '/ai/providers'
-    const data = await api.get<AIProvider[]>(path)
-    return Array.isArray(data) ? data : []
+    try {
+      const data = await api.get<AIProvider[]>('/ai/providers')
+      return Array.isArray(data) ? data : []
+    } catch (error) {
+      console.error('Error getting providers:', error)
+      return []
+    }
+  },
+
+  getModelConfig: async (agentId: string): Promise<AIModelConfig> => {
+    try {
+      return await api.get<AIModelConfig>(`/ai/model-configs/agent/${agentId}`)
+    } catch (error) {
+      console.error('Error getting model config:', error)
+      throw error
+    }
+  },
+
+  createModelConfig: async (payload: {
+    ai_model_id: number
+    agent_id: string
+    name?: string
+    parameters: Record<string, any>
+    is_active?: boolean
+  }): Promise<AIModelConfig> => {
+    if (!payload.agent_id) {
+      throw new Error('Agent ID is required')
+    }
+    try {
+      return await api.post<AIModelConfig>('/ai/model-configs', payload)
+    } catch (error) {
+      console.error('Error creating model config:', error)
+      throw error
+    }
+  },
+
+  updateModelConfig: async (
+    id: number,
+    payload: {
+      ai_model_id: number
+      name?: string
+      parameters: Record<string, any>
+      is_active?: boolean
+    }
+  ): Promise<AIModelConfig> => {
+    try {
+      return await api.put<AIModelConfig>(`/ai/model-configs/${id}`, payload)
+    } catch (error) {
+      console.error('Error updating model config:', error)
+      throw error
+    }
+  },
+
+  deleteAgentModelConfigs: async (agentId: string): Promise<void> => {
+    try {
+      return await api.delete(`/ai/model-configs/agent/${agentId}`)
+    } catch (error) {
+      console.error('Error deleting agent model configs:', error)
+      throw error
+    }
+  },
+
+  getPlatformDefaultModelConfig: async (): Promise<AIModelConfig> => {
+    try {
+      const data = await api.get<AIModelConfig>('/ai/model-configs/default')
+      return data
+    } catch (error) {
+      console.error('Error getting platform default model config:', error)
+      throw error
+    }
   },
 }

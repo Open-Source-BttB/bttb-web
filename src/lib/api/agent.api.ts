@@ -24,6 +24,11 @@ export const AgentAPI = {
     }
   },
 
+  getAgent: async (id: string): Promise<Agent> => {
+    const path = `/agents/${id}`
+    return await api.get<Agent>(path)
+  },
+
   updateAgent: async (id: string, data: Partial<Agent>): Promise<Agent> => {
     const path = `/agents/${id}`
     try {

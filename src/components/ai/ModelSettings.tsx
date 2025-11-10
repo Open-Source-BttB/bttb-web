@@ -1,19 +1,19 @@
 'use client'
 
 import { Card } from '@/components/ui'
-import { AgentsAPI } from '@/lib/api/agents.api'
+import { Switch } from '@/components/ui/catalyst/switch'
 import { AIModelsAPI } from '@/lib/api/ai-models.api'
-import { Button, Divider, Heading, Text } from '@/ui-kit'
+import { Button, Heading, Text } from '@/ui-kit'
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/16/solid'
-import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react'
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import ModelSelect from './ModelSelect'
 import ParamRow from './ParamRow'
-import type { AIModel, AIProvider, AgentModelConfig } from './types'
+import type { AIModel, AIModelConfig, AIProvider } from './types'
 
 interface ModelSettingsProps {
-  agentId: string
+  agentId?: string
+  aiModelConfig: AIModelConfig
   className?: string
-  onSaved?: (configId: number) => void
   showActions?: boolean
 }
 
@@ -28,61 +28,72 @@ export type ModelSettingsHandle = {
 }
 
 const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(function ModelSettings(
-  { agentId, className, onSaved, showActions = true }: ModelSettingsProps,
+  { agentId, aiModelConfig: aiModelConfigInitial, className, showActions = true }: ModelSettingsProps,
   ref
 ) {
+  const isAgentContext = Boolean(agentId)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const [agentConfig, setAgentConfig] = useState<AgentModelConfig | null>(null)
   const [models, setModels] = useState<AIModel[]>([])
   const [providers, setProviders] = useState<AIProvider[]>([])
 
-  const [selectedModelId, setSelectedModelId] = useState<number | undefined>(undefined)
+  const [aiModelConfig, setAiModelConfig] = useState<AIModelConfig>(aiModelConfigInitial)
+  const [selectedModelId, setSelectedModelId] = useState<number>()
   const [paramsState, setParamsState] = useState<Record<string, ParamState>>({})
   const [saving, setSaving] = useState(false)
   const [showParams, setShowParams] = useState(false)
+  const [usePlatformDefault, setUsePlatformDefault] = useState<boolean>(false)
+  const platformDefaultModelConfigRef = useRef<AIModelConfig>(aiModelConfigInitial)
+
+  const selectPlatformDefaultModelConfig = useCallback(() => {
+    setUsePlatformDefault(true)
+    setAiModelConfig({
+      ...platformDefaultModelConfigRef.current,
+      agent_id: null,
+      id: undefined,
+    })
+  }, [])
 
   useEffect(() => {
-    let mounted = true
     ;(async () => {
       try {
         setLoading(true)
         setError(null)
 
-        const [agent, modelList, providerList] = await Promise.all([
-          AgentsAPI.getAgent(agentId),
+        const [aiModelCfg, modelList, providerList, platformDefaultModelConfig] = await Promise.all([
+          agentId ? AIModelsAPI.getModelConfig(agentId) : Promise.resolve(aiModelConfigInitial),
           AIModelsAPI.getModels(),
           AIModelsAPI.getProviders(),
+          AIModelsAPI.getPlatformDefaultModelConfig(),
         ])
+        platformDefaultModelConfigRef.current = platformDefaultModelConfig
+        setModels((modelList || []).filter((m) => m.is_active && m.is_enabled))
+        setProviders(providerList)
 
-        if (!mounted) return
-
-        const activeModels = (modelList || []).filter((m) => m.is_active && m.is_enabled)
-        setModels(activeModels)
-        setProviders(providerList || [])
-
-        const cfg = agent.ai_model_config || null
-        setAgentConfig(cfg)
-        setSelectedModelId(cfg?.ai_model_id ?? activeModels[0]?.id)
-
-        // Seed params state from config parameters
-        const initialParams: Record<string, ParamState> = {}
-        const entries = Object.entries(cfg?.parameters || {})
-        for (const [key, val] of entries) {
-          initialParams[key] = { active: true, value: val }
+        const usePlatformDefault = isAgentContext && !aiModelCfg.agent_id
+        if (usePlatformDefault) {
+          selectPlatformDefaultModelConfig()
+        } else {
+          setAiModelConfig(aiModelCfg)
         }
-        setParamsState(initialParams)
       } catch (e: any) {
         setError(e?.message || 'Failed to load model settings')
       } finally {
-        if (mounted) setLoading(false)
+        setLoading(false)
       }
     })()
-    return () => {
-      mounted = false
+  }, [])
+
+  useEffect(() => {
+    setSelectedModelId(aiModelConfig.ai_model_id)
+    const initialParams: Record<string, ParamState> = {}
+    const entries = Object.entries(aiModelConfig.parameters || {})
+    for (const [key, val] of entries) {
+      initialParams[key] = { active: true, value: val }
     }
-  }, [agentId])
+    setParamsState(initialParams)
+  }, [aiModelConfig])
 
   const selectedModel = useMemo(() => models.find((m) => m.id === selectedModelId), [models, selectedModelId])
   const provider = useMemo(
@@ -126,6 +137,23 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
   }
 
   async function handleSave(): Promise<boolean> {
+    if (isAgentContext && usePlatformDefault) {
+      try {
+        setSaving(true)
+        if (agentId) {
+          await AIModelsAPI.deleteAgentModelConfigs(agentId)
+        }
+        selectPlatformDefaultModelConfig()
+        setParamsState({})
+        return true
+      } catch (e: any) {
+        setError(e?.message || 'Failed to set platform default')
+        return false
+      } finally {
+        setSaving(false)
+      }
+    }
+
     if (!selectedModel) return false
     setSaving(true)
     setError(null)
@@ -136,25 +164,28 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
         if (state?.active) parameters[key] = state.value
       }
 
-      if (agentConfig?.id) {
-        const updated = await AgentsAPI.updateModelConfig(agentConfig.id, {
+      if (aiModelConfig?.id && !usePlatformDefault) {
+        const updated = await AIModelsAPI.updateModelConfig(aiModelConfig.id, {
           name: selectedModel.model_name,
           ai_model_id: selectedModel.id,
           parameters,
           is_active: true,
         })
-        setAgentConfig(updated)
-        onSaved?.(updated.id)
+        setAiModelConfig(updated)
       } else {
-        const created = await AgentsAPI.createModelConfig({
+        // Create; for platform default page we omit agent_id, for agent page we require it
+        const payload: any = {
           name: selectedModel.model_name,
           ai_model_id: selectedModel.id,
-          agent_id: agentId,
           parameters,
           is_active: true,
-        })
-        setAgentConfig(created)
-        onSaved?.(created.id)
+        }
+        if (isAgentContext) {
+          if (!agentId) throw new Error('Missing agent id for agent model configuration')
+          payload.agent_id = agentId
+        }
+        const created = await AIModelsAPI.createModelConfig(payload)
+        setAiModelConfig(created)
       }
       return true
     } catch (e: any) {
@@ -192,26 +223,43 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
 
   return (
     <Card className={className}>
-      <Heading level={2} className="mb-2 text-xl font-semibold text-slate-900 dark:text-slate-100">
-        AI Model Settings
-      </Heading>
+      {!isAgentContext ? (
+        <Heading level={2} className="mb-2 text-xl font-semibold text-slate-900 dark:text-slate-100">
+          Platform Agent Model Settings
+        </Heading>
+      ) : (
+        <Heading level={2} className="mb-2 text-xl font-semibold text-slate-900 dark:text-slate-100">
+          Agent Model Settings
+        </Heading>
+      )}
       <Text className="text-slate-500 dark:text-slate-400">Configure model and parameter overrides.</Text>
 
       <ModelSelect
         models={models}
         value={selectedModelId}
         onChange={(id) => {
+          setUsePlatformDefault(false)
           setSelectedModelId(id)
           resetParamsForModel(id)
         }}
+        onUsePlatformDefault={isAgentContext ? selectPlatformDefaultModelConfig : undefined}
+        usePlatformDefault={usePlatformDefault}
       />
-
-      {selectedModel && (
+      {usePlatformDefault && selectedModel && (
+        <div className="mt-3 text-sm text-indigo-700 dark:text-indigo-300">
+          Using platform default :{' '}
+          <b>
+            {platformDefaultModelConfigRef.current.provider_name
+              ? `[${platformDefaultModelConfigRef.current.provider_name}] · `
+              : ''}
+          </b>
+          <b>{platformDefaultModelConfigRef.current.name}</b>
+        </div>
+      )}
+      {selectedModel && !usePlatformDefault && (
         <div className="mt-4 text-sm text-slate-600 dark:text-slate-300">{selectedModel.description}</div>
       )}
-
-      {/* Show/hide toggle with animated parameter section */}
-      {provider && visibleParams.length > 0 && (
+      {!usePlatformDefault && provider && visibleParams.length > 0 && (
         <div className="mt-6">
           <button
             type="button"
@@ -255,7 +303,6 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
           )}
         </div>
       )}
-
       {showActions && (
         <div className="mt-6 flex items-center justify-end gap-3">
           <Button outline onClick={() => setParamsState({})} disabled={saving}>

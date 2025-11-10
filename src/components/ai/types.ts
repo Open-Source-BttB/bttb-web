@@ -33,18 +33,19 @@ export interface AIModel {
   provider_name?: string
 }
 
-export interface AgentModelConfig {
+export interface AIModelConfig {
   id?: number
   ai_model_id: number
-  agent_id: string
+  agent_id: string | null
   name?: string
   parameters: Record<string, any>
   is_active?: boolean
+  provider_name?: string
 }
 
 export interface AgentWithModelConfig {
   id: string
   name: string
   description?: string
-  ai_model_config?: AgentModelConfig
+  ai_model_config?: AIModelConfig
 }

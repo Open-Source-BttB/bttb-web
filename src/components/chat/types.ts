@@ -1,3 +1,5 @@
+import { AIModelConfig } from '../ai/types'
+
 export enum ChatMode {
   Conversation = 'conversation',
   PushToTalk = 'push-to-talk',
@@ -37,25 +39,6 @@ export type ParameterValue = number | boolean | string | null
 export interface ParametersValue {
   [key: string]: ParameterValue
 }
-export interface LLM {
-  id: number
-  provider: string
-  model_name: string
-  model_id: string
-  description: string
-  parameters: Parameters
-  parameters_value?: ParametersValue
-  is_active: boolean
-  created_at: string
-  updated_at: string
-}
-
-export type LLMConfig = {
-  model_id: string
-  model_name: string
-  provider: string
-  parameters_value: ParametersValue
-}
 
 export type Agent = {
   id: string
@@ -66,8 +49,8 @@ export type Agent = {
   is_public: boolean
   description: string
   personality?: string
-  llm_config?: LLMConfig | null
   created_at: string
+  ai_model_config: AIModelConfig
 }
 
 export type ChatFolder = {

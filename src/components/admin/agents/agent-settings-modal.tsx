@@ -53,7 +53,7 @@ export default function AgentSettingsModal({ agent, onClose }: Props) {
           />
         </div>
 
-        <ModelSettings ref={settingsRef} agentId={agent.id} showActions={false} />
+        <ModelSettings ref={settingsRef} agentId={agent.id} aiModelConfig={agent.ai_model_config} showActions={false} />
 
         <div className="flex items-center justify-end gap-2 pt-2">
           <button

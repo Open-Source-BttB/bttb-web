@@ -27,11 +27,15 @@ import {
   Bars3Icon,
   ChatBubbleBottomCenterTextIcon,
   Cog6ToothIcon,
+  Cog8ToothIcon,
+  CogIcon,
   LightBulbIcon,
   ShieldCheckIcon,
   UsersIcon,
 } from '@heroicons/react/16/solid'
+import { BoltIcon } from '@heroicons/react/24/outline'
 import clsx from 'clsx'
+import { BotMessageSquareIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -126,6 +130,11 @@ export function Header() {
       label: 'Admin Settings',
       href: '/admin',
       icon: Cog6ToothIcon,
+    },
+    {
+      label: 'Platform Model Settings',
+      href: '/platform-agent-model',
+      icon: CogIcon,
     },
     {},
     {
