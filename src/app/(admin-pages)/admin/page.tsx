@@ -36,7 +36,7 @@ export default function AdminDashboard() {
           </Card>
         </Link>
 
-        <Link href="/wrkout" className="block">
+        <Link href="/admin/workouts" className="block">
           <Card className="cursor-pointer p-6 transition-shadow hover:shadow-lg">
             <div className="flex items-center space-x-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
