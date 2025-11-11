@@ -207,7 +207,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
 
   if (loading) {
     return (
-      <Card>
+      <Card className="p-6">
         <Text className="text-slate-500 dark:text-slate-400">Loading model settings…</Text>
       </Card>
     )
@@ -215,7 +215,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
 
   if (error) {
     return (
-      <Card>
+      <Card className="p-6">
         <Text className="text-red-600 dark:text-red-400">{error}</Text>
       </Card>
     )

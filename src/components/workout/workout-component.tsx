@@ -26,6 +26,7 @@ import { useWorkoutSession } from './useWorkoutSession'
 
 interface WorkoutProps {
   plan: WorkoutPlan
+  preview?: boolean
 }
 
 interface StepSelectorPRops {
@@ -101,12 +102,18 @@ function StepSelector({
   )
 }
 
-const getStepCardClasses = (step?: WorkoutStep) => {
+const getStepCardClasses = (step?: WorkoutStep, preview?: boolean) => {
   const defaultClasses =
     'border-gray-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100'
+
   if (!step) {
     return defaultClasses
   }
+
+  if (preview) {
+    return `${defaultClasses} rounded-sm cursor-default`
+  }
+
   if (!step.isSelected) {
     return 'border-gray-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
   }
@@ -133,11 +140,11 @@ function useDescription(description?: string) {
   }
 }
 
-export default function WorkoutComponent({ plan }: WorkoutProps) {
+export default function WorkoutComponent({ plan, preview = false }: WorkoutProps) {
   const { agent_id: librarianAgentId, workout, playlist } = plan
   const { steps, toggleSelection, activateSelection, markComplete } = useWorkoutSession(plan.steps)
 
-  const [isStarted, setIsStarted] = useState(false)
+  const [isStarted, setIsStarted] = useState(preview ? true : false)
   const [chatWithLibrarian, setChatWithLibrarian] = useState(!!librarianAgentId)
   const convoCreatedRef = useRef(false)
   const router = useRouter()
@@ -150,6 +157,18 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
     }
     return currentStepRef.current
   }, [steps])
+
+  // Preview mode: track selected step locally and allow clicking steps to switch
+  const [previewStepId, setPreviewStepId] = useState<string | null>(preview ? (steps[0]?.id ?? null) : null)
+  const effectiveStep = useMemo<WorkoutStep | undefined>(() => {
+    if (preview) {
+      if (previewStepId) {
+        return steps.find((s) => s.id === previewStepId) ?? steps[0]
+      }
+      return steps[0]
+    }
+    return currentStep
+  }, [preview, previewStepId, steps, currentStep])
 
   const hasCompletedSession = useMemo(
     () => steps.length > 0 && steps.every((step) => step.isCompleted || !step.isSelected),
@@ -182,15 +201,16 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
   }, [workout.name, workout.id, router, steps])
 
   useEffect(() => {
+    if (preview) return
     if (!isStarted) return
     if (!hasCompletedSession) return
     if (!chatWithLibrarian) return
     if (convoCreatedRef.current) return
 
     startChat()
-  }, [isStarted, hasCompletedSession, chatWithLibrarian, startChat])
+  }, [isStarted, hasCompletedSession, chatWithLibrarian, startChat, preview])
 
-  const descriptionState = useDescription(currentStep?.videoDescription)
+  const descriptionState = useDescription(effectiveStep?.videoDescription)
 
   const handleSetupSubmit = useCallback(
     (event: React.FormEvent<HTMLFormElement>) => {
@@ -214,6 +234,9 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
 
   const handleVideoEvent = useCallback(
     async (event: VideoPlayerEvent) => {
+      if (preview) {
+        return
+      }
       if (!currentStep) {
         return
       }
@@ -276,7 +299,7 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
           break
       }
     },
-    [currentStep, workout.id]
+    [currentStep, workout.id, preview]
   )
 
   if (!isStarted) {
@@ -298,12 +321,12 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
       <div className="sticky top-0 z-20 flex flex-col bg-gradient-to-r from-orange-500 to-orange-400 text-white">
         <div className="h-[60px] max-h-[60px] min-h-[60px] px-6 py-4">
           <h4 className="overflow-hidden text-xl/8 font-bold text-ellipsis whitespace-nowrap text-white">
-            {playlist.title}
+            {effectiveStep?.videoTitle ?? playlist.title}
           </h4>
         </div>
         <VideoPlayer
-          title={currentStep?.videoTitle ?? playlist.title}
-          videoId={currentStep?.youtubeId ?? ''}
+          title={effectiveStep?.videoTitle ?? playlist.title}
+          videoId={effectiveStep?.youtubeId ?? ''}
           autoPlay
           //   muted
           onEvent={handleVideoEvent}
@@ -335,15 +358,27 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
 
           <div className="space-y-3">
             {steps.map((step, index) => (
-              <div key={step.id} className={`px-4 py-2 transition ${getStepCardClasses(step)}`}>
+              <div
+                key={step.id}
+                className={`px-4 py-2 transition ${getStepCardClasses(step, preview)} ${
+                  preview && effectiveStep?.id === step.id ? 'ring-1 ring-indigo-400' : ''
+                }`}
+                onClick={() => {
+                  if (preview) {
+                    setPreviewStepId(step.id)
+                  }
+                }}
+              >
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2 font-semibold">
-                    {step.isCompleted && <CheckIcon className="h-4 w-4 text-green-600" aria-hidden="true" />}
-                    {step.isCurrent && !step.isCompleted && (
+                    {step.isCompleted && !preview && (
+                      <CheckIcon className="h-4 w-4 text-green-600" aria-hidden="true" />
+                    )}
+                    {step.isCurrent && !step.isCompleted && !preview && (
                       <PlayIcon className="text-blue-00 h-5 w-5" aria-hidden="true" />
                     )}
                     {!step.isSelected && <NoSymbolIcon className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
-                    {step.isSelected && !step.isCompleted && !step.isCurrent && (
+                    {step.isSelected && !step.isCompleted && !step.isCurrent && !preview && (
                       <PlayIcon className="h-4 w-4 text-zinc-400" aria-hidden="true" />
                     )}
                     {`${index + 1}. ${step.videoTitle}`}
@@ -353,7 +388,7 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
               </div>
             ))}
 
-            {chatWithLibrarian && (
+            {!preview && chatWithLibrarian && (
               <div className={`px-4 py-2 transition ${getStepCardClasses()}`}>
                 <div className="flex flex-col gap-1">
                   <div className="relative">
@@ -370,7 +405,7 @@ export default function WorkoutComponent({ plan }: WorkoutProps) {
             )}
           </div>
 
-          {hasCompletedSession && !chatWithLibrarian && (
+          {!preview && hasCompletedSession && !chatWithLibrarian && (
             <Card className="mt-6 border border-green-200 bg-green-50 p-5 text-center dark:border-green-700 dark:bg-green-900/30">
               <Text className="text-lg font-semibold text-green-700">Beautiful work! You completed this session.</Text>
             </Card>

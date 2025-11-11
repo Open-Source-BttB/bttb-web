@@ -1,10 +1,15 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { WorkoutStep } from './types'
 
 export function useWorkoutSession(initialSteps: WorkoutStep[]) {
   const [steps, setSteps] = useState<WorkoutStep[]>(initialSteps)
+
+	// Reset internal steps whenever the provided initialSteps reference changes
+	useEffect(() => {
+		setSteps(initialSteps)
+	}, [initialSteps])
 
   const toggleSelection = useCallback((stepId: string, checked: boolean) => {
     setSteps((prev) =>

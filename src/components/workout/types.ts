@@ -24,7 +24,9 @@ export type Workout = {
   id: string
   name: string
   description: string
+  uname: string
   playlist_id: string
+  playlist_title: string
   day: string // yyyy-mm-dd
 }
 

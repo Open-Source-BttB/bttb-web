@@ -41,7 +41,7 @@ function ConfirmationContent() {
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-white via-white to-gray-100 p-4 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
       <div className="mx-auto w-full max-w-md">
-        <Card>
+        <Card className="p-6">
           <div className="p-8 text-center">
             <div className="mb-6">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/20">

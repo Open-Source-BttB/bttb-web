@@ -1,5 +1,12 @@
-import { Playlist, Video, WorkoutPlan, WorkoutStep } from '@/components/workout/types'
+import { Playlist, Video, Workout, WorkoutPlan, WorkoutStep } from '@/components/workout/types'
 import { api } from './api'
+
+type WorkoutListResponse = {
+  items: Workout[]
+  limit: number
+  offset: number
+  total: number
+}
 
 const buildWorkoutSteps = (playlist: Playlist): WorkoutStep[] => {
   const sortedVideos: Video[] = [...playlist.videos].sort((videoA, videoB) => videoA.order_index - videoB.order_index)
@@ -16,6 +23,39 @@ const buildWorkoutSteps = (playlist: Playlist): WorkoutStep[] => {
 }
 
 export const WorkoutAPI = {
+  /**
+   * Paged list with offset/limit.
+   */
+  listWorkoutsPaged: async (params?: {
+    offset?: number
+    limit?: number
+    order?: 'asc' | 'desc'
+  }): Promise<WorkoutListResponse> => {
+    try {
+      const search = new URLSearchParams()
+      if (params?.offset != null) search.set('offset', String(params.offset))
+      if (params?.limit != null) search.set('limit', String(params.limit))
+      if (params?.order) search.set('order', params.order)
+      const qs = search.toString()
+      const url = qs ? `/workouts?${qs}` : '/workouts'
+      const res = await api.get<WorkoutListResponse>(url)
+      return res
+    } catch (error) {
+      console.error('Error listing workouts (paged):', error)
+      throw error
+    }
+  },
+
+  listWorkouts: async (): Promise<Workout[]> => {
+    try {
+      const res = await api.get<WorkoutListResponse>('/workouts')
+      return res.items
+    } catch (error) {
+      console.error('Error listing workouts:', error)
+      throw error
+    }
+  },
+
   getWorkoutPlan: async (day: string | null): Promise<Partial<WorkoutPlan>> => {
     const targetDay = day ?? 'today'
     try {
@@ -63,7 +103,7 @@ export const WorkoutAPI = {
     }
   },
 
-  assignWorkoutToDate: async (date: string, data: { name: string; wyt_playlist_id: string }): Promise<any> => {
+  assignWorkoutToDate: async (date: string, data: { name: string; wyt_playlist_id?: string }): Promise<any> => {
     try {
       const res = await api.post<any>(`/workout/${date}`, data)
       return res
