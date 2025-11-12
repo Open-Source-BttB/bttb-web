@@ -179,7 +179,7 @@ export default function AdminWorkoutsPage() {
 
   const isPast = (day: string) => toYmd(parseDay(day)) < todayYmd
   const isToday = (day: string) => toYmd(parseDay(day)) === todayYmd
-  const isFuture = (day: string) => toYmd(parseDay(day)) > todayYmd
+  const isFuture = (day: string) => toYmd(parseDay(day)) >= todayYmd
 
   const loadPreview = async (day: string) => {
     try {
