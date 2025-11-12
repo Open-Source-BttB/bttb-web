@@ -418,7 +418,7 @@ export default function AdminWorkoutsPage() {
                   </div>
                 )}
 
-                {previewPlan && <WorkoutComponent plan={previewPlan} preview={true} />}
+                {previewPlan && <WorkoutComponent plan={previewPlan} preview={true} allowStepClick={true} />}
               </div>
             )}
           </div>

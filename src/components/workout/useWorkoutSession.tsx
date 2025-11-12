@@ -6,10 +6,10 @@ import { WorkoutStep } from './types'
 export function useWorkoutSession(initialSteps: WorkoutStep[]) {
   const [steps, setSteps] = useState<WorkoutStep[]>(initialSteps)
 
-	// Reset internal steps whenever the provided initialSteps reference changes
-	useEffect(() => {
-		setSteps(initialSteps)
-	}, [initialSteps])
+  // Reset internal steps whenever the provided initialSteps reference changes
+  useEffect(() => {
+    setSteps(initialSteps)
+  }, [initialSteps])
 
   const toggleSelection = useCallback((stepId: string, checked: boolean) => {
     setSteps((prev) =>
@@ -44,6 +44,15 @@ export function useWorkoutSession(initialSteps: WorkoutStep[]) {
     })
   }, [])
 
+  const clickStep = useCallback((stepId: string) => {
+    setSteps((prev) => {
+      return prev.map((step) => ({
+        ...step,
+        isCurrent: step.id === stepId,
+      }))
+    })
+  }, [])
+
   const markComplete = useCallback((stepId: string) => {
     setSteps((prev) => {
       const index = prev.findIndex((step) => step.id === stepId)
@@ -64,5 +73,6 @@ export function useWorkoutSession(initialSteps: WorkoutStep[]) {
     toggleSelection,
     activateSelection,
     markComplete,
+    clickStep,
   }
 }

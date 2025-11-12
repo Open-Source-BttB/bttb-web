@@ -27,6 +27,7 @@ import { useWorkoutSession } from './useWorkoutSession'
 interface WorkoutProps {
   plan: WorkoutPlan
   preview?: boolean
+  allowStepClick?: boolean
 }
 
 interface StepSelectorPRops {
@@ -102,30 +103,6 @@ function StepSelector({
   )
 }
 
-const getStepCardClasses = (step?: WorkoutStep, preview?: boolean) => {
-  const defaultClasses =
-    'border-gray-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100'
-
-  if (!step) {
-    return defaultClasses
-  }
-
-  if (preview) {
-    return `${defaultClasses} rounded-sm cursor-default`
-  }
-
-  if (!step.isSelected) {
-    return 'border-gray-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
-  }
-  if (step.isCurrent) {
-    return 'border-indigo-300 bg-indigo-50 text-indigo-700 shadow-md dark:border-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
-  }
-  if (step.isCompleted) {
-    return 'border-green-200 bg-green-50/80 text-green-700 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300'
-  }
-  return defaultClasses
-}
-
 function useDescription(description?: string) {
   const [expanded, setExpanded] = useState(false)
 
@@ -140,9 +117,9 @@ function useDescription(description?: string) {
   }
 }
 
-export default function WorkoutComponent({ plan, preview = false }: WorkoutProps) {
+export default function WorkoutComponent({ plan, preview = false, allowStepClick = false }: WorkoutProps) {
   const { agent_id: librarianAgentId, workout, playlist } = plan
-  const { steps, toggleSelection, activateSelection, markComplete } = useWorkoutSession(plan.steps)
+  const { steps, toggleSelection, activateSelection, markComplete, clickStep } = useWorkoutSession(plan.steps)
 
   const [isStarted, setIsStarted] = useState(preview ? true : false)
   const [chatWithLibrarian, setChatWithLibrarian] = useState(!!librarianAgentId)
@@ -157,18 +134,6 @@ export default function WorkoutComponent({ plan, preview = false }: WorkoutProps
     }
     return currentStepRef.current
   }, [steps])
-
-  // Preview mode: track selected step locally and allow clicking steps to switch
-  const [previewStepId, setPreviewStepId] = useState<string | null>(preview ? (steps[0]?.id ?? null) : null)
-  const effectiveStep = useMemo<WorkoutStep | undefined>(() => {
-    if (preview) {
-      if (previewStepId) {
-        return steps.find((s) => s.id === previewStepId) ?? steps[0]
-      }
-      return steps[0]
-    }
-    return currentStep
-  }, [preview, previewStepId, steps, currentStep])
 
   const hasCompletedSession = useMemo(
     () => steps.length > 0 && steps.every((step) => step.isCompleted || !step.isSelected),
@@ -200,6 +165,37 @@ export default function WorkoutComponent({ plan, preview = false }: WorkoutProps
     }
   }, [workout.name, workout.id, router, steps])
 
+  const getStepCardClasses = useCallback(
+    (step?: WorkoutStep) => {
+      const defaultClasses =
+        'border-gray-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100'
+
+      if (!step) {
+        return defaultClasses
+      }
+
+      if (preview) {
+        if (currentStep?.id === step.id) {
+          return `${defaultClasses} rounded-sm cursor-default ring-1 ring-indigo-400`
+        }
+
+        return `${defaultClasses} rounded-sm cursor-default shadow-xs`
+      }
+
+      if (!step.isSelected) {
+        return 'border-gray-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+      }
+      if (step.isCurrent) {
+        return 'border-indigo-300 bg-indigo-50 text-indigo-700 shadow-md dark:border-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
+      }
+      if (step.isCompleted) {
+        return 'border-green-200 bg-green-50/80 text-green-700 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300'
+      }
+      return defaultClasses
+    },
+    [preview, currentStep]
+  )
+
   useEffect(() => {
     if (preview) return
     if (!isStarted) return
@@ -210,7 +206,7 @@ export default function WorkoutComponent({ plan, preview = false }: WorkoutProps
     startChat()
   }, [isStarted, hasCompletedSession, chatWithLibrarian, startChat, preview])
 
-  const descriptionState = useDescription(effectiveStep?.videoDescription)
+  const descriptionState = useDescription(currentStep?.videoDescription)
 
   const handleSetupSubmit = useCallback(
     (event: React.FormEvent<HTMLFormElement>) => {
@@ -321,12 +317,12 @@ export default function WorkoutComponent({ plan, preview = false }: WorkoutProps
       <div className="sticky top-0 z-20 flex flex-col bg-gradient-to-r from-orange-500 to-orange-400 text-white">
         <div className="h-[60px] max-h-[60px] min-h-[60px] px-6 py-4">
           <h4 className="overflow-hidden text-xl/8 font-bold text-ellipsis whitespace-nowrap text-white">
-            {effectiveStep?.videoTitle ?? playlist?.title ?? ''}
+            {currentStep?.videoTitle ?? playlist?.title ?? ''}
           </h4>
         </div>
         <VideoPlayer
-          title={effectiveStep?.videoTitle ?? playlist?.title ?? ''}
-          videoId={effectiveStep?.youtubeId ?? ''}
+          title={currentStep?.videoTitle ?? playlist?.title ?? ''}
+          videoId={currentStep?.youtubeId ?? ''}
           autoPlay
           //   muted
           onEvent={handleVideoEvent}
@@ -360,12 +356,10 @@ export default function WorkoutComponent({ plan, preview = false }: WorkoutProps
             {steps.map((step, index) => (
               <div
                 key={step.id}
-                className={`px-4 py-2 transition ${getStepCardClasses(step, preview)} ${
-                  preview && effectiveStep?.id === step.id ? 'ring-1 ring-indigo-400' : ''
-                }`}
+                className={`px-4 py-2 transition ${getStepCardClasses(step)}`}
                 onClick={() => {
-                  if (preview) {
-                    setPreviewStepId(step.id)
+                  if (allowStepClick && step.isSelected) {
+                    clickStep(step.id)
                   }
                 }}
               >

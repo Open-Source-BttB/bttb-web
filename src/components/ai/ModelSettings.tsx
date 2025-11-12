@@ -5,6 +5,7 @@ import { Switch } from '@/components/ui/catalyst/switch'
 import { AIModelsAPI } from '@/lib/api/ai-models.api'
 import { Button, Heading, Text } from '@/ui-kit'
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/16/solid'
+import clsx from 'clsx'
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import ModelSelect from './ModelSelect'
 import ParamRow from './ParamRow'
@@ -222,7 +223,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
   }
 
   return (
-    <Card className={className}>
+    <Card className={clsx('p-6', className)}>
       {!isAgentContext ? (
         <Heading level={2} className="mb-2 text-xl font-semibold text-slate-900 dark:text-slate-100">
           Platform Agent Model Settings

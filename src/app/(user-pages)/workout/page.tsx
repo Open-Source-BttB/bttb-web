@@ -44,7 +44,7 @@ export default async function WorkoutPage({ searchParams }: WorkoutPageProps) {
   return (
     <div className="max-w-ful mx-auto sm:max-w-2xl">
       <Suspense fallback={<WorkoutSkeleton />}>
-        <WorkoutComponent plan={plan} />
+        <WorkoutComponent plan={plan} allowStepClick={true} />
       </Suspense>
     </div>
   )
