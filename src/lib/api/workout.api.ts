@@ -56,13 +56,16 @@ export const WorkoutAPI = {
     }
   },
 
-  getWorkoutPlan: async (day: string | null): Promise<Partial<WorkoutPlan>> => {
+  getWorkoutPlan: async (day: string | null, strict = false): Promise<Partial<WorkoutPlan>> => {
     const targetDay = day ?? 'today'
+    const url = strict ? `/workout/${targetDay}?strict=true` : `/workout/${targetDay}`
     try {
-      const response = await api.get<Partial<WorkoutPlan>>(`/workout/${targetDay}`)
-      response.steps = buildWorkoutSteps(response.playlist as Playlist)
+      const response = await api.get<Partial<WorkoutPlan>>(url)
+      if (response.playlist) {
+        response.steps = buildWorkoutSteps(response.playlist)
+      }
       console.log('workout plan', response)
-      return response as WorkoutPlan
+      return response
     } catch (error) {
       console.error('Error getting workout plan:', {
         targetDay,

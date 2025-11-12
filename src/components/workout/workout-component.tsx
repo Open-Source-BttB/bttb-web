@@ -321,11 +321,11 @@ export default function WorkoutComponent({ plan, preview = false }: WorkoutProps
       <div className="sticky top-0 z-20 flex flex-col bg-gradient-to-r from-orange-500 to-orange-400 text-white">
         <div className="h-[60px] max-h-[60px] min-h-[60px] px-6 py-4">
           <h4 className="overflow-hidden text-xl/8 font-bold text-ellipsis whitespace-nowrap text-white">
-            {effectiveStep?.videoTitle ?? playlist.title}
+            {effectiveStep?.videoTitle ?? playlist?.title ?? ''}
           </h4>
         </div>
         <VideoPlayer
-          title={effectiveStep?.videoTitle ?? playlist.title}
+          title={effectiveStep?.videoTitle ?? playlist?.title ?? ''}
           videoId={effectiveStep?.youtubeId ?? ''}
           autoPlay
           //   muted

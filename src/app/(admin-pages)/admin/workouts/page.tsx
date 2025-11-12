@@ -183,7 +183,7 @@ export default function AdminWorkoutsPage() {
 
   const loadPreview = async (day: string) => {
     try {
-      const plan = (await WorkoutAPI.getWorkoutPlan(day)) as any
+      const plan = (await WorkoutAPI.getWorkoutPlan(day, true)) as any
       if (!plan?.playlist || !plan?.steps) {
         setPreviewPlan(null)
         return
