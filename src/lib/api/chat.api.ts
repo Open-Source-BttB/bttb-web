@@ -270,7 +270,7 @@ export const ChatAPI = {
   }): Promise<Blob> => {
     try {
       const payload = {
-        voice: 'alloy',
+        // voice: 'alloy',
         format: 'wav',
         speed: 1.0,
         accent: 'General American',
