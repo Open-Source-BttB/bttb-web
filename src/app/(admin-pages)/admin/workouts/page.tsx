@@ -153,7 +153,9 @@ export default function AdminWorkoutsPage() {
     setAdding(true)
     try {
       // compute next day after max(items.day, today)
-      const maxDay = items.reduce((max, it) => (it.day > max ? it.day : max), todayYmd)
+      const yesterday = new Date(todayYmd)
+      yesterday.setDate(yesterday.getDate() - 1)
+      const maxDay = items.reduce((max, it) => (it.day > max ? it.day : max), toYmd(yesterday))
       const base = parseDay(maxDay)
       const next = new Date(base)
       next.setDate(base.getDate() + 1)

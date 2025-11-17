@@ -1,5 +1,6 @@
 'use client'
 
+import { ensureYoutubeScript, YOUTUBE_PLAYER_STATE, type YoutubePlayer } from '@/lib/utils/youtube-utils'
 import { Text } from '@/ui-kit'
 import clsx from 'clsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -13,71 +14,6 @@ interface VideoPlayerProps {
   muted?: boolean
   className?: string
   onEvent?: (event: VideoPlayerEvent) => void
-}
-
-interface YoutubePlayer {
-  playVideo: () => void
-  pauseVideo: () => void
-  mute: () => void
-  unMute: () => void
-  setVolume: (volume: number) => void
-  getDuration: () => number
-  getCurrentTime: () => number
-  getPlayerState: () => number
-  loadVideoById: (opts: { videoId: string }) => void
-  addEventListener: (type: string, listener: (event: any) => void) => void
-  destroy: () => void
-}
-
-declare global {
-  interface Window {
-    onYouTubeIframeAPIReady?: () => void
-    YT?: {
-      Player: new (
-        element: HTMLElement | string,
-        options: {
-          videoId: string
-          playerVars?: Record<string, unknown>
-          events?: {
-            onReady?: (event: { target: YoutubePlayer }) => void
-            onStateChange?: (event: { target: YoutubePlayer; data: number }) => void
-          }
-        }
-      ) => YoutubePlayer
-      PlayerState?: {
-        UNSTARTED: -1
-        ENDED: 0
-        PLAYING: 1
-        PAUSED: 2
-        BUFFERING: 3
-        CUED: 5
-      }
-    }
-  }
-}
-
-const YT_SRC = 'https://www.youtube.com/iframe_api'
-
-const ensureYoutubeScript = () => {
-  if (window.YT?.Player) {
-    return Promise.resolve()
-  }
-
-  if (document.getElementById('youtube-iframe-api')) {
-    return new Promise<void>((resolve) => {
-      window.onYouTubeIframeAPIReady = () => resolve()
-    })
-  }
-
-  return new Promise<void>((resolve) => {
-    const tag = document.createElement('script')
-    tag.id = 'youtube-iframe-api'
-    tag.src = YT_SRC
-    tag.async = true
-    document.body.appendChild(tag)
-
-    window.onYouTubeIframeAPIReady = () => resolve()
-  })
 }
 
 const progressMilestones = [0.25, 0.5, 0.75]
@@ -102,7 +38,7 @@ export function VideoPlayer({ title, videoId, autoPlay = false, muted = false, c
 
   const fallback = useMemo(
     () => (
-      <div className={clsx('aspect-video w-full overflow-hidden bg-black', className)}>
+      <div className={clsx('absolute top-0 left-0 h-full w-full overflow-hidden bg-black', className)}>
         <div className="flex h-full w-full flex-col items-center justify-center space-y-3 text-white">
           <svg className="h-16 w-16 opacity-40" fill="currentColor" viewBox="0 0 24 24">
             <path d="M8 5v14l11-7z" />
@@ -226,11 +162,11 @@ export function VideoPlayer({ title, videoId, autoPlay = false, muted = false, c
           onStateChange: (event) => {
             const data = event.data
             switch (data) {
-              case 0: // ended
+              case YOUTUBE_PLAYER_STATE.ENDED:
                 emit('complete')
                 clearProgressTimer()
                 break
-              case 1: // playing
+              case YOUTUBE_PLAYER_STATE.PLAYING:
                 if (!hasStartedRef.current) {
                   emit('start')
                   hasStartedRef.current = true
@@ -240,7 +176,7 @@ export function VideoPlayer({ title, videoId, autoPlay = false, muted = false, c
                 reportedMilestonesRef.current.delete(1)
                 startProgressTimer()
                 break
-              case 2: // paused
+              case YOUTUBE_PLAYER_STATE.PAUSED:
                 emit('pause')
                 clearProgressTimer()
                 break
@@ -275,10 +211,12 @@ export function VideoPlayer({ title, videoId, autoPlay = false, muted = false, c
   }, [videoId])
 
   return (
-    <div
-      ref={containerRef}
-      className={clsx('aspect-video w-full overflow-hidden bg-black', className)}
-      aria-label={title}
-    />
+    <div className="relative h-0 max-w-full overflow-hidden pb-[56.25%]">
+      <div
+        ref={containerRef}
+        className={clsx('absolute top-0 left-0 h-full w-full overflow-hidden bg-black', className)}
+        aria-label={title}
+      />
+    </div>
   )
 }

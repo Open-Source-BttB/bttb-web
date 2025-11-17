@@ -1,5 +1,5 @@
 /* Light mode styles */
-.markdown-body {
+/* .markdown-body {
   color-scheme: light;
   --color-prettylights-syntax-comment: #6e7781;
   --color-prettylights-syntax-constant: #0550ae;
@@ -43,10 +43,10 @@
   --color-accent-emphasis: #0969da;
   --color-attention-subtle: #fff8c5;
   --color-danger-fg: #cf222e;
-}
+} */
 
 /* Dark mode styles */
-.dark .markdown-body {
+/* .dark .markdown-body {
   color-scheme: dark;
   --color-prettylights-syntax-comment: #8b949e;
   --color-prettylights-syntax-constant: #79c0ff;
@@ -90,7 +90,7 @@
   --color-accent-emphasis: #1f6feb;
   --color-attention-subtle: rgba(187,128,9,0.15);
   --color-danger-fg: #f85149;
-}
+} */
 
 /* Additional styles to ensure proper rendering */
 .markdown-body {

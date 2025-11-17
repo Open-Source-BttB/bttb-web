@@ -6,7 +6,7 @@ import { Item, MessageItem } from '@/lib/assistant'
 import { getPreference } from '@/lib/user/preferences'
 import useConversationStore from '@/stores/useConversationStore'
 import { MicIcon } from 'lucide-react'
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PulsingDots } from '../ui'
 import Message from './message'
 import ModeUI from './mode-ui'
@@ -15,6 +15,7 @@ import Reasoning from './reasoning'
 import ToolCall from './tool-call'
 import { ChatMode, ConversationMode } from './types'
 import VirtualizedChatList from './virtualized-chat-list'
+import { YoutubePlayerProvider } from './youtube-player-context'
 
 interface ChatProps {
   conversationId: string
@@ -26,7 +27,7 @@ interface ChatProps {
 
 const DEFAULT_MODE = ChatMode.Text
 
-const Chat: React.FC<ChatProps> = ({
+const ChatContent: React.FC<ChatProps> = ({
   conversationId,
   items: itemFromProps,
   onSendMessage,
@@ -35,6 +36,7 @@ const Chat: React.FC<ChatProps> = ({
 }) => {
   const agentId = 'agent-1'
   const { user } = useAuth()
+  const chatContainerRef = useRef<HTMLDivElement>(null)
 
   const userInteractionRef = useRef<boolean>(false)
 
@@ -52,8 +54,6 @@ const Chat: React.FC<ChatProps> = ({
 
   const [selectedMode, setSelectedMode] = useState<ChatMode | null>(() => {
     const pref = user && getPreference<ChatMode>(user, 'chat_mode')
-    console.log('pref', pref)
-
     if (!pref) {
       setTimeout(() => setIsModeModalOpen(true), 10)
     }
@@ -114,25 +114,13 @@ const Chat: React.FC<ChatProps> = ({
   }, [chatMessages])
 
   const hasScrolledRef = useRef(false)
-  // useEffect(() => {
-  //   if (chatMessages.length > 0 && !hasScrolledRef.current) {
-  //     hasScrolledRef.current = true
-  //   }
-  // }, [])
-
   const shouldStickToEnd = useMemo(() => {
-    console.log('shouldStickToEnd hasScrolledRef', hasScrolledRef.current)
-    console.log('shouldStickToEnd chatMessages.length', chatMessages.length)
-    console.log('shouldStickToEnd chatMode', chatMode)
-
     const itShould = (!hasScrolledRef.current && chatMessages.length > 0) || chatMode === ChatMode.Conversation
     if (hasScrolledRef.current && chatMessages.length > 0) {
       hasScrolledRef.current = true
     }
     return itShould
   }, [conversationId, chatMessages.length, chatMode])
-
-  console.log('shouldStickToEnd', shouldStickToEnd)
 
   useEffect(() => {
     return () => {
@@ -141,7 +129,7 @@ const Chat: React.FC<ChatProps> = ({
   }, [])
 
   return (
-    <div className="absolute inset-0">
+    <div ref={chatContainerRef} className="absolute inset-0">
       <div className="absolute inset-0 flex flex-col">
         {/* Quiet hint banner (absolute) */}
         {canSpeakHintVisible && (
@@ -219,6 +207,14 @@ const Chat: React.FC<ChatProps> = ({
         onSelect={handleSelectMode}
       />
     </div>
+  )
+}
+
+const Chat: React.FC<ChatProps> = (props) => {
+  return (
+    <YoutubePlayerProvider>
+      <ChatContent {...props} />
+    </YoutubePlayerProvider>
   )
 }
 

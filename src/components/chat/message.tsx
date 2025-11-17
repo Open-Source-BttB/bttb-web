@@ -1,12 +1,14 @@
 'use client'
 
 import { MessageItem } from '@/lib/assistant'
+import { splitTextByYouTubeIds, type TextSegment } from '@/lib/utils/youtube-utils'
 import useConversationStore from '@/stores/useConversationStore'
 import { AlertTriangle, RotateCcw } from 'lucide-react'
-import React from 'react'
+import React, { useMemo } from 'react'
 import ReactMarkdown from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
+import { InlineYoutubePlayer } from './inline-youtube-player'
 
 interface MessageProps {
   message: MessageItem
@@ -16,6 +18,16 @@ interface MessageProps {
 const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
   const { content, role } = message
   const { isAssistantLoading } = useConversationStore()
+
+  const textContent = content[0]?.text || ''
+
+  // Split text into segments (text and YouTube IDs) for inline rendering
+  const textSegments = useMemo(() => {
+    if (role === 'assistant') {
+      return splitTextByYouTubeIds(textContent)
+    }
+    return [{ type: 'text' as const, content: textContent }]
+  }, [textContent, role])
 
   const renderTtfb = () => {
     if (role !== 'assistant') return null
@@ -32,9 +44,9 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
         <div
           className={`${role === 'user' ? 'max-w-[80%]' : 'max-w-full md:max-w-[80%]'} ${
             role === 'user'
-              ? 'rounded-[20px] rounded-br-[5px] bg-indigo-500 text-white dark:bg-indigo-600'
-              : 'markdown-body rounded-[20px] rounded-bl-[5px] bg-white text-gray-900 dark:bg-gray-900 dark:text-white'
-          } px-6 py-4 break-words`}
+              ? 'rounded-[20px] rounded-br-[5px] bg-indigo-500 px-6 text-white dark:bg-indigo-600'
+              : 'markdown-body rounded-[20px] rounded-bl-[5px] bg-white text-gray-900 dark:bg-zinc-900 dark:text-white'
+          } px-0 py-4 break-words md:px-6`}
         >
           {role === 'user' ? (
             <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
@@ -44,9 +56,26 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
             <div className="flex flex-col">
               <div className="w-full md:w-auto md:max-w-[80%]">{renderTtfb()}</div>
               <div className="markdown-body prose prose-sm max-w-none break-words dark:prose-invert">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
-                  {content[0].text}
-                </ReactMarkdown>
+                {textSegments.map((segment, index) => {
+                  if (segment.type === 'youtube' && segment.videoId) {
+                    return (
+                      <InlineYoutubePlayer
+                        key={`${message.id}-${segment.videoId}-${index}`}
+                        videoId={segment.videoId}
+                        playerId={`${message.id}-${segment.videoId}-${index}`}
+                      />
+                    )
+                  }
+                  // Render text segments with ReactMarkdown, but only if there's content
+                  if (!segment.content.trim()) {
+                    return null
+                  }
+                  return (
+                    <ReactMarkdown key={`text-${index}`} remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
+                      {segment.content}
+                    </ReactMarkdown>
+                  )
+                })}
               </div>
             </div>
           )}
