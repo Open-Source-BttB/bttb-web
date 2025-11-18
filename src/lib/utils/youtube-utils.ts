@@ -127,6 +127,10 @@ export const YOUTUBE_PLAYER_STATE = {
 export const YOUTUBE_ID_PATTERN =
   /(?:^|\n)(?:(?:\s*[-*+]|\s*\d+\.)\s*)?(?:\*\*|__|\*|_)?YouTube ID:(?:\*\*|__|\*|_)?\s*([a-zA-Z0-9_-]{11})(?:\s*\n|$)/im
 
+// i want to create a youtube id pattern that matches a youtube url like this: https://www.youtube.com/watch?v=lTXDDTNLBoo
+// export const YOUTUBE_ID_PATTERN =
+//   /(?:^|\n)(?:(?:\s*[-*+]|\s*\d+\.)\s*)?(?:\*\*|__|\*|_)?YouTube ID:(?:\*\*|__|\*|_)?\s*([a-zA-Z0-9_-]{11})(?:\s*\n|$)/im
+
 /**
  * Extracts YouTube video IDs from text using the configured pattern
  * Handles both plain text and markdown formatted text (bold, italic)
