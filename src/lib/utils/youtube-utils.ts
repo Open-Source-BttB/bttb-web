@@ -125,7 +125,7 @@ export const YOUTUBE_PLAYER_STATE = {
 // The pattern matches optional list markers (-, *, +, or numbered) followed by optional markdown formatting
 // When in a list, captures the entire list item line (including marker) for removal
 export const YOUTUBE_ID_PATTERN =
-  /(?:^|\n)(?:(?:\s*[-*+]|\s*\d+\.)\s*)?(?:\*\*|__|\*|_)?YouTube ID:(?:\*\*|__|\*|_)?\s*([a-zA-Z0-9_-]{11})(?:\s*\n|$)/im
+  /(?:^|\n)?\s*(?:[-*+]|\d+\.)?\s*(?:\*\*|__|\*|_)?YouTube ID:(?:\*\*|__|\*|_)?\s*([a-zA-Z0-9_-]{11})\b\s*(?:\n|$)/
 
 // i want to create a youtube id pattern that matches a youtube url like this: https://www.youtube.com/watch?v=lTXDDTNLBoo
 // export const YOUTUBE_ID_PATTERN =
@@ -138,7 +138,7 @@ export const YOUTUBE_ID_PATTERN =
  * @returns Array of YouTube video IDs found in the text
  */
 export function extractYouTubeIds(text: string): string[] {
-  const matches = text.matchAll(new RegExp(YOUTUBE_ID_PATTERN, 'gi'))
+  const matches = text.matchAll(new RegExp(YOUTUBE_ID_PATTERN, 'gim'))
   const ids: string[] = []
   for (const match of matches) {
     if (match[1]) {
