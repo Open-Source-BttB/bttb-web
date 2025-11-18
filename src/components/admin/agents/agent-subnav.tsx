@@ -46,12 +46,12 @@ export default function AgentSubnav({ agent, agentId, current, routes }: Props) 
           onChange={handleChange as any}
           aria-label="Navigate agent pages"
           placeholder="Navigate"
-          className="w-full max-w-full"
+          className="w-full max-w-40"
         >
           {options.map((opt) => (
             <ListboxOption key={opt.key} value={opt as any}>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-slate-900 dark:text-slate-100">{opt.label}</span>
+                <span className="text-sm">{opt.label}</span>
               </div>
             </ListboxOption>
           ))}

@@ -68,11 +68,11 @@ const Reasoning: React.FC<ReasoningProps> = ({ message }) => {
     <div className="flex flex-col overflow-x-auto">
       <div className={`flex justify-start`}>
         <div
-          className={`markdown-body max-w-full rounded-[20px] rounded-bl-[5px] bg-white px-6 break-words text-gray-900 md:max-w-[80%] dark:bg-gray-900 dark:text-white`}
+          className={`markdown-body max-w-full rounded-[20px] rounded-bl-[5px] bg-gray-100 px-6 py-2 break-words text-gray-900 md:max-w-[80%] dark:bg-gray-900 dark:text-white`}
         >
           <div className="flex flex-col">
             <div className="w-full md:w-auto md:max-w-[80%]">{renderTtfb()}</div>
-            <div className="prose prose-sm dark:prose-invert markdown-body max-w-none break-words">
+            <div className="markdown-body prose prose-sm max-w-none break-words dark:prose-invert">
               {/* Small label */}
               <div className="mb-1 text-[10px] tracking-wide text-gray-400 uppercase dark:text-gray-500">Reasoning</div>
               <div
