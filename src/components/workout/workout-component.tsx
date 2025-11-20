@@ -209,8 +209,10 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
   const descriptionState = useDescription(currentStep?.videoDescription)
 
   const handleSetupSubmit = useCallback(
-    (event: React.FormEvent<HTMLFormElement>) => {
-      event.preventDefault()
+    (event?: React.FormEvent<HTMLFormElement>) => {
+      if (event) {
+        event.preventDefault()
+      }
 
       const onlyChatSelected = chatWithLibrarian && steps.length >= 0 && steps.every((step) => !step.isSelected)
       if (onlyChatSelected) {
@@ -298,7 +300,13 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
     [currentStep, workout.id, preview]
   )
 
-  if (!isStarted) {
+  useEffect(() => {
+    if (steps.length == 1) {
+      handleSetupSubmit()
+    }
+  }, [steps.length])
+
+  if (!isStarted && steps.length > 1) {
     return (
       <form onSubmit={handleSetupSubmit} className="mx-auto max-w-3xl py-12">
         <StepSelector

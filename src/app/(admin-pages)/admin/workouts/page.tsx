@@ -117,7 +117,6 @@ export default function AdminWorkoutsPage() {
     if (initialPositioned) return
     if (items.length === 0) return
     const idx = items.findIndex((w) => w.day === todayYmd)
-    console.log('lastSelectedIndexRef.current idx', idx, lastSelectedIndex)
 
     const targetIndex = idx >= 0 ? idx : 0
     const targetDay = items[targetIndex]?.day ?? null
@@ -390,7 +389,7 @@ export default function AdminWorkoutsPage() {
                       <>
                         <Input
                           name="playlist_url"
-                          placeholder="Add YT Playlist URL…"
+                          placeholder="Add YT Playlist or Video Id or URL…"
                           value={playlistUrl}
                           onChange={(e) => setPlaylistUrl(e.target.value)}
                         />
