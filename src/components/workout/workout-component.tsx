@@ -391,7 +391,14 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
             ))}
 
             {!preview && chatWithLibrarian && (
-              <div className={`px-4 py-2 transition ${getStepCardClasses()}`}>
+              <div
+                className={`px-4 py-2 transition ${getStepCardClasses()}`}
+                onClick={() => {
+                  if (allowStepClick) {
+                    startChat()
+                  }
+                }}
+              >
                 <div className="flex flex-col gap-1">
                   <div className="relative">
                     <div className="flex items-center gap-2 font-semibold">
