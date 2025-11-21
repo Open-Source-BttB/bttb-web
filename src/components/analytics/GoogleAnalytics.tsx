@@ -2,13 +2,13 @@
 
 import { config } from '@/config/environment'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 
 interface GoogleAnalyticsProps {
   measurementId: string
 }
 
-function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
+function GoogleAnalyticsInner({ measurementId }: GoogleAnalyticsProps) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
@@ -57,6 +57,14 @@ function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
 
   // Don't render anything
   return null
+}
+
+function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
+  return (
+    <Suspense fallback={null}>
+      <GoogleAnalyticsInner measurementId={measurementId} />
+    </Suspense>
+  )
 }
 
 // Declare gtag function globally
