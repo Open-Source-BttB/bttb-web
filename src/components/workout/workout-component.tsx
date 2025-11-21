@@ -3,21 +3,10 @@
 import { VideoPlayer, VideoPlayerEvent } from '@/components/VideoPlayer'
 import { ConversationAPI } from '@/lib/api/conversation.api'
 import { WorkoutAPI } from '@/lib/api/workout.api'
+import { formatDateTimeInCentralTime, trackVideoInteraction, trackWorkoutProgress } from '@/lib/utils'
 import { Card } from '@/ui'
-import {
-  Badge,
-  Button,
-  Checkbox,
-  CheckboxField,
-  CheckboxGroup,
-  Description,
-  Divider,
-  Fieldset,
-  Heading,
-  Label,
-  Text,
-} from '@/ui-kit'
-import { ChatBubbleLeftIcon, CheckIcon, NoSymbolIcon, PlayCircleIcon, PlayIcon } from '@heroicons/react/16/solid'
+import { Button, Checkbox, CheckboxField, CheckboxGroup, Description, Fieldset, Heading, Label, Text } from '@/ui-kit'
+import { ChatBubbleLeftIcon, CheckIcon, NoSymbolIcon, PlayIcon } from '@heroicons/react/16/solid'
 
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -146,7 +135,9 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
       return
     }
     try {
-      const name = `Chat With Librarian · ${workout.name}`
+      // Format: YYYY-MM-DD · HH:mm:ssCT in US Central Time
+      const ctDateTime = formatDateTimeInCentralTime()
+      const name = `Chat With Librarian · Workout ${ctDateTime}`
       const convo = await ConversationAPI.createConversation({
         name,
         agent_id: librarianAgentId,
@@ -200,11 +191,15 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
     if (preview) return
     if (!isStarted) return
     if (!hasCompletedSession) return
+
+    // Track workout completion
+    // trackWorkoutProgress(workout.id, 'complete')
+
     if (!chatWithLibrarian) return
     if (convoCreatedRef.current) return
 
     startChat()
-  }, [isStarted, hasCompletedSession, chatWithLibrarian, startChat, preview])
+  }, [isStarted, hasCompletedSession, chatWithLibrarian, startChat, preview, workout.id])
 
   const descriptionState = useDescription(currentStep?.videoDescription)
 
@@ -226,6 +221,9 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
 
       activateSelection()
       setIsStarted(true)
+
+      // Track workout start
+      // trackWorkoutProgress(workout.id, 'start')
     },
     [activateSelection, steps, chatWithLibrarian, startChat]
   )
@@ -278,20 +276,26 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
       switch (event) {
         case 'start':
           await postOnce('start')
+          // trackVideoInteraction(ytVideoId, 'start') // not sent; guard below
           break
         case '25':
           await postOnce('25')
+          // trackVideoInteraction(ytVideoId, 'quarter', 25)
           break
         case '50':
           await postOnce('50')
+          // trackVideoInteraction(ytVideoId, 'quarter', 50)
           break
         case '75':
           await postOnce('75')
+          // trackVideoInteraction(ytVideoId, 'quarter', 75)
           break
         case 'complete':
           console.log('currentStep :: markComplete', currentStep)
           markComplete(currentStep.id)
           await postOnce('complete')
+          // trackVideoInteraction(ytVideoId, 'complete', 100)
+          // trackWorkoutProgress(workout.id, 'step_complete', currentStep.id)
           break
         default:
           break

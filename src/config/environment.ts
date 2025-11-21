@@ -10,6 +10,9 @@ interface EnvironmentConfig {
     analytics: boolean
     debug: boolean
   }
+  analytics?: {
+    measurementId: string
+  }
 }
 
 interface EnvironmentMeta {
@@ -55,6 +58,9 @@ const configurations: Record<Environment, EnvironmentConfig> = {
     features: {
       analytics: true,
       debug: false,
+    },
+    analytics: {
+      measurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-JBHV90YTBK',
     },
   },
 }

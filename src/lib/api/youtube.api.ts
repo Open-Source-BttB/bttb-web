@@ -32,4 +32,29 @@ export const YoutubeAPI = {
       throw error
     }
   },
+
+  /**
+   * Get relevant videos from YouTube
+   * @param payload - The payload containing the query
+   * @returns The relevant videos
+   */
+  getRelevantVideos: async (payload: {
+    query: string
+  }): Promise<{
+    query: string
+    results: any[]
+    count: number
+  }> => {
+    try {
+      const response = await api.post<{ query: string; results: any[]; count: number }>(
+        '/youtube/content/search',
+        payload
+      )
+      console.log('responseresponse toolCalltoolCall', response)
+      return response
+    } catch (error) {
+      console.error('Error getting relevant videos:', error)
+      throw error
+    }
+  },
 }

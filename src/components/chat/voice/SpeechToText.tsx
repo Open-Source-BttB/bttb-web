@@ -779,11 +779,12 @@ export default function SpeechToText({
           },
           toggleSound: () =>
             setIsSoundEnabled((prev) => {
+              console.log('toggleSoundtoggleSound', prev)
               const nextEnabled = !prev
-              if (!nextEnabled) {
-                // Turning sound off: stop any current playback immediately
-                stopAiPlayback()
-              }
+              // if (!nextEnabled) {
+              //   // Turning sound off: stop any current playback immediately
+              //   stopAiPlayback()
+              // }
               return nextEnabled
             }),
         })
@@ -834,7 +835,7 @@ export default function SpeechToText({
       )}
 
       {/* Hidden audio element for response playback */}
-      <audio
+      {/* <audio
         ref={audioRef}
         onEnded={() => {
           setState((prev) => ({ ...prev, isPlayingResponse: false }))
@@ -861,7 +862,7 @@ export default function SpeechToText({
         }}
         preload="auto"
         className="hidden"
-      />
+      /> */}
     </div>
   )
 }

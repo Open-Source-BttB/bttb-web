@@ -63,8 +63,6 @@ export default function ModeUI({
           onSendText={onSendText}
           appendToUserMessages={appendToUserMessages}
           saveVoiceChatMessage={saveVoiceChatMessage}
-          // assistantMessage={assistantMessage}
-          // setAssistantMessage={setAssistantMessage}
           onOpenChangeMode={onOpenChangeMode}
         />
       )

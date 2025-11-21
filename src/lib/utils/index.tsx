@@ -4,3 +4,6 @@ export class Utils {
     return emailRegex.test(email)
   }
 }
+
+export * from './analytics-utils'
+export * from './date-time-utils'

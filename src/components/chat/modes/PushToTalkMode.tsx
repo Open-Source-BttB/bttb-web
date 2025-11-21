@@ -57,8 +57,6 @@ export default function PushToTalk({ conversationId, agentId, onSendText, onOpen
     [clearStreamingUserMessageIfEmpty]
   )
 
-  console.log('speakBack', speakBack)
-
   return (
     <div className="relative w-full overflow-hidden rounded-3xl bg-white px-2 pb-14 shadow-sm ring-1 ring-gray-200 @[480px]:px-3 dark:bg-[#303030] dark:ring-gray-700">
       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-2 @[480px]:p-2">

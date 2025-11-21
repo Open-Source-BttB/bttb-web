@@ -1,15 +1,18 @@
 'use client'
 
+import { useAuth } from '@/hooks/use-auth'
 import { ConversationAPI } from '@/lib/api/conversation.api'
 import { FoldersAPI } from '@/lib/api/folders.api'
+import { UserAPI } from '@/lib/api/user.api'
+import { getPreference } from '@/lib/user/preferences'
 import { Check, Folder as FolderIcon, FolderUp, Loader2, MessageSquare, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import FolderPath from './folders/folder-path'
 import InputModal from './folders/input-modal'
 import { UnifiedActionsMenu } from './folders/unified-actions-menu'
-import { ChatConversation, ChatFolder, FolderPathItem } from './types'
+import { ChatConversation, ChatFolder, ChatMode, FolderPathItem } from './types'
 
 const generateName = (prefix: string = '') => {
   const date = new Date()
@@ -77,6 +80,7 @@ export default function ConversationList({
   initialFolders,
   initialConversations,
 }: ConversationListProps) {
+  const { user } = useAuth()
   const [path, setPath] = useState<FolderPathItem[]>(initialPath)
   const [folders, setFolders] = useState<ChatFolder[]>(initialFolders)
   const [conversations, setConversations] = useState<ChatConversation[]>(initialConversations)
@@ -88,22 +92,11 @@ export default function ConversationList({
   const [creating, setCreating] = useState(false)
   const [creatingConvo, setCreatingConvo] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
-  const sortStorageKey = 'folderBrowser.sortOption'
+
   const [sortOption, setSortOption] = useState<SortOption>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(sortStorageKey)
-        if (
-          saved === SortOption.NameAsc ||
-          saved === SortOption.NameDesc ||
-          saved === SortOption.UpdatedAsc ||
-          saved === SortOption.UpdatedDesc
-        ) {
-          return saved as SortOption
-        }
-      } catch {}
-    }
-    return SortOption.NameAsc
+    const pref = user && getPreference<SortOption>(user, 'folders_sort_option')
+    if (!pref) return SortOption.UpdatedDesc
+    return pref
   })
   const router = useRouter()
   const sortMenuRef = useRef<HTMLDivElement | null>(null)
@@ -111,6 +104,15 @@ export default function ConversationList({
   const activeSortMeta = useMemo(() => SORT_OPTIONS.find((o) => o.value === sortOption)!, [sortOption])
 
   const currentId = useMemo(() => path[path.length - 1]?.id ?? null, [path])
+
+  const handleSortOption = useCallback(
+    (sort: SortOption) => {
+      setSortOption(sort)
+      setSortOpen(false)
+      UserAPI.upsertUserPreference('folders_sort_option', sort)
+    },
+    [user]
+  )
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -121,12 +123,6 @@ export default function ConversationList({
     document.addEventListener('mousedown', onDocClick)
     return () => document.removeEventListener('mousedown', onDocClick)
   }, [])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(sortStorageKey, sortOption)
-    } catch {}
-  }, [sortStorageKey, sortOption])
 
   const compareItems = (aName: string, bName: string, aUpdatedAt: string, bUpdatedAt: string) => {
     switch (sortOption) {
@@ -294,10 +290,7 @@ export default function ConversationList({
                       className={`flex w-full items-center justify-between px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 ${
                         isSelected ? 'bg-gray-50 dark:bg-gray-700' : ''
                       }`}
-                      onClick={() => {
-                        setSortOption(opt.value)
-                        setSortOpen(false)
-                      }}
+                      onClick={() => handleSortOption(opt.value)}
                       title={opt.title}
                     >
                       <span className="text-gray-900 dark:text-white">{opt.label}</span>

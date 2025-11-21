@@ -1,4 +1,6 @@
 import { Header } from '@/components/Header'
+import { GoogleAnalytics } from '@/components/analytics'
+import { config } from '@/config/environment'
 import clsx from 'clsx'
 import { GeistMono } from 'geist/font/mono'
 import type { Metadata } from 'next'
@@ -34,6 +36,7 @@ export default function RootLayout({
         <div className="isolate">
           {/* <div>{children}</div> */}
           <Providers>
+            {config.analytics && <GoogleAnalytics measurementId={config.analytics.measurementId} />}
             <Header />
             {children}
           </Providers>

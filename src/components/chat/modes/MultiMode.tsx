@@ -1,9 +1,10 @@
 'use client'
 
 import SpeechToText from '@/components/chat/voice/SpeechToText'
-import SpokenResponsePlayer from '@/components/chat/voice/SpokenResponsePlayer'
+import SpokenResponsePlayer, { SpokenResponsePlayerHandle } from '@/components/chat/voice/SpokenResponsePlayer'
 import STTButtonV1 from '@/components/chat/voice/stt-button-v1'
 import VoiceSession, { VoiceSessionState } from '@/components/chat/voice/VoiceSession'
+import useConversationStore from '@/stores/useConversationStore'
 import { ArrowUp, ListRestart } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BaseModeProps } from '../types'
@@ -14,13 +15,12 @@ export default function MultiMode({
   onSendText,
   appendToUserMessages,
   saveVoiceChatMessage,
-  assistantMessage,
-  setAssistantMessage,
   onOpenChangeMode,
 }: BaseModeProps) {
+  /** Textarea Input */
   const [value, setValue] = useState('')
+  const [isComposing, setIsComposing] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
-  const [voiceSessionState, setVoiceSessionState] = useState<VoiceSessionState>(VoiceSessionState.Idle)
 
   // Auto-grow up to a viewport-based max height (mirrors TextMode)
   useEffect(() => {
@@ -45,12 +45,62 @@ export default function MultiMode({
     [value, onSendText]
   )
 
-  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      if (canSend) handleSubmit(e as unknown as React.FormEvent)
-    }
-  }
+  const onKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (e.key === 'Enter' && !e.shiftKey && !isComposing) {
+        e.preventDefault()
+        if (canSend) handleSubmit(e as unknown as React.FormEvent)
+      }
+      // Shift+Enter naturally inserts a newline; no extra handling needed
+    },
+    [canSend, isComposing, handleSubmit]
+  )
+
+  /** Voice Session */
+  const [voiceSessionState, setVoiceSessionState] = useState<VoiceSessionState>(VoiceSessionState.Idle)
+  const spokenRef = useRef<SpokenResponsePlayerHandle | null>(null)
+  const { upsertStreamingUserMessage, clearStreamingUserMessageIfEmpty, setSpokenPlayerRef, setSpeakBackEnabled } =
+    useConversationStore()
+  const userAccumRef = useRef<string>('')
+  const [playbackActive, setPlaybackActive] = useState(false)
+
+  useEffect(() => {
+    setSpokenPlayerRef(spokenRef as unknown as React.RefObject<SpokenResponsePlayerHandle>)
+    setSpeakBackEnabled(true)
+    return () => setSpokenPlayerRef(null)
+  }, [setSpokenPlayerRef])
+
+  const onTranscriptionDelta = useCallback(
+    (delta: string) => {
+      if (!delta) return
+      userAccumRef.current += delta
+      upsertStreamingUserMessage(userAccumRef.current)
+    },
+    [upsertStreamingUserMessage]
+  )
+
+  const onTranscriptionDone = useCallback(
+    (finalText: string) => {
+      const text = (finalText || userAccumRef.current || '').trim()
+      if (text) {
+        upsertStreamingUserMessage(text)
+        onSendText(text, true)
+      } else {
+        clearStreamingUserMessageIfEmpty()
+      }
+      userAccumRef.current = ''
+    },
+    [upsertStreamingUserMessage, onSendText, clearStreamingUserMessageIfEmpty]
+  )
+
+  const onTranscriptionError = useCallback(
+    (_err: string) => {
+      // On error, clear empty streaming bubble if present
+      userAccumRef.current = ''
+      clearStreamingUserMessageIfEmpty()
+    },
+    [clearStreamingUserMessageIfEmpty]
+  )
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
@@ -69,14 +119,14 @@ export default function MultiMode({
               onChange={(e) => setValue(e.target.value)}
               onKeyDown={onKeyDown}
               rows={1}
+              onCompositionStart={() => setIsComposing(true)}
+              onCompositionEnd={() => setIsComposing(false)}
             />
           </div>
         )}
 
         {/* Bottom action bar */}
         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-2 @[480px]:p-2">
-          {/* Change button on far left */}
-
           <button
             type="button"
             aria-label="Change mode"
@@ -89,10 +139,38 @@ export default function MultiMode({
           {/* Center-left: Push-To-Talk cluster (volume toggle + mic button) */}
           {voiceSessionState === VoiceSessionState.Idle && (
             <div className="flex items-center gap-2">
-              <SpeechToText conversationId={conversationId} agentId={agentId} isSoundEnabled={false}>
-                {(args) => <STTButtonV1 {...args} />}
+              <SpeechToText
+                conversationId={conversationId}
+                agentId={agentId}
+                onTranscriptionDelta={onTranscriptionDelta}
+                onTranscriptionDone={onTranscriptionDone}
+                onTranscriptionError={onTranscriptionError}
+                isSoundEnabled={playbackActive}
+              >
+                {(args) => (
+                  <STTButtonV1
+                    {...args}
+                    onMouseDown={(e) => {
+                      spokenRef.current?.stopSpeaking()
+                      args.onMouseDown(e)
+                    }}
+                    onTouchStart={(e) => {
+                      spokenRef.current?.stopSpeaking()
+                      args.onTouchStart(e)
+                    }}
+                    toggleSound={() => {
+                      if (args.isSoundEnabled) {
+                        spokenRef.current?.stopSpeaking()
+                      } else {
+                        spokenRef.current?.resumeSpeaking()
+                      }
+                      setPlaybackActive(!args.isSoundEnabled)
+                      if (args.toggleSound) args.toggleSound?.()
+                    }}
+                  />
+                )}
               </SpeechToText>
-              <SpokenResponsePlayer text={assistantMessage ?? ''} />
+              {playbackActive && <SpokenResponsePlayer ref={spokenRef} onPlayingChange={() => {}} />}
             </div>
           )}
 
@@ -123,9 +201,6 @@ export default function MultiMode({
                 saveVoiceChatMessage={saveVoiceChatMessage}
                 onSessionState={(state) => {
                   setVoiceSessionState(state)
-                  // if (state === VoiceSessionState.Ended) {
-                  //   setAssistantMessage?.(null)
-                  // }
                 }}
               />
             )}

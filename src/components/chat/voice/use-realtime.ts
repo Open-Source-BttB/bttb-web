@@ -5,6 +5,7 @@ import { BASE_URL } from './consts'
 
 import { ConversationMode } from '@/components/chat/types'
 import { ChatAPI } from '@/lib/api/chat.api'
+import { YoutubeAPI } from '@/lib/api/youtube.api'
 import { Item, MessageItem } from '@/lib/assistant'
 import { RealtimeTranscriptService } from '@/lib/realtime-transcript'
 import useConversationStore from '@/stores/useConversationStore'
@@ -145,26 +146,45 @@ export function useRealtime({
 
   const handleToolCall = useCallback(
     async (output: any) => {
+      let parsedArguments = null
+      try {
+        parsedArguments = JSON.parse(output.arguments)
+      } catch (error) {
+        parsedArguments = null
+      }
+
+      if (!parsedArguments) {
+        console.error('Failed to parse arguments for tool call', output)
+        return
+      }
+
       const toolCall = {
         name: output.name,
-        arguments: output.arguments,
+        arguments: parsedArguments,
       }
+      console.log('toolCalltoolCall  ===', toolCall)
+
       const toolCallOutput: ToolCallOutput = {
         response: `Tool call ${toolCall.name} executed successfully.`,
       }
-      if (toolCall.name === 'get_user_info') {
-        // const userMemory = await MemoryAPI.getUserMemory()
-        // userMemoryRef.current = userMemory as any
-        // toolCallOutput.userMemory = userMemory
+      if (toolCall.name === 'get_relevant_videos') {
+        const videos = await YoutubeAPI.getRelevantVideos({ query: parsedArguments.query || parsedArguments })
+        toolCallOutput.results = videos.results
+        toolCallOutput.count = videos.count
+        toolCallOutput.query = videos.query
+
+        sendClientEvent({
+          type: 'conversation.item.create',
+          item: {
+            type: 'function_call_output',
+            call_id: output.call_id,
+            output: JSON.stringify(toolCallOutput),
+          },
+        })
       }
-      sendClientEvent({
-        type: 'conversation.item.create',
-        item: {
-          type: 'function_call_output',
-          call_id: output.call_id,
-          output: JSON.stringify(toolCallOutput),
-        },
-      })
+
+      // Force a model response to make sure it responds after certain tool calls
+      sendClientEvent({ type: 'response.create' })
     },
     [sendClientEvent]
   )
@@ -291,7 +311,6 @@ export function useRealtime({
   const startSession = async () => {
     try {
       if (isSessionStarted) return
-      // console.log('startSession started', isStartingRef.current, isSessionStarted)
       isStartingRef.current = true
       setIsSessionStarted(true)
       onSessionStarting?.()
@@ -397,14 +416,6 @@ export function useRealtime({
     })
   }
   const transcript = transcriptServiceRef.current
-
-  const isLastItemAssistantMessage = (item: Item) => {
-    return !(!item || item.type !== 'message' || item.role !== 'assistant')
-  }
-  const isLastItemUserMessage = (item: Item) => {
-    return item && item.type === 'message' && item.role === 'user'
-  }
-
   const onDataChannelMessage = useCallback(
     async (e: MessageEvent) => {
       const event = JSON.parse(e.data)
@@ -457,6 +468,8 @@ export function useRealtime({
           event.response.output.forEach((output: any) => {
             if (output.type === 'message') {
               content += output.content[0].transcript
+            } else if (output.type === 'function_call') {
+              handleToolCall(output)
             }
           })
           await ChatAPI.saveMessage(conversationId, {
@@ -544,199 +557,6 @@ export function useRealtime({
       useConversationStore.getState().setCanSpeakHintVisible(false)
     } catch {}
   }, [])
-
-  // useEffect(() => {
-  //   if (!dataChannel) return
-
-  //   const handleMessage = async (e: MessageEvent) => {
-  //     const event = JSON.parse(e.data)
-
-  //     console.log('event.type', event.type)
-  //     console.log('event', { ...event })
-
-  //     switch (event.type) {
-  //       case 'session.created': {
-  //         // await handleUserInteraction()
-  //         // debugAudioStatus()
-  //         sessionUpdate()
-  //         generateResponse()
-  //         if (START_CONVERSATION_MODE === ConversationMode.Conversation) {
-  //           startRecording()
-  //         } else {
-  //           stopRecording()
-  //         }
-  //         break
-  //       }
-  //       case 'response.created': {
-  //         setIsModelSpeaking(true)
-  //         setCurrentResponseId(event.response.id)
-  //         await handleUserInteraction()
-  //         break
-  //       }
-  //       case 'response.cancelled': {
-  //         setIsModelSpeaking(false)
-  //         setCurrentResponseId(null)
-  //         break
-  //       }
-  //       case 'response.done': {
-  //         setIsModelSpeaking(false)
-  //         setCurrentResponseId(null)
-
-  //         // if (event.response?.output?.[0]?.type === 'function_call') {
-  //         //   handleToolCall(event.response.output[0])
-  //         // }
-
-  //         // // Some models also include transcript here
-  //         // const content = event.response?.output?.[0]?.content?.[0]
-  //         // const transcript = content?.transcript
-  //         // if (typeof transcript === 'string' && transcript.trim().length > 0) {
-  //         //   onOutputTranscription?.(transcript)
-  //         //   onOutputTranscriptionDone?.(transcript)
-  //         //   persistMessage?.('assistant', transcript, { spoken: true }).catch(() => {})
-  //         // }
-  //         break
-  //       }
-
-  //       // case 'response.output_text.delta': {
-  //       //   const delta: string = event?.delta || ''
-  //       //   assistantTextRef.current += typeof delta === 'string' ? delta : ''
-  //       //   onOutputTranscription?.(assistantTextRef.current)
-  //       //   break
-  //       // }
-  //       // case 'response.output_text.done': {
-  //       //   const full = assistantTextRef.current.trim()
-  //       //   if (full) {
-  //       //     onOutputTranscriptionDone?.(full)
-  //       //     persistMessage?.('assistant', full, { spoken: true }).catch(() => {})
-  //       //   }
-  //       //   assistantTextRef.current = ''
-  //       //   break
-  //       // }
-  //       case 'conversation.item.input_audio_transcription.delta': {
-  //         let partial = ''
-  //         if (typeof event.delta === 'string') {
-  //           partial = event.delta
-  //         }
-  //         userMessageContentRef.current += partial
-  //         {
-  //           const lastItem = chatMessages[chatMessages.length - 1]
-  //           console.log('lastItem user', { ...lastItem })
-
-  //           if (isLastItemUserMessage(lastItem)) {
-  //             const contentItem = (lastItem as MessageItem).content[0]
-  //             if (contentItem && contentItem.type === 'output_text') {
-  //               contentItem.text += partial
-  //             }
-  //           } else {
-  //             chatMessages.push({
-  //               type: 'message',
-  //               role: 'user',
-  //               content: [{ type: 'output_text', text: userMessageContentRef.current }],
-  //             } as MessageItem)
-  //           }
-  //         }
-  //         setChatMessages([...chatMessages])
-  //         break
-  //       }
-  //       case 'conversation.item.input_audio_transcription.completed': {
-  //         userMessageContentRef.current = ''
-  //         break
-  //       }
-  //       case 'response.output_audio_transcript.delta': {
-  //         let partial = ''
-  //         if (typeof event.delta === 'string') {
-  //           partial = event.delta
-  //         }
-  //         assistantMessageContentRef.current += partial
-
-  //         {
-  //           const lastItem = chatMessages[chatMessages.length - 1]
-  //           console.log('lastItem assistant', { ...lastItem })
-  //           if (isLastItemAssistantMessage(lastItem)) {
-  //             const contentItem = (lastItem as MessageItem).content[0]
-  //             if (contentItem && contentItem.type === 'output_text') {
-  //               contentItem.text += partial
-  //             }
-  //           } else {
-  //             chatMessages.push({
-  //               type: 'message',
-  //               role: 'assistant',
-  //               content: [{ type: 'output_text', text: assistantMessageContentRef.current }],
-  //             } as MessageItem)
-  //           }
-  //         }
-  //         setChatMessages([...chatMessages])
-  //         break
-  //       }
-  //       case 'response.output_audio_transcript.done': {
-  //         // const full: string = event?.transcript || ''
-  //         // if (full && full.trim()) {
-  //         //   onOutputTranscription?.(full)
-  //         //   onOutputTranscriptionDone?.(full)
-  //         //   persistMessage?.('assistant', full, { spoken: true }).catch(() => {})
-  //         // }
-  //         assistantMessageContentRef.current = ''
-  //         break
-  //       }
-  //       case 'error': {
-  //         setIsModelSpeaking(false)
-  //         setCurrentResponseId(null)
-  //         break
-  //       }
-  //       default: {
-  //         // no-op
-  //       }
-  //     }
-  //   }
-
-  //   const handleOpen = async () => {
-  //     setIsSessionActive(true)
-  //     onSessionActive?.()
-  //   }
-
-  //   dataChannel.addEventListener('message', handleMessage)
-  //   dataChannel.addEventListener('open', handleOpen)
-
-  //   return () => {
-  //     dataChannel.removeEventListener('message', handleMessage)
-  //     dataChannel.removeEventListener('open', handleOpen)
-  //   }
-  // }, [
-  //   dataChannel,
-  //   handleUserInteraction,
-  //   sessionUpdate,
-  //   generateResponse,
-  //   startRecording,
-  //   stopRecording,
-  //   onSessionActive,
-  // ])
-
-  // useEffect(() => {
-  //   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-  //   const events = isMobile ? ['touchstart', 'touchend'] : []
-
-  //   events.forEach((event) => {
-  //     document.addEventListener(event, handleUserInteraction, { once: true })
-  //   })
-
-  //   return () => {
-  //     events.forEach((event) => {
-  //       document.removeEventListener(event, handleUserInteraction)
-  //     })
-  //   }
-  // }, [])
-
-  // useEffect(() => {
-  //   console.log('useEffect mount', isSessionActive)
-  //   return () => {
-  //     console.log('useEffect unmount', isSessionActive)
-  //     try {
-  //       stopSession()
-  //     } catch (e) {
-  //       console.warn('Error stopping session on unmount:', e)
-  //     }
-  //   }
-  // }, [])
 
   return {
     // state
