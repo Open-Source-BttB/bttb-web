@@ -112,7 +112,7 @@ export function Header() {
     },
     {
       label: 'Survey',
-      href: '/survey?alias=spiritual-checkup',
+      href: '/survey/review?alias=spiritual-checkup',
       icon: ShieldCheckIcon,
     },
     {

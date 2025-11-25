@@ -238,7 +238,7 @@ function SurveyQuestionForm({
 
       <div className={`flex ${question.required ? 'justify-end' : 'justify-between'}`}>
         {!question.required && (
-          <Button outline onClick={onCancel} className="mr-3">
+          <Button color="teal" onClick={onCancel} className="mr-3">
             <LightBulbIcon className="mr-2" />
             Start Spiritual Workout
           </Button>

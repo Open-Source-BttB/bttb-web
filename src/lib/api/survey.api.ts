@@ -1,4 +1,4 @@
-import { Survey } from '@/components/survey/types'
+import { Survey, SurveyWithAnswers } from '@/components/survey/types'
 import { api } from './api'
 
 export const SurveyAPI = {
@@ -14,6 +14,24 @@ export const SurveyAPI = {
     } catch (error) {
       console.error('Error getting full survey:', {
         surveyId,
+        error,
+      })
+      throw error
+    }
+  },
+
+  getSurveyWithAnswers: async (surveyId: string, isAlias: boolean = false): Promise<SurveyWithAnswers> => {
+    let path = `/surveys/${surveyId}/with-answers`
+    if (isAlias) {
+      path += `?is_alias=true`
+    }
+    try {
+      const response = await api.get<SurveyWithAnswers>(path)
+      return response
+    } catch (error) {
+      console.error('Error getting survey with answers:', {
+        surveyId,
+        isAlias,
         error,
       })
       throw error
