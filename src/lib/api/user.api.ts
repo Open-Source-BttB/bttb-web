@@ -15,10 +15,7 @@ export const UserAPI = {
   updateMyProfile: async (data: UpdateProfileRequest): Promise<User | null> => {
     try {
       const response = await api.patch<User>(`/user/me`, data)
-      return {
-        ...response,
-        role: { is_admin: false },
-      }
+      return response
     } catch (error) {
       console.error('Error updating user profile:', error)
       throw error

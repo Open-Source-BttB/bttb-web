@@ -3,7 +3,8 @@
 import { Sex, User } from '@/components/auth/types'
 import { useAuth } from '@/hooks'
 import { UserAPI } from '@/lib/api/user.api'
-import { Button, ErrorBanner, Field, Heading, Input, Label, Select, Text } from '@/ui-kit'
+import { DEFAULT_ROLE, normalizeRole } from '@/lib/utils/access-control'
+import { Badge, Button, ErrorBanner, Field, Heading, Input, Label, Select, Text } from '@/ui-kit'
 import { useCallback, useMemo, useState } from 'react'
 
 interface ProfileFormProps {
@@ -20,6 +21,9 @@ export default function ProfileForm({ user }: ProfileFormProps) {
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+
+  const userRole = normalizeRole(user.role)
+  const shouldShowRoleBadge = userRole !== DEFAULT_ROLE
 
   const sexOptions = useMemo(
     () => [
@@ -67,9 +71,16 @@ export default function ProfileForm({ user }: ProfileFormProps) {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/5">
         <div className="mb-6">
-          <Heading level={2} className="text-lg font-semibold">
-            Personal information
-          </Heading>
+          <div className="flex items-center gap-3">
+            <Heading level={2} className="text-lg font-semibold">
+              Personal information
+            </Heading>
+            {shouldShowRoleBadge && (
+              <Badge color="indigo" className="capitalize">
+                {userRole.replace('-', ' ')}
+              </Badge>
+            )}
+          </div>
           <Text className="text-sm text-gray-600">Email cannot be changed.</Text>
         </div>
 

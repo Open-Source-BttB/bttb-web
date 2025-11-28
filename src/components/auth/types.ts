@@ -1,3 +1,4 @@
+import { UserRole as UserRoleType, hasMinRole } from '@/lib/utils/access-control'
 import { ChatMode } from '../chat/types'
 
 export enum Sex {
@@ -15,12 +16,8 @@ export interface User {
   sex?: Sex
   created_at?: string
   updated_at?: string
-  role: UserRole
+  role?: UserRoleType
   preferences?: UserPreference[]
-}
-
-export interface UserRole {
-  is_admin: boolean
 }
 
 export interface UserPreference {
@@ -36,3 +33,5 @@ export interface AuthState {
   unauthorized: boolean
   isAdmin: boolean
 }
+
+export type HasMinRoleFn = (minRole: UserRoleType) => boolean

@@ -8,7 +8,6 @@ import {
   AlertTitle,
   Avatar,
   Button,
-  Divider,
   Dropdown,
   DropdownButton,
   DropdownDivider,
@@ -16,9 +15,7 @@ import {
   DropdownItem,
   DropdownLabel,
   DropdownMenu,
-  Heading,
   NavbarItem,
-  Text,
 } from '@/ui-kit'
 
 import logoIcon from '@/app/logo_icon.png'
@@ -27,20 +24,16 @@ import {
   Bars3Icon,
   ChatBubbleBottomCenterTextIcon,
   Cog6ToothIcon,
-  Cog8ToothIcon,
   CogIcon,
   LightBulbIcon,
   ShieldCheckIcon,
   UsersIcon,
 } from '@heroicons/react/16/solid'
-import { BoltIcon } from '@heroicons/react/24/outline'
 import clsx from 'clsx'
-import { BotMessageSquareIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-// import { SunDimIcon, MoonIcon } from "lucide-react";
 
 function SunDimIcon(props: React.ComponentPropsWithoutRef<'svg'>) {
   return (
@@ -97,12 +90,10 @@ function ThemeToggle() {
 }
 
 export function Header() {
-  const { user, isAdmin, logout, setUser } = useAuth()
+  const { user, hasMinRole, setUser } = useAuth()
 
-  const [isAuthenticated, setIsAuthenticated] = useState(true)
   const [isScrolled, setIsScrolled] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
-  const [userName, setUserName] = useState('')
 
   const menuItems = [
     {
@@ -125,17 +116,21 @@ export function Header() {
       href: '/conversations?agent_alias=librarian',
       icon: ChatBubbleBottomCenterTextIcon,
     },
-    {},
-    {
-      label: 'Admin Settings',
-      href: '/admin',
-      icon: Cog6ToothIcon,
-    },
-    {
-      label: 'Platform Model Settings',
-      href: '/platform-agent-model',
-      icon: CogIcon,
-    },
+    ...(hasMinRole('admin')
+      ? [
+          {} as const,
+          {
+            label: 'Admin Settings',
+            href: '/admin',
+            icon: Cog6ToothIcon,
+          },
+          {
+            label: 'Platform Model Settings',
+            href: '/platform-agent-model',
+            icon: CogIcon,
+          },
+        ]
+      : []),
     {},
     {
       label: 'Sign out',

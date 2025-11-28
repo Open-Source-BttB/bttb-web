@@ -7,5 +7,5 @@ export const userData: User = {
   last_name: 'Cososchi',
   age: 25,
   sex: Sex.FEMALE,
-  role: { is_admin: false },
+  role: 'user',
 }

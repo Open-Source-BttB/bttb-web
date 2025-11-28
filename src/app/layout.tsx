@@ -32,9 +32,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
-        {/* <body className="min-h-screen bg-blue-300"> */}
         <div className="isolate">
-          {/* <div>{children}</div> */}
           <Providers>
             {config.analytics && <GoogleAnalytics measurementId={config.analytics.measurementId} />}
             <Header />

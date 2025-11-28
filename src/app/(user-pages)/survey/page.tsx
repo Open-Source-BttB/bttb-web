@@ -19,8 +19,7 @@ export default async function SurveyPage({ searchParams }: SurveyPageProps) {
   let surveyData: Survey | null = null
   let unauthorized = false
 
-  const alias = searchParams?.alias
-  const id = searchParams?.id
+  const { id, alias } = await searchParams
 
   try {
     if (alias) {
