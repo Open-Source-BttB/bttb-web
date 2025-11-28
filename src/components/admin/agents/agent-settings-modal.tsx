@@ -2,7 +2,9 @@
 
 import ModelSettings, { ModelSettingsHandle } from '@/components/ai/ModelSettings'
 import { Agent } from '@/components/chat/types'
+import { useAuth } from '@/hooks'
 import { AgentAPI } from '@/lib/api/agent.api'
+import { hasMinRole } from '@/lib/utils/access-control'
 import { Dialog, DialogTitle } from '@/ui-kit'
 import { useRef, useState } from 'react'
 
@@ -12,6 +14,7 @@ interface Props {
 }
 
 export default function AgentSettingsModal({ agent, onClose }: Props) {
+  const { user } = useAuth()
   const [name, setName] = useState(agent.name)
   const [description, setDescription] = useState(agent.description || '')
   const [saving, setSaving] = useState(false)
@@ -53,7 +56,14 @@ export default function AgentSettingsModal({ agent, onClose }: Props) {
           />
         </div>
 
-        <ModelSettings ref={settingsRef} agentId={agent.id} aiModelConfig={agent.ai_model_config} showActions={false} />
+        {hasMinRole(user?.role, 'super-admin') ? (
+          <ModelSettings
+            ref={settingsRef}
+            agentId={agent.id}
+            aiModelConfig={agent.ai_model_config}
+            showActions={false}
+          />
+        ) : null}
 
         <div className="flex items-center justify-end gap-2 pt-2">
           <button

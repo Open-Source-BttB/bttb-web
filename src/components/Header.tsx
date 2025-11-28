@@ -104,7 +104,7 @@ function RoleBadge({ role }: { role: 'admin' | 'super-admin' | 'developer' }) {
       case 'super-admin':
         return {
           icon: ShieldCheckIcon,
-          bgColor: 'bg-red-500',
+          bgColor: 'bg-teal-500',
           textColor: 'text-white',
           label: 'Super Admin',
         }
@@ -173,6 +173,10 @@ export function Header() {
             href: '/admin',
             icon: Cog6ToothIcon,
           },
+        ]
+      : []),
+    ...(hasMinRole('super-admin')
+      ? [
           {
             label: 'Platform Model Settings',
             href: '/platform-agent-model',

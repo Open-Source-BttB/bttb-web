@@ -1,11 +1,24 @@
 import ModelSettings from '@/components/ai/ModelSettings'
 import { AIModelConfig } from '@/components/ai/types'
+import { ProtectedRouteNotice } from '@/components/auth'
 import { SessionRestore } from '@/components/auth/SessionRestore'
 import { RetryButton } from '@/components/RetryButton'
 import { AIModelsAPI } from '@/lib/api/ai-models.api'
+import { AuthAPI } from '@/lib/api/auth.api'
+import { hasMinRole } from '@/lib/utils/access-control'
 import { AxiosError } from 'axios'
 
 export default async function PlatformAgentModelPage() {
+  const authState = await AuthAPI.getAuthState()
+
+  if (!authState.isAuthenticated) {
+    return <SessionRestore />
+  }
+
+  if (!hasMinRole(authState.user?.role, 'super-admin')) {
+    return <ProtectedRouteNotice requiredRole="super-admin" currentUserRole={authState.user?.role} />
+  }
+
   let aiModelConfig: AIModelConfig | null = null
   let unauthorized = false
 
