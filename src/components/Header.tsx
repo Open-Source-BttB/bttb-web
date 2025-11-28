@@ -23,10 +23,12 @@ import {
   ArrowRightEndOnRectangleIcon,
   Bars3Icon,
   ChatBubbleBottomCenterTextIcon,
+  CodeBracketIcon,
   Cog6ToothIcon,
   CogIcon,
   LightBulbIcon,
   ShieldCheckIcon,
+  ShieldExclamationIcon,
   UsersIcon,
 } from '@heroicons/react/16/solid'
 import clsx from 'clsx'
@@ -86,6 +88,53 @@ function ThemeToggle() {
       <SunDimIcon className="h-6 w-6 fill-zinc-100 stroke-zinc-500 transition group-hover:fill-zinc-200 group-hover:stroke-zinc-700 dark:hidden [@media(prefers-color-scheme:dark)]:fill-teal-50 [@media(prefers-color-scheme:dark)]:stroke-teal-500 [@media(prefers-color-scheme:dark)]:group-hover:fill-teal-50 [@media(prefers-color-scheme:dark)]:group-hover:stroke-teal-600" />
       <MoonIcon className="hidden h-6 w-6 fill-zinc-700 stroke-zinc-500 transition not-[@media_(prefers-color-scheme:dark)]:fill-teal-400/10 not-[@media_(prefers-color-scheme:dark)]:stroke-teal-500 dark:block [@media(prefers-color-scheme:dark)]:group-hover:stroke-zinc-400" />
     </button>
+  )
+}
+
+function RoleBadge({ role }: { role: 'admin' | 'super-admin' | 'developer' }) {
+  const getRoleConfig = () => {
+    switch (role) {
+      case 'developer':
+        return {
+          icon: CodeBracketIcon,
+          bgColor: 'bg-purple-500',
+          textColor: 'text-white',
+          label: 'Developer',
+        }
+      case 'super-admin':
+        return {
+          icon: ShieldCheckIcon,
+          bgColor: 'bg-red-500',
+          textColor: 'text-white',
+          label: 'Super Admin',
+        }
+      case 'admin':
+        return {
+          icon: ShieldExclamationIcon,
+          bgColor: 'bg-indigo-500',
+          textColor: 'text-white',
+          label: 'Admin',
+        }
+      default:
+        return null
+    }
+  }
+
+  const config = getRoleConfig()
+  if (!config) return null
+
+  const Icon = config.icon
+
+  return (
+    <div
+      className={clsx(
+        'absolute -right-1 -bottom-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white dark:border-slate-900',
+        config.bgColor
+      )}
+      title={config.label}
+    >
+      <Icon className={clsx('h-2 w-2', config.textColor)} />
+    </div>
   )
 }
 
@@ -218,12 +267,17 @@ export function Header() {
 
         {user && (
           <>
-            <Avatar
-              initials={initials}
-              // src={avatarImage.src}
-              alt={user?.first_name || 'User'}
-              className="size-8"
-            />
+            <div className="relative">
+              <Avatar
+                initials={initials}
+                // src={avatarImage.src}
+                alt={user?.first_name || 'User'}
+                className="size-8"
+              />
+              {(user.role === 'admin' || user.role === 'super-admin' || user.role === 'developer') && (
+                <RoleBadge role={user.role} />
+              )}
+            </div>
 
             <Dropdown>
               <DropdownButton as={NavbarItem}>
