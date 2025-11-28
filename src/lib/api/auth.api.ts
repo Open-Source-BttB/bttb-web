@@ -1,4 +1,5 @@
 import { AuthState, Sex, User } from '@/auth/types'
+import { isAdminRole, normalizeRole } from '@/lib/utils/access-control'
 import { AxiosError } from 'axios'
 import { cache } from 'react'
 import { api } from './api'
@@ -46,7 +47,7 @@ export const AuthAPI = {
       // delay for 500ms
       // await new Promise((resolve) => setTimeout(resolve, 3000))
       const response = await api.get<User>('/user')
-      const role = response.role || { is_admin: false }
+      const role = normalizeRole(response.role)
       return {
         ...response,
         role,
@@ -59,7 +60,7 @@ export const AuthAPI = {
 
   getAuthState: cache(async (): Promise<AuthState> => {
     try {
-      const user = await api.get<User>('/user')
+      const user = await AuthAPI.getUser()
       // const user = await new Promise<User>((resolve) => setTimeout(() => resolve(userData as User), 500))
 
       console.log('user in getAuthState::: ', user)
@@ -68,7 +69,7 @@ export const AuthAPI = {
         user,
         isAuthenticated: !!user,
         unauthorized: false,
-        isAdmin: user?.role?.is_admin ?? false,
+        isAdmin: isAdminRole(user?.role),
       }
     } catch (error) {
       console.error('Error fetching user:', error)

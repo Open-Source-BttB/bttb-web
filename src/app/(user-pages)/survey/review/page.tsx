@@ -8,13 +8,14 @@ import { AxiosError } from 'axios'
 import { Suspense } from 'react'
 
 interface SurveyReviewPageProps {
-  searchParams?: {
+  searchParams?: Promise<{
     alias?: string
     id?: string
-  }
+  }>
 }
 
-export default async function SurveyReviewPage({ searchParams }: SurveyReviewPageProps) {
+export default async function SurveyReviewPage(props: SurveyReviewPageProps) {
+  const searchParams = await props.searchParams
   let surveyData: SurveyWithAnswers | null = null
   let unauthorized = false
 

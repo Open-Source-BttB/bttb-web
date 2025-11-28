@@ -1,7 +1,8 @@
 'use client'
 
 import { AuthAPI } from '@/api/auth.api'
-import { useCallback, useState } from 'react'
+import { hasMinRole, UserRole as UserRoleType } from '@/lib/utils/access-control'
+import { useCallback, useEffect, useState } from 'react'
 import AuthContextProvider, { AuthContextType } from './AuthContext'
 import { SessionRestore } from './SessionRestore'
 import { AuthState, User } from './types'
@@ -13,6 +14,7 @@ export default function ClientAuthStateProvider({
   children: React.ReactNode
   authState: AuthState
 }) {
+  console.log('authStateFromServer in ClientAuthStateProvider::: ', authStateFromServer)
   const [unauthorized, setUnauthorized] = useState(authStateFromServer.unauthorized)
   const [user, setUser] = useState(authStateFromServer.user)
   const [isAuthenticated, setIsAuthenticated] = useState(authStateFromServer.isAuthenticated)
@@ -23,7 +25,7 @@ export default function ClientAuthStateProvider({
     console.log('doSetUser called with:', newUser)
     setUser(newUser)
     setIsAuthenticated(!!newUser)
-    setIsAdmin(!!newUser?.role.is_admin)
+    setIsAdmin(!!newUser?.role && hasMinRole(newUser.role, 'admin'))
     setUnauthorized(!newUser)
   }, [])
 
@@ -31,6 +33,7 @@ export default function ClientAuthStateProvider({
     user,
     isAuthenticated,
     isAdmin,
+    hasMinRole: (minRole: UserRoleType) => hasMinRole(user?.role, minRole),
     setUser: doSetUser,
     login: async (email: string) => {
       return await AuthAPI.requestMagicLink(email)
@@ -41,6 +44,14 @@ export default function ClientAuthStateProvider({
     },
   }
 
+  useEffect(() => {
+    setUnauthorized(authStateFromServer.unauthorized)
+    setUser(authStateFromServer.user)
+    setIsAuthenticated(authStateFromServer.isAuthenticated)
+    setIsAdmin(authStateFromServer.isAdmin)
+  }, [authStateFromServer])
+
+  console.log('contextValue in ClientAuthStateProvider::: ', contextValue)
   // Render SessionRestore only if we have a doSetUser function and are unauthorized
   return (
     <>

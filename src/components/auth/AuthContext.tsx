@@ -1,12 +1,13 @@
 'use client'
 
 import { createContext } from 'react'
-import { User } from './types'
+import { HasMinRoleFn, User } from './types'
 
 export interface AuthContextType {
   user: User | null
   isAuthenticated: boolean
   isAdmin: boolean
+  hasMinRole: HasMinRoleFn
   setUser: (user: User | null) => void
   login: (email: string) => Promise<{ success: boolean; message: string }>
   logout: () => Promise<void>
@@ -17,6 +18,7 @@ export const AuthContext = createContext<AuthContextType>({
   user: null,
   isAuthenticated: false,
   isAdmin: false,
+  hasMinRole: () => false,
   setUser: () => {},
   login: async (email: string) => ({
     success: false,
