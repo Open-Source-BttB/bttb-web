@@ -77,6 +77,7 @@ export default function ModeSelectorModal({
               ChatMode.Text,
               ChatMode.PushToTalkToText,
               ChatMode.MultiMode,
+              ChatMode.XMode,
             ] as ChatMode[]
           ).map((mode) => (
             <label

@@ -1,2 +1,6 @@
 export { useToast } from '@/components/toast'
 export { useAuth } from './use-auth'
+export { useSpeechToTextWS } from './use-speech-to-text-ws'
+export type { STTConnectionStatus, UseSpeechToTextWSOptions, UseSpeechToTextWSReturn } from './use-speech-to-text-ws'
+export { useTranscriptManager } from './use-transcript-manager'
+export type { UseTranscriptManagerReturn } from './use-transcript-manager'
