@@ -11,6 +11,11 @@ const modes = [
       'This mode allows you to naturally speak to the AI and it will speak back to you and read material directly to you. Natural, free-flowing conversation with speech and interruption.',
   },
   {
+    mode: ChatMode.Single,
+    description:
+      'One unified layout for conversation, read-to-me, mic, and send in fixed positions with desktop and mobile variants.',
+  },
+  {
     mode: ChatMode.PushToTalk,
     description:
       'In this mode you will push a talk button to start talking, and push the button again when you are done. After you are done the AI will speak back to you and read material directly to you.',
@@ -72,6 +77,7 @@ export default function ModeSelectorModal({
         <div className="flex-1 space-y-3 overflow-y-auto px-6 py-4">
           {(
             [
+              ChatMode.Single,
               ChatMode.Conversation,
               ChatMode.PushToTalk,
               ChatMode.Text,

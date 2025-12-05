@@ -25,7 +25,7 @@ interface ChatProps {
   onApprovalResponse: (approve: boolean, id: string) => void
 }
 
-const DEFAULT_MODE = ChatMode.Text
+const DEFAULT_MODE = ChatMode.Single
 
 const ChatContent: React.FC<ChatProps> = ({
   conversationId,

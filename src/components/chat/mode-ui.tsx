@@ -3,6 +3,7 @@ import MultiMode from './modes/MultiMode'
 import PushToTalkMode from './modes/PushToTalkMode'
 import TextMode from './modes/TextMode'
 import XMode from './modes/XMode'
+import UnifiedSingleMode from './modes/unified-single-mode'
 import { ChatMode } from './types'
 
 interface Props {
@@ -73,6 +74,17 @@ export default function ModeUI({
           conversationId={conversationId}
           agentId={agentId}
           onSendText={onSendText}
+          onOpenChangeMode={onOpenChangeMode}
+        />
+      )
+    case ChatMode.Single:
+      return (
+        <UnifiedSingleMode
+          conversationId={conversationId}
+          agentId={agentId}
+          onSendText={onSendText}
+          appendToUserMessages={appendToUserMessages}
+          saveVoiceChatMessage={saveVoiceChatMessage}
           onOpenChangeMode={onOpenChangeMode}
         />
       )

@@ -7,6 +7,7 @@ export enum ChatMode {
   PushToTalkToText = 'ptt-to-text',
   MultiMode = 'multi',
   XMode = 'x-mode',
+  Single = 'single',
 }
 
 export const ChatModeLabels: Record<ChatMode, string> = {
@@ -16,6 +17,7 @@ export const ChatModeLabels: Record<ChatMode, string> = {
   [ChatMode.PushToTalkToText]: 'PTT-to-Text',
   [ChatMode.MultiMode]: 'Multi-Mode',
   [ChatMode.XMode]: 'X-Mode',
+  [ChatMode.Single]: 'Single Mode',
 }
 
 export enum ConversationMode {
