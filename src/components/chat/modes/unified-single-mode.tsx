@@ -1,13 +1,15 @@
 'use client'
 
+import AudioVisualizerIcon from '@/components/chat/voice/AudioVisualizerIcon'
 import SpeechToTextV2, { SpeechToTextV2Handle } from '@/components/chat/voice/SpeechToTextV2'
 import SpokenResponsePlayer, { SpokenResponsePlayerHandle } from '@/components/chat/voice/SpokenResponsePlayer'
 import VoiceSession, { VoiceSessionState } from '@/components/chat/voice/VoiceSession'
 import { STTConnectionStatus } from '@/hooks/use-speech-to-text-ws'
 import useConversationStore from '@/stores/useConversationStore'
-import { ArrowUp } from 'lucide-react'
+import { MicrophoneIcon, PaperAirplaneIcon } from '@heroicons/react/24/solid'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BaseModeProps } from '../types'
+import { useRealtime } from '../voice/use-realtime'
 
 type UnifiedSingleModeProps = BaseModeProps & {
   startInConversationMode?: boolean
@@ -39,9 +41,10 @@ export default function UnifiedSingleMode({
   const spokenRef = useRef<SpokenResponsePlayerHandle | null>(null)
   const isManualEditRef = useRef(false)
 
-  const [conversationActive, setConversationActive] = useState(
+  const [voiceSessionActive, setVoiceSessionActive] = useState(
     startInConversationMode ?? envConversationDefault ?? false
   )
+  const [conversationState, setConversationState] = useState<VoiceSessionState>(VoiceSessionState.Idle)
   const [readToMeEnabled, setReadToMeEnabled] = useState(startReadToMeEnabled ?? false)
   const [micStatus, setMicStatus] = useState<STTConnectionStatus>('idle')
   const [micError, setMicError] = useState<string | null>(null)
@@ -52,6 +55,10 @@ export default function UnifiedSingleMode({
     setSpokenPlayerRef(spokenRef as unknown as React.RefObject<SpokenResponsePlayerHandle>)
     return () => setSpokenPlayerRef(null)
   }, [setSpokenPlayerRef])
+
+  const conversationActive = useMemo(() => {
+    return conversationState === VoiceSessionState.Active
+  }, [conversationState])
 
   useEffect(() => {
     const shouldSpeakBack = readToMeEnabled && !conversationActive
@@ -113,19 +120,22 @@ export default function UnifiedSingleMode({
   )
 
   const handleToggleConversation = useCallback(() => {
-    setConversationActive((prev) => {
-      const next = !prev
-      if (next) {
-        setReadToMeEnabled(false)
-        sttRef.current?.stopRecording()
-        sttRef.current?.clearTranscript()
-        setValue('')
-      } else {
-        setMicError(null)
-      }
-      return next
-    })
-  }, [])
+    console.log('handleToggleConversation', conversationState)
+
+    if (conversationState === VoiceSessionState.Starting) return
+
+    if (conversationState === VoiceSessionState.Active) {
+      setReadToMeEnabled(false)
+      sttRef.current?.stopRecording()
+      sttRef.current?.clearTranscript()
+      setValue('')
+      setVoiceSessionActive(false)
+      setConversationState(VoiceSessionState.Idle)
+    } else {
+      setMicError(null)
+      setVoiceSessionActive(true)
+    }
+  }, [conversationState])
 
   const handleToggleReadToMe = useCallback(() => {
     if (readToMeDisabled) return
@@ -166,58 +176,62 @@ export default function UnifiedSingleMode({
         }}
       >
         {({ status, toggleRecording, handleTextareaChange, handleTextareaSelect }) => (
-          <div className="relative w-full overflow-hidden rounded-3xl border border-gray-200 bg-white px-3 pb-20 shadow-sm ring-1 ring-gray-200 dark:border-slate-700 dark:bg-slate-900 dark:ring-slate-700">
-            <div className="relative z-10">
-              <textarea
-                ref={textareaRef}
-                dir="auto"
-                aria-label="Message input"
-                placeholder="Type here and/or talk using the microphone below/right to start communicating…"
-                className="mb-3 w-full bg-transparent px-1 pt-4 text-slate-900 focus:outline-none sm:px-2 dark:text-slate-100"
-                style={{ resize: 'none' }}
-                value={value}
-                disabled={conversationActive}
-                onChange={(event) => {
-                  isManualEditRef.current = true
-                  setValue(event.target.value)
-                  handleTextareaChange(event)
-                  sttRef.current?.setTranscript(event.target.value, event.target.selectionStart ?? undefined)
-                  requestAnimationFrame(() => {
-                    isManualEditRef.current = false
-                  })
-                }}
-                onKeyDown={onKeyDown}
-                rows={1}
-                onCompositionStart={() => setIsComposing(true)}
-                onCompositionEnd={() => setIsComposing(false)}
-                onSelect={(event) => {
-                  handleTextareaSelect(event)
-                  const target = event.target as HTMLTextAreaElement
-                  sttRef.current?.setTranscript(target.value, target.selectionStart ?? undefined)
-                }}
-              />
-            </div>
+          <div className="relative w-full overflow-hidden rounded-3xl border border-gray-200 bg-white px-3 pb-16 shadow-sm ring-1 ring-gray-200 dark:border-slate-700 dark:bg-slate-900 dark:ring-slate-700">
+            {!voiceSessionActive && (
+              <div className="relative z-10">
+                <textarea
+                  ref={textareaRef}
+                  dir="auto"
+                  aria-label="Message input"
+                  placeholder="Type here and/or talk using the microphone below/right to start communicating…"
+                  className="mb-3 w-full bg-transparent px-1 pt-4 text-slate-900 focus:outline-none sm:px-2 dark:text-slate-100"
+                  style={{ resize: 'none' }}
+                  value={value}
+                  disabled={conversationActive}
+                  onChange={(event) => {
+                    isManualEditRef.current = true
+                    setValue(event.target.value)
+                    handleTextareaChange(event)
+                    sttRef.current?.setTranscript(event.target.value, event.target.selectionStart ?? undefined)
+                    requestAnimationFrame(() => {
+                      isManualEditRef.current = false
+                    })
+                  }}
+                  onKeyDown={onKeyDown}
+                  rows={1}
+                  onCompositionStart={() => setIsComposing(true)}
+                  onCompositionEnd={() => setIsComposing(false)}
+                  onSelect={(event) => {
+                    handleTextareaSelect(event)
+                    const target = event.target as HTMLTextAreaElement
+                    sttRef.current?.setTranscript(target.value, target.selectionStart ?? undefined)
+                  }}
+                />
+              </div>
+            )}
 
-            <div className="absolute inset-x-0 bottom-0 grid grid-cols-2 gap-3 px-2 pb-3 sm:grid-cols-4 sm:px-3 sm:pb-4">
-              <ConversationButton active={conversationActive} onClick={handleToggleConversation} />
+            <div className="absolute inset-x-0 bottom-0 flex flex-nowrap items-center justify-between gap-2 px-2 pb-2">
+              <ConversationButton state={conversationState} onClick={handleToggleConversation} />
 
-              <ReadToMeButton active={readToMeEnabled} disabled={readToMeDisabled} onClick={handleToggleReadToMe} />
+              <div className="flex flex-nowrap items-center gap-2">
+                <ReadToMeButton active={readToMeEnabled} disabled={readToMeDisabled} onClick={handleToggleReadToMe} />
 
-              <MicButton
-                state={micVisualState}
-                onClick={() => {
-                  if (conversationActive) return
-                  setMicError(null)
-                  toggleRecording()
-                }}
-              />
+                <MicButton
+                  state={micVisualState}
+                  onClick={() => {
+                    if (voiceSessionActive) return
+                    setMicError(null)
+                    toggleRecording()
+                  }}
+                />
 
-              <SendButton canSend={canSend} />
+                <SendButton canSend={canSend} />
+              </div>
             </div>
 
             {readToMeEnabled && <SpokenResponsePlayer ref={spokenRef} onPlayingChange={() => {}} />}
 
-            {conversationActive && (
+            {voiceSessionActive && (
               <div className="sr-only">
                 <VoiceSession
                   key={`conversation-${conversationId}`}
@@ -227,11 +241,7 @@ export default function UnifiedSingleMode({
                   agentId={agentId}
                   appendToUserMessages={appendToUserMessages}
                   saveVoiceChatMessage={saveVoiceChatMessage}
-                  onSessionState={(state) => {
-                    if (state === VoiceSessionState.Ended) {
-                      setConversationActive(false)
-                    }
-                  }}
+                  onSessionState={setConversationState}
                 />
               </div>
             )}
@@ -244,32 +254,60 @@ export default function UnifiedSingleMode({
   )
 }
 
-function ConversationButton({ active, onClick }: { active: boolean; onClick: () => void }) {
+function ConversationButton({ state, onClick }: { state: VoiceSessionState; onClick: () => void }) {
+  const isConnecting = state === VoiceSessionState.Starting
+  const isActive = state === VoiceSessionState.Active
+  const base =
+    'flex h-12 w-12 shrink-0 items-center justify-center rounded-full border text-sm font-semibold transition-colors duration-150 sm:h-11 sm:w-auto sm:min-w-[140px] sm:px-3'
+  const iconTone = isConnecting ? 'opacity-100' : isActive ? 'opacity-100' : 'opacity-70'
+
+  const buttonIdle =
+    'border-gray-300 bg-transparent text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-transparent dark:text-slate-100 dark:hover:bg-slate-800'
+  const buttonActive =
+    'border-slate-900 bg-slate-900 text-teal-200 shadow-sm hover:bg-slate-800 dark:border-slate-100 dark:bg-slate-800 dark:text-teal-500 dark:hover:bg-slate-700'
+  const buttonDisabled =
+    'cursor-wait border-gray-300 bg-slate-100 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
+
   return (
     <button
       type="button"
+      disabled={isConnecting}
       onClick={onClick}
-      className={`flex h-12 w-full items-center justify-center rounded-full border text-sm font-semibold transition-colors ${
-        active
-          ? 'border-slate-900 bg-slate-900 text-emerald-200 shadow-sm dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
-          : 'border-gray-200 bg-slate-50 text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
-      }`}
-      aria-label={active ? 'Conversation mode on' : 'Enable conversation mode'}
+      className={`${base} ${isConnecting ? buttonDisabled : isActive ? buttonActive : buttonIdle}`}
+      aria-label={
+        isConnecting ? 'Conversation mode connecting' : isActive ? 'Conversation mode on' : 'Enable conversation mode'
+      }
     >
-      {active ? 'Conversation Mode ON' : 'Conversation Mode'}
+      <div className="flex w-full items-center justify-center gap-2">
+        <span
+          className={`flex h-11 w-11 items-center justify-center rounded-full border border-transparent ${iconTone} ${
+            isActive
+              ? 'bg-slate-900 text-teal-200 shadow-sm'
+              : isConnecting
+                ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100'
+                : 'bg-transparent text-slate-900 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800'
+          } sm:hidden`}
+        >
+          <AudioVisualizerIcon isConnecting={isConnecting} isActive={isActive} />
+        </span>
+        <span className="hidden items-center gap-2 sm:flex">
+          {(isConnecting || isActive) && <AudioVisualizerIcon isConnecting={isConnecting} isActive={isActive} />}
+          <span>{isConnecting ? 'Connecting...' : isActive ? 'Conversation Mode ON' : 'Conversation Mode'}</span>
+        </span>
+      </div>
     </button>
   )
 }
 
 function ReadToMeButton({ active, disabled, onClick }: { active: boolean; disabled: boolean; onClick: () => void }) {
   const base =
-    'flex h-12 w-full items-center justify-center rounded-full border text-sm font-semibold transition-colors'
+    'flex h-11 shrink-0 items-center justify-center rounded-full border px-3 text-sm font-semibold transition-colors duration-150 sm:min-w-[120px]'
   const activeCls =
-    'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700 dark:border-indigo-500 dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-400'
+    'border-slate-900 bg-slate-900 text-teal-200 shadow-sm hover:bg-slate-800 dark:border-slate-100 dark:bg-slate-800 dark:text-teal-500 dark:hover:bg-slate-700'
   const idleCls =
-    'border-gray-200 bg-slate-50 text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
+    'border-gray-300 bg-transparent text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-transparent dark:text-slate-100 dark:hover:bg-slate-800'
   const disabledCls =
-    'cursor-not-allowed border-gray-200 bg-slate-100 text-slate-400 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-500'
+    'cursor-not-allowed border-gray-200 bg-transparent text-slate-400 dark:border-slate-800 dark:bg-transparent dark:text-slate-500'
 
   return (
     <button
@@ -279,7 +317,7 @@ function ReadToMeButton({ active, disabled, onClick }: { active: boolean; disabl
       className={`${base} ${disabled ? disabledCls : active ? activeCls : idleCls}`}
       aria-label={active ? 'Audio on' : 'Enable audio playback'}
     >
-      {active ? 'Audio ON' : 'Read to Me'}
+      {active ? 'Audio ON' : 'Audio OFF'}
     </button>
   )
 }
@@ -288,13 +326,12 @@ function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => v
   const isRecording = state.status === 'recording' || state.status === 'reconnecting'
   const disabled = state.disabled
 
-  const base = 'relative flex h-12 w-full items-center justify-center rounded-full border transition-all duration-200'
-  const idleCls =
-    'border-slate-900 bg-slate-900 text-white hover:bg-slate-800 dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200'
+  const base =
+    'relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-transparent transition-all duration-200 sm:w-12 sm:px-0'
+  const idleCls = 'bg-transparent text-slate-900 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800'
   const activeCls =
-    'border-indigo-500 bg-indigo-500 text-white hover:bg-indigo-600 dark:border-indigo-500 dark:bg-indigo-500 dark:hover:bg-indigo-400'
-  const disabledCls =
-    'cursor-not-allowed border-gray-200 bg-slate-200 text-slate-500 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-500'
+    'border-3 border-indigo-500 bg-transparent text-indigo-600 ring-4 ring-indigo-300/70 hover:bg-indigo-50 dark:border-indigo-400 dark:text-indigo-200 dark:ring-indigo-400/60 dark:hover:bg-indigo-900/40'
+  const disabledCls = 'cursor-not-allowed bg-transparent text-slate-400 dark:text-slate-500'
 
   return (
     <button
@@ -310,31 +347,26 @@ function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => v
         <span className="absolute inset-0 rounded-full border border-indigo-200 bg-indigo-400/20 blur-[1px] dark:border-indigo-400/60 dark:bg-indigo-500/25" />
       )}
       {isRecording && <span className="absolute inset-[-6px] animate-ping rounded-full bg-indigo-400/20 blur-sm" />}
-      <span className="relative z-10">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
-          <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V21a1 1 0 1 1-2 0v-3.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 1 0 10 0Z" />
-        </svg>
-      </span>
+      <MicrophoneIcon className="h-7 w-7" />
     </button>
   )
 }
 
 function SendButton({ canSend }: { canSend: boolean }) {
   const base =
-    'flex h-12 w-full items-center justify-center rounded-full border text-sm font-semibold transition-colors'
+    'flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-transparent text-sm font-semibold transition-colors sm:w-12 sm:px-0'
   const activeCls =
-    'border-slate-900 bg-slate-900 text-white hover:bg-slate-800 dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200'
-  const disabledCls =
-    'cursor-not-allowed border-gray-200 bg-slate-200 text-slate-500 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-500'
+    'bg-slate-900 text-white shadow-sm hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200'
+  const disabledCls = 'cursor-not-allowed bg-transparent text-slate-400 dark:text-slate-500'
 
   return (
     <button
       type="submit"
       aria-label="Send message"
       disabled={!canSend}
-      className={`${base} ${canSend ? activeCls : disabledCls}`}
+      className={`${base} ${canSend ? '' : disabledCls}`}
     >
-      <ArrowUp className="h-5 w-5" />
+      <PaperAirplaneIcon className="h-7 w-7" />
     </button>
   )
 }
