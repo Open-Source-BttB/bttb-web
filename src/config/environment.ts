@@ -40,7 +40,7 @@ const configurations: Record<Environment, EnvironmentConfig> = {
   },
   staging: {
     api: {
-      url: process.env.NEXT_PUBLIC_API_URL || 'https://api-staging.bttb.ai',
+      url: process.env.NEXT_PUBLIC_API_URL || 'https://api-staging.rs.ai',
       timeout: 20000,
       retries: 2,
     },
@@ -51,7 +51,7 @@ const configurations: Record<Environment, EnvironmentConfig> = {
   },
   production: {
     api: {
-      url: process.env.NEXT_PUBLIC_API_URL || 'https://api.bttb.ai',
+      url: process.env.NEXT_PUBLIC_API_URL || 'https://apiv2.rs.ai',
       timeout: 10000,
       retries: 1,
     },
@@ -60,7 +60,7 @@ const configurations: Record<Environment, EnvironmentConfig> = {
       debug: false,
     },
     analytics: {
-      measurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-JBHV90YTBK',
+      measurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || '',
     },
   },
 }
