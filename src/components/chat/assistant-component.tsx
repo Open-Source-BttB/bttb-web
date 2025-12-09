@@ -6,10 +6,11 @@ import Chat from './chat'
 
 interface AssistantProps {
   conversationId: string
+  agentId: string
   chatItems: Item[]
 }
 
-export default function Assistant({ conversationId, chatItems }: AssistantProps) {
+export default function Assistant({ conversationId, agentId, chatItems }: AssistantProps) {
   const {
     chatMessages,
     setChatMessages,
@@ -71,6 +72,7 @@ export default function Assistant({ conversationId, chatItems }: AssistantProps)
     <div className="h-full w-full bg-white p-4 dark:bg-zinc-900">
       <Chat
         conversationId={conversationId}
+        agentId={agentId}
         items={chatItems}
         onSendMessage={handleSendMessage}
         onRetryMessage={handleRetryMessage}

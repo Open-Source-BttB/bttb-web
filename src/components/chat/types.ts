@@ -47,7 +47,8 @@ export interface ParametersValue {
 export type Agent = {
   id: string
   name: string
-  user_id: string
+  creator_id: string
+  alias?: string
   is_stock: boolean
   is_marketplace: boolean
   is_public: boolean

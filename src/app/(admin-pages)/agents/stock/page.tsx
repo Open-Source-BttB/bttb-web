@@ -4,6 +4,7 @@ import { Agent } from '@/components/chat/types'
 import { RetryButton } from '@/components/RetryButton'
 import { AgentAPI } from '@/lib/api/agent.api'
 import { AxiosError } from 'axios'
+import Link from 'next/link'
 
 export default async function StockAgentsPage() {
   let agents: Agent[] = []
@@ -30,9 +31,16 @@ export default async function StockAgentsPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">Stock Agents</h1>
+      <nav className="text-sm text-slate-500 dark:text-slate-400">
+        <Link href="/agents" className="hover:underline">
+          Agents
+        </Link>
+        <span className="mx-2">/</span>
+        <span className="text-slate-900 dark:text-slate-200">Stock Agents</span>
+      </nav>
+      <h1 className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">Stock Agents</h1>
       <div className="mt-6">
-        <AgentGrid agents={agents} />
+        <AgentGrid agents={agents} hideBadges />
       </div>
     </div>
   )

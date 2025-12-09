@@ -1,33 +1,103 @@
+'use client'
+
 import { Agent } from '@/components/chat/types'
-import { ArrowUpRight } from 'lucide-react'
+import { useAuth } from '@/hooks'
+import { hasMinRole } from '@/lib/utils/access-control'
+import { ArrowUpRight, Globe2, PencilLine, Store } from 'lucide-react'
 import Link from 'next/link'
+import { MouseEvent, useMemo, useState } from 'react'
+import AgentSettingsModal from './agent-settings-modal'
 
 interface Props {
   agents: Agent[]
+  hideBadges?: boolean
+  onAgentUpdated?: (agent: Agent) => void
+  highlightDefaults?: boolean
 }
 
-export default function AgentGrid({ agents }: Props) {
+export default function AgentGrid({ agents, hideBadges = false, onAgentUpdated, highlightDefaults = false }: Props) {
+  const { user } = useAuth()
+  const [editingAgent, setEditingAgent] = useState<Agent | null>(null)
+
+  const sortedAgents = useMemo(() => [...(agents || [])].sort((a, b) => a.name.localeCompare(b.name)), [agents])
+
+  function handleEditClick(agent: Agent, event: MouseEvent<HTMLButtonElement>) {
+    event.preventDefault()
+    event.stopPropagation()
+    setEditingAgent(agent)
+  }
+
+  function handleSaved(agent: Agent) {
+    onAgentUpdated?.(agent)
+    setEditingAgent(null)
+  }
+
   if (!agents?.length) {
-    return <div className="py-8 text-center text-slate-500">No agents found</div>
+    return <div className="py-8 text-center text-slate-500 dark:text-slate-400">No agents found</div>
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {agents.map((agent) => (
-        <Link
-          key={agent.id}
-          href={`/agents/${agent.id}/convos`}
-          className="group relative block rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
-        >
-          <div className="absolute top-4 right-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-            <ArrowUpRight className="h-5 w-5" />
-          </div>
-          <h3 className="truncate text-base font-semibold text-slate-900 dark:text-slate-100">{agent.name}</h3>
-          <p className="mt-2 line-clamp-3 text-sm text-slate-600 dark:text-slate-300">
-            {agent.description || 'No description provided.'}
-          </p>
-        </Link>
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {sortedAgents.map((agent) => {
+          const hasCreator = Boolean(agent.creator_id)
+          const isOwner = hasCreator && user?.id === agent.creator_id
+          const canEdit = isOwner || (!hasCreator && hasMinRole(user?.role, 'super-admin'))
+          const showBadges = !hideBadges && (agent.is_public || agent.is_marketplace)
+          const cardTone =
+            highlightDefaults && !hasCreator
+              ? 'border-indigo-200 bg-white ring-1 ring-indigo-100 dark:border-indigo-500/40 dark:bg-slate-900 dark:ring-indigo-500/30'
+              : 'border-gray-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800'
+          const cardClasses = `group relative block rounded-xl p-5 text-slate-900 shadow-sm transition hover:shadow-md dark:text-slate-100 ${cardTone}`
+
+          return (
+            <Link key={agent.id} href={`/agents/${agent.id}/convos`} className={cardClasses}>
+              <div className="absolute top-4 right-4 flex items-center gap-2 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                {canEdit ? (
+                  <button
+                    type="button"
+                    onClick={(event) => handleEditClick(agent, event)}
+                    aria-label="Edit agent"
+                    className="rounded-md border border-gray-200 bg-white p-1 text-slate-500 shadow-sm transition hover:border-indigo-500 hover:text-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-400 dark:hover:text-indigo-300"
+                  >
+                    <PencilLine className="h-4 w-4" />
+                  </button>
+                ) : null}
+                <ArrowUpRight className="h-5 w-5" />
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="truncate text-base font-semibold">{agent.name}</h3>
+
+                {showBadges ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {agent.is_public ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 px-2 py-1 text-[11px] font-medium text-white dark:bg-teal-500">
+                        <Globe2 className="h-3.5 w-3.5" />
+                        Public
+                      </span>
+                    ) : null}
+                    {agent.is_marketplace ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2 py-1 text-[11px] font-medium text-white dark:bg-indigo-500">
+                        <Store className="h-3.5 w-3.5" />
+                        Marketplace
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                <p className="line-clamp-3 text-sm text-slate-600 dark:text-slate-300">
+                  {agent.description || 'No description provided.'}
+                </p>
+              </div>
+            </Link>
+          )
+        })}
+      </div>
+
+      {editingAgent ? (
+        <AgentSettingsModal agent={editingAgent} onClose={() => setEditingAgent(null)} onSaved={handleSaved} />
+      ) : null}
+    </>
   )
 }

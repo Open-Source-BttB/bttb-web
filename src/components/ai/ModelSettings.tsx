@@ -87,6 +87,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
   }, [])
 
   useEffect(() => {
+    if (!aiModelConfig) return
     setSelectedModelId(aiModelConfig.ai_model_id)
     const initialParams: Record<string, ParamState> = {}
     const entries = Object.entries(aiModelConfig.parameters || {})

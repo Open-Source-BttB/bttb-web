@@ -51,7 +51,6 @@ export default function ClientAuthStateProvider({
     setIsAdmin(authStateFromServer.isAdmin)
   }, [authStateFromServer])
 
-  console.log('contextValue in ClientAuthStateProvider::: ', contextValue)
   // Render SessionRestore only if we have a doSetUser function and are unauthorized
   return (
     <>

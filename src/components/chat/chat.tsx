@@ -19,6 +19,7 @@ import { YoutubePlayerProvider } from './youtube-player-context'
 
 interface ChatProps {
   conversationId: string
+  agentId: string
   items: Item[]
   onSendMessage: (message: string) => void
   onRetryMessage: (messageItem: MessageItem) => void
@@ -29,12 +30,12 @@ const DEFAULT_MODE = ChatMode.Single
 
 const ChatContent: React.FC<ChatProps> = ({
   conversationId,
+  agentId,
   items: itemFromProps,
   onSendMessage,
   onRetryMessage,
   onApprovalResponse,
 }) => {
-  const agentId = 'agent-1'
   const { user } = useAuth()
   const chatContainerRef = useRef<HTMLDivElement>(null)
 

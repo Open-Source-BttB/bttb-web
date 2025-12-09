@@ -34,7 +34,6 @@ type AudioVisualizerIconProps = {
 
 const AudioVisualizerIcon = ({ isConnecting, isActive = false }: AudioVisualizerIconProps) => {
   const [isHovered, setIsHovered] = useState(false)
-  console.log('isActive', isActive)
 
   const bars = [
     { height: '0.4rem', delay: '0ms' },

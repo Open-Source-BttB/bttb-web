@@ -1,8 +1,11 @@
 import { SessionRestore } from '@/components/auth/SessionRestore'
 import Assistant from '@/components/chat/assistant-component'
+import ChatBreadcrumbs from '@/components/chat/chat-breadcrumbs'
+import { ChatConversation } from '@/components/chat/types'
 import { RetryButton } from '@/components/RetryButton'
 import { ChatPageSkeleton } from '@/components/skeletons/ChatPageSkeleton'
 import { ChatAPI } from '@/lib/api/chat.api'
+import { ConversationAPI } from '@/lib/api/conversation.api'
 import { Item } from '@/lib/assistant'
 import { AxiosError } from 'axios'
 import { Suspense } from 'react'
@@ -14,11 +17,16 @@ interface Props {
 export default async function ConversationPage({ params }: { params: Promise<Props> }) {
   const { conversationId } = await params
   let chatItems: Item[] = []
+  let conversation: ChatConversation | null = null
   let unauthorized = false
 
   try {
-    chatItems = await ChatAPI.getMessages(conversationId)
-    console.log('chatItems.length', chatItems.length)
+    const [conversationRes, chatItemsRes] = await Promise.all([
+      ConversationAPI.getConversation(conversationId),
+      ChatAPI.getMessages(conversationId),
+    ])
+    conversation = conversationRes
+    chatItems = chatItemsRes
   } catch (error) {
     if ((error as AxiosError)?.response?.status === 401) {
       unauthorized = true
@@ -38,10 +46,17 @@ export default async function ConversationPage({ params }: { params: Promise<Pro
 
   return (
     <div className="flex h-[calc(100vh-60px)] flex-col bg-white dark:bg-slate-900">
+      {conversation?.agent && conversation.agent.alias !== 'librarian' ? (
+        <ChatBreadcrumbs agent={conversation.agent} conversationName={conversation.name} />
+      ) : null}
       <div className="relative flex-1 bg-white dark:bg-slate-900">
-        <Suspense fallback={<ChatPageSkeleton />}>
-          <Assistant conversationId={conversationId} chatItems={chatItems} />
-        </Suspense>
+        {conversation ? (
+          <Suspense fallback={<ChatPageSkeleton />}>
+            <Assistant conversationId={conversationId} agentId={conversation.agent_id} chatItems={chatItems} />
+          </Suspense>
+        ) : (
+          <div className="p-4 text-sm text-slate-600 dark:text-slate-300">Conversation not found</div>
+        )}
       </div>
     </div>
   )

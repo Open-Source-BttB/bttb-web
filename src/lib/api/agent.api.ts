@@ -40,6 +40,17 @@ export const AgentAPI = {
     }
   },
 
+  create: async (data: Partial<Agent>): Promise<Agent> => {
+    const path = '/agents'
+    try {
+      const created = await api.post<Agent>(path, data)
+      return created
+    } catch (error) {
+      console.error('Error creating agent:', error)
+      throw error
+    }
+  },
+
   list: async (params?: { is_stock?: boolean; is_marketplace?: boolean; mine?: boolean }): Promise<Agent[]> => {
     const search = new URLSearchParams()
     if (params?.is_stock) search.set('is_stock', 'true')
