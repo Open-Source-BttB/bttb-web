@@ -16,8 +16,8 @@ const InterVariable = localFont({
   ],
 })
 export const metadata: Metadata = {
-  title: 'bttb.ai - Spiritual Workouts',
-  description: 'Daily spiritual workouts and mindfulness exercises',
+  title: 'RS.ai - AI Agents',
+  description: 'AI Agents for your business',
 }
 
 export default function RootLayout({

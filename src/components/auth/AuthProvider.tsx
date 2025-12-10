@@ -6,7 +6,12 @@ export default async function AuthProvider({ children }: { children: React.React
   const authState = await AuthAPI.getAuthState()
 
   if (!authState.isAuthenticated) {
-    return <SessionRestore />
+    return (
+      <>
+        <SessionRestore />
+        <ClientAuthStateProvider authState={authState}>{children}</ClientAuthStateProvider>
+      </>
+    )
   }
 
   return <ClientAuthStateProvider authState={authState}>{children}</ClientAuthStateProvider>
