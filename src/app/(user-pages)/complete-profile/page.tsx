@@ -29,23 +29,12 @@ export default function CompleteProfilePage() {
   return (
     <div className="min-h-screen bg-white px-4 py-12 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
       <div className="mx-auto flex max-w-5xl justify-center">
-        <Card className="w-full max-w-xl p-8">
-          <div className="mb-6 text-center">
-            <Heading level={1} className="mb-2 text-2xl font-semibold">
-              Complete your profile
-            </Heading>
-            <Text className="text-slate-600 dark:text-slate-400">
-              Tell us about yourself so we can personalize your experience.
-            </Text>
-          </div>
-
-          <UserInfoForm
-            userInfoFields={userInfoFields}
-            user={user}
-            onNext={handleComplete}
-            onSuccess={(updatedUser) => setUser(updatedUser)}
-          />
-        </Card>
+        <UserInfoForm
+          userInfoFields={userInfoFields}
+          user={user}
+          onNext={handleComplete}
+          onSuccess={(updatedUser) => setUser(updatedUser)}
+        />
       </div>
     </div>
   )

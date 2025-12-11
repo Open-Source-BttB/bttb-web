@@ -3,7 +3,7 @@
 import { Agent } from '@/components/chat/types'
 import { useAuth } from '@/hooks'
 import { hasMinRole } from '@/lib/utils/access-control'
-import { ArrowUpRight, Globe2, PencilLine, Store } from 'lucide-react'
+import { ArrowUpRight, Box, Globe2, PencilLine, Store } from 'lucide-react'
 import Link from 'next/link'
 import { MouseEvent, useMemo, useState } from 'react'
 import AgentSettingsModal from './agent-settings-modal'
@@ -43,7 +43,7 @@ export default function AgentGrid({ agents, hideBadges = false, onAgentUpdated, 
           const hasCreator = Boolean(agent.creator_id)
           const isOwner = hasCreator && user?.id === agent.creator_id
           const canEdit = isOwner || (!hasCreator && hasMinRole(user?.role, 'super-admin'))
-          const showBadges = !hideBadges && (agent.is_public || agent.is_marketplace)
+          const showBadges = !hideBadges && (agent.is_public || agent.is_marketplace || agent.is_stock)
           const cardTone =
             highlightDefaults && !hasCreator
               ? 'border-indigo-200 bg-white ring-1 ring-indigo-100 dark:border-indigo-500/40 dark:bg-slate-900 dark:ring-indigo-500/30'
@@ -71,18 +71,26 @@ export default function AgentGrid({ agents, hideBadges = false, onAgentUpdated, 
 
                 {showBadges ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    {agent.is_public ? (
+                    {agent.is_public && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 px-2 py-1 text-[11px] font-medium text-white dark:bg-teal-500">
                         <Globe2 className="h-3.5 w-3.5" />
                         Public
                       </span>
-                    ) : null}
-                    {agent.is_marketplace ? (
+                    )}
+
+                    {agent.is_marketplace && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2 py-1 text-[11px] font-medium text-white dark:bg-indigo-500">
                         <Store className="h-3.5 w-3.5" />
                         Marketplace
                       </span>
-                    ) : null}
+                    )}
+
+                    {agent.is_stock && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gray-500 px-2 py-1 text-[11px] font-medium text-white dark:bg-yellow-400">
+                        <Box className="h-3.5 w-3.5" />
+                        Stock
+                      </span>
+                    )}
                   </div>
                 ) : null}
 
