@@ -30,9 +30,10 @@ const waveAnimation = `
 type AudioVisualizerIconProps = {
   isConnecting: boolean
   isActive?: boolean
+  variant?: 'default' | 'xai-mode'
 }
 
-const AudioVisualizerIcon = ({ isConnecting, isActive = false }: AudioVisualizerIconProps) => {
+const AudioVisualizerIcon = ({ isConnecting, isActive = false, variant = 'default' }: AudioVisualizerIconProps) => {
   const [isHovered, setIsHovered] = useState(false)
 
   const bars = [
@@ -58,28 +59,43 @@ const AudioVisualizerIcon = ({ isConnecting, isActive = false }: AudioVisualizer
   const animationState = getAnimationState()
   const tone = isActive ? 'active' : 'idle'
 
+  // Define colors based on variant
+  const getColors = () => {
+    if (variant === 'xai-mode') {
+      return {
+        containerActive: 'bg-blue-800 text-white ring-blue-700 dark:bg-blue-700 dark:text-white dark:ring-blue-600',
+        containerIdle:
+          'bg-transparent text-blue-600 ring-blue-500 dark:bg-transparent dark:text-blue-400 dark:ring-blue-400',
+        barActive: 'bg-white',
+        barIdle: 'bg-blue-600 dark:bg-blue-400',
+      }
+    }
+    // default variant
+    return {
+      containerActive: 'bg-slate-900 text-white ring-slate-700 dark:bg-slate-900 dark:text-white dark:ring-slate-700',
+      containerIdle:
+        'bg-white text-slate-900 ring-slate-200 dark:bg-transparent dark:text-slate-100 dark:ring-slate-700',
+      barActive: 'bg-white',
+      barIdle: 'bg-slate-900 dark:bg-slate-100',
+    }
+  }
+
+  const colors = getColors()
+
   return (
     <>
       <style>{waveAnimation}</style>
       <div
-        className={`group focus-visible:ring-ring flex flex-col justify-center rounded-full transition-transform duration-200 focus:outline-none focus-visible:ring-1 focus-visible:outline-none ${
-          isHovered ? 'scale-110' : 'scale-100'
-        }`}
+        className="flex items-center justify-center"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        <div
-          className={`relative flex aspect-square h-10 items-center justify-center gap-0.5 rounded-full ring-1 duration-100 ring-inset before:absolute before:inset-0 before:rounded-full before:ring-0 before:transition-all ${
-            tone === 'active'
-              ? 'bg-slate-900 text-white ring-slate-700 dark:bg-slate-900 dark:text-white dark:ring-slate-700'
-              : 'bg-white text-slate-900 ring-slate-200 dark:bg-transparent dark:text-slate-100 dark:ring-slate-700'
-          } before:[clip-path:circle(50%_at_50%_50%)]`}
-        >
+        <div className={`flex items-center justify-center gap-0.5`}>
           {bars.map((bar, index) => (
             <div
               key={index}
-              className={`relative z-10 w-0.5 rounded-full transition-all duration-200 ${
-                tone === 'active' ? 'bg-white' : 'bg-slate-900 dark:bg-slate-100'
+              className={`w-0.5 rounded-full transition-all duration-200 ${
+                tone === 'active' ? colors.barActive : colors.barIdle
               }`}
               style={{
                 height: isConnecting ? '0.4rem' : bar.height,

@@ -8,6 +8,7 @@ export enum ChatMode {
   MultiMode = 'multi',
   XMode = 'x-mode',
   Single = 'single',
+  XAiMode = 'xai-mode',
 }
 
 export const ChatModeLabels: Record<ChatMode, string> = {
@@ -18,6 +19,7 @@ export const ChatModeLabels: Record<ChatMode, string> = {
   [ChatMode.MultiMode]: 'Multi-Mode',
   [ChatMode.XMode]: 'X-Mode',
   [ChatMode.Single]: 'Single Mode',
+  [ChatMode.XAiMode]: 'XAi Mode',
 }
 
 export enum ConversationMode {

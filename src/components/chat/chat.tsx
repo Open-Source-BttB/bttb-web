@@ -26,7 +26,7 @@ interface ChatProps {
   onApprovalResponse: (approve: boolean, id: string) => void
 }
 
-const DEFAULT_MODE = ChatMode.Single
+const DEFAULT_MODE = ChatMode.XAiMode
 
 const ChatContent: React.FC<ChatProps> = ({
   conversationId,
@@ -206,6 +206,7 @@ const ChatContent: React.FC<ChatProps> = ({
           }
         }}
         onSelect={handleSelectMode}
+        userRole={user?.role}
       />
     </div>
   )

@@ -1,5 +1,6 @@
 'use client'
 
+import { hasMinRole, UserRole } from '@/lib/utils/access-control'
 import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ChatMode, ChatModeLabels } from '../types'
@@ -14,6 +15,12 @@ const modes = [
     mode: ChatMode.Single,
     description:
       'One unified layout for conversation, read-to-me, mic, and send in fixed positions with desktop and mobile variants.',
+    requiresRole: 'developer' as UserRole,
+  },
+  {
+    mode: ChatMode.XAiMode,
+    description:
+      'Modern unified layout with conversation, read-to-me, mic, and send controls. Optimized for both desktop and mobile.',
   },
   {
     mode: ChatMode.PushToTalk,
@@ -41,6 +48,7 @@ type ModeSelectorModalProps = {
   mode?: ChatMode
   onClose: () => void
   onSelect: (mode: ChatMode) => void
+  userRole?: UserRole | null
 }
 
 export default function ModeSelectorModal({
@@ -48,12 +56,21 @@ export default function ModeSelectorModal({
   mode: modeFomProps = ChatMode.Text,
   onClose,
   onSelect,
+  userRole,
 }: ModeSelectorModalProps) {
   const [selected, setSelected] = useState<ChatMode>(modeFomProps)
 
   useEffect(() => {
     setSelected(modeFomProps)
   }, [modeFomProps])
+
+  // Filter modes based on user role
+  const availableModes = modes.filter((modeConfig) => {
+    if (modeConfig.requiresRole) {
+      return hasMinRole(userRole, modeConfig.requiresRole)
+    }
+    return true
+  })
 
   if (!isOpen) return null
 
@@ -75,21 +92,11 @@ export default function ModeSelectorModal({
         </div>
 
         <div className="flex-1 space-y-3 overflow-y-auto px-6 py-4">
-          {(
-            [
-              ChatMode.Single,
-              ChatMode.Conversation,
-              ChatMode.PushToTalk,
-              ChatMode.Text,
-              ChatMode.PushToTalkToText,
-              ChatMode.MultiMode,
-              ChatMode.XMode,
-            ] as ChatMode[]
-          ).map((mode) => (
+          {availableModes.map((modeConfig) => (
             <label
-              key={mode}
+              key={modeConfig.mode}
               className={`flex items-start gap-3 rounded-lg border p-3 ${
-                selected === mode
+                selected === modeConfig.mode
                   ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-400 dark:bg-blue-900/30'
                   : 'border-gray-200 dark:border-gray-700'
               } cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800`}
@@ -97,19 +104,17 @@ export default function ModeSelectorModal({
               <input
                 type="radio"
                 name="chat-mode"
-                value={mode}
-                checked={selected === mode}
+                value={modeConfig.mode}
+                checked={selected === modeConfig.mode}
                 onChange={() => {
-                  onSelect(mode)
+                  onSelect(modeConfig.mode)
                   onClose()
                 }}
                 className="mt-1"
               />
               <div>
-                <div className="font-medium text-gray-900 dark:text-white">{ChatModeLabels[mode]}</div>
-                <div className="text-sm text-gray-600 dark:text-gray-300">
-                  {modes.find((m) => m.mode === mode)?.description}
-                </div>
+                <div className="font-medium text-gray-900 dark:text-white">{ChatModeLabels[modeConfig.mode]}</div>
+                <div className="text-sm text-gray-600 dark:text-gray-300">{modeConfig.description}</div>
               </div>
             </label>
           ))}
