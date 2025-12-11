@@ -1,86 +1,285 @@
-import CallToAction from '@/components/auth/CallToAction'
+'use client'
+
 import { EnvironmentIndicator } from '@/components/EnvironmentIndicator'
 import Footer from '@/components/Footer'
+import { useAuth } from '@/hooks'
+import { AuthAPI, MagicLinkResponse } from '@/lib/api/auth.api'
+import { ArrowRight, Bot as BotIcon, Brain, Clock, Lock, Puzzle, Scale, Sparkles, Wrench } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 
 export default function Home() {
+  const { isAuthenticated } = useAuth()
+
   return (
-    <div className="w-full">
-      {/* Intro Text (Full Width) */}
-      {/* <section className="w-full px-4 py-14 text-center">
-        <div className="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-balance text-gray-900 sm:text-5xl">
-          {heroContent.title}
-        </div>
-        <div className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-pretty text-gray-700 sm:text-xl">
-          {heroContent.description}
-        </div>
-      </section> */}
-
-      {/* CTA Section - full-width hero style */}
-      <section className="relative isolate overflow-hidden bg-white px-6 py-20 text-center sm:py-28 lg:px-8 dark:bg-slate-900">
-        <div className="mx-auto max-w-3xl">
-          <div className="text-4xl font-semibold tracking-tight text-balance text-slate-900 sm:text-5xl dark:text-slate-100">
-            Boost your spiritual rhythm. Start your daily workout today.
+    <main className="h-full">
+      {/* Hero Section */}
+      <section className="flex items-center justify-center bg-gradient-to-b from-white via-white to-gray-100 px-4 py-12 sm:px-6 sm:py-16 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
+        <div className="relative z-10 container mx-auto max-w-6xl">
+          <div className="mb-12 text-center sm:mb-16">
+            <div className="mb-6 flex items-center justify-center sm:mb-8">
+              <h1 className="text-4xl font-bold text-slate-900 sm:text-5xl md:text-7xl dark:text-slate-100">
+                RALLYSITE.ai
+              </h1>
+            </div>
+            <p className="mx-auto mb-8 max-w-3xl text-lg leading-relaxed text-slate-700 sm:mb-10 sm:text-xl md:text-2xl dark:text-slate-300">
+              Experience the next generation of AI agents with unprecedented transparency and control. Create,
+              customize, and deploy AI solutions that truly understand your needs.
+            </p>
+            <div className="mb-10 flex flex-col items-center justify-center gap-4 sm:mb-12 sm:flex-row sm:gap-8">
+              <div className="flex items-center gap-3 text-slate-700 dark:text-slate-300">
+                <Sparkles className="h-5 w-5" />
+                <span>Transparent AI Prompts</span>
+              </div>
+              <div className="flex items-center gap-3 text-slate-700 dark:text-slate-300">
+                <Brain className="h-5 w-5" />
+                <span>Customizable Memory</span>
+              </div>
+              <div className="flex items-center gap-3 text-slate-700 dark:text-slate-300">
+                <BotIcon className="h-5 w-5" />
+                <span>Multiple Agent Themes</span>
+              </div>
+            </div>
+            <div className="mt-8 flex justify-center">
+              <CtaHero />
+            </div>
           </div>
-          <div className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-slate-700 dark:text-slate-300">
-            Short, focused prompts help you pause, reflect, and apply Scripture. Join in and build a sustainable daily
-            habit.
+
+          {/* Quick Benefits */}
+          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3">
+            {quickBenefits.map((benefit) => (
+              <div
+                key={benefit.title}
+                className="rounded-xl border border-gray-200/50 bg-white/10 p-6 text-center backdrop-blur-sm dark:border-slate-700/50 dark:bg-slate-800/10"
+              >
+                <benefit.icon className="mx-auto mb-3 h-8 w-8 text-slate-700 dark:text-slate-300" />
+                <h3 className="mb-2 font-semibold text-slate-900 dark:text-slate-100">{benefit.title}</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400">{benefit.description}</p>
+              </div>
+            ))}
           </div>
-          <div className="mt-10 flex w-full items-center justify-center">
-            <CallToAction variant="hero" />
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section className="bg-white px-4 py-12 sm:px-6 sm:py-24 dark:bg-slate-900">
+        <div className="container mx-auto">
+          <div className="mx-auto max-w-3xl text-center">
+            <h2 className="mb-6 text-3xl font-bold sm:mb-8 sm:text-4xl">About RALLYSITE.ai</h2>
+            <p className="text-lg leading-relaxed text-slate-700 sm:text-xl dark:text-slate-300">
+              RALLYSITE.ai is a flexible collection of AI agents. Unlike traditional AI agents that keep their prompts
+              and memory secret, we expose these elements to you, the user. This transparency allows you to understand
+              and customize how your AI agents work. Create as many agents or themes as you want, tailored to your
+              specific needs.
+            </p>
           </div>
         </div>
-        <svg
-          viewBox="0 0 1024 1024"
-          aria-hidden="true"
-          className="absolute top-1/2 left-1/2 -z-10 size-256 -translate-x-1/2 mask-[radial-gradient(closest-side,white,transparent)]"
-        >
-          <circle r={512} cx={512} cy={512} fill="url(#cta-grad)" fillOpacity="0.7" />
-          <defs>
-            <radialGradient id="cta-grad">
-              <stop stopColor="#0d2850" />
-              <stop offset={0.7} stopColor="#274472" />
-              <stop offset={1} stopColor="#456fa0" />
-            </radialGradient>
-          </defs>
-        </svg>
       </section>
 
-      {/* Alternating full-width sections: text, image, text, image */}
-      <section className="w-full px-4 py-12 text-center">
-        <div className="mb-3 text-3xl font-bold text-slate-900 sm:text-4xl dark:text-slate-100">
-          Find Daily Encouragement
+      {/* Quick Start Section */}
+      <section id="get-started" className="bg-slate-50 px-4 py-20 sm:px-6 dark:bg-slate-800/50">
+        <div className="container mx-auto max-w-5xl">
+          {isAuthenticated ? (
+            <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
+              <h3 className="mb-3 text-3xl font-semibold text-slate-900 dark:text-slate-100">Welcome back!</h3>
+              <p className="mb-6 text-lg text-slate-700 dark:text-slate-300">
+                You&apos;re already signed in. Continue to your personalized AI experience.
+              </p>
+              <Link
+                href="/agents"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-3 text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+              >
+                Continue to agents
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+            </div>
+          ) : (
+            <>
+              <div className="grid gap-6 sm:grid-cols-2">
+                <div className="rounded-2xl border border-gray-200 bg-white p-8 dark:border-slate-700 dark:bg-slate-900">
+                  <div className="mb-4 flex items-center gap-3 text-indigo-600 dark:text-indigo-400">
+                    <Sparkles className="h-6 w-6" />
+                    <span className="text-sm font-semibold tracking-wide uppercase">Quick Start</span>
+                  </div>
+                  <h3 className="mb-3 text-2xl font-semibold text-slate-900 dark:text-slate-100">New here?</h3>
+                  <p className="text-slate-700 dark:text-slate-300">
+                    Explore ready-to-use agent templates and tailor prompts, memory, and behavior to your workflow.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-gray-200 bg-white p-8 dark:border-slate-700 dark:bg-slate-900">
+                  <div className="mb-4 flex items-center gap-3 text-indigo-600 dark:text-indigo-400">
+                    <Clock className="h-6 w-6" />
+                    <span className="text-sm font-semibold tracking-wide uppercase">Returning User</span>
+                  </div>
+                  <h3 className="mb-3 text-2xl font-semibold text-slate-900 dark:text-slate-100">Back for more?</h3>
+                  <p className="text-slate-700 dark:text-slate-300">
+                    Pick up where you left off, manage agent themes, review memory, and ship your next update with
+                    confidence.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-10">
+                <CtaHero />
+              </div>
+            </>
+          )}
         </div>
-        <div className="mx-auto max-w-2xl text-lg leading-8 text-slate-700 sm:text-xl dark:text-slate-300">
-          Build a steady rhythm of reflection and Scripture. Short, focused prompts help you slow down, pray, and apply
-          timeless truth to everyday life.
+      </section>
+
+      {/* Features Section */}
+      <section className="bg-gradient-to-b from-white via-white to-gray-100 px-4 py-24 sm:px-6 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
+        <div className="container mx-auto">
+          <h2 className="mb-8 text-center text-3xl font-bold sm:mb-16 sm:text-4xl">Why RALLYSITE.ai?</h2>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 md:grid-cols-3">
+            {features.map((feature) => (
+              <div
+                key={feature.title}
+                className="rounded-2xl border border-gray-200 p-6 transition-colors hover:border-indigo-300 dark:border-slate-700 dark:hover:border-indigo-500/50"
+              >
+                <feature.icon className="mb-4 h-10 w-10 text-indigo-600 dark:text-indigo-400" />
+                <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-100">{feature.title}</h3>
+                <p className="text-sm text-slate-700 dark:text-slate-300">{feature.description}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mx-auto mt-16 max-w-md rounded-2xl border border-gray-400 bg-white/10 p-6 backdrop-blur-sm dark:border-slate-600 dark:bg-slate-800/10">
+            <p className="mb-6 text-center text-slate-700 dark:text-slate-300">
+              Coming Soon: Detailed documentation, use cases, and advanced features
+            </p>
+            <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-gray-200 px-4 py-3 font-semibold text-indigo-600 transition-colors hover:bg-gray-300 dark:bg-slate-800 dark:text-indigo-400 dark:hover:bg-slate-700">
+              <Sparkles className="h-5 w-5" />
+              Stay Updated
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          </div>
         </div>
-      </section>
-
-      <section className="w-full">
-        <img
-          src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1920&auto=format&fit=crop"
-          alt="Bible and journal on table"
-          className="h-[48vh] w-full object-cover"
-        />
-      </section>
-
-      <section className="w-full px-4 py-12 text-center">
-        <div className="mb-3 text-3xl font-bold text-slate-900 sm:text-4xl dark:text-slate-100">Grow In Community</div>
-        <div className="mx-auto max-w-2xl text-lg leading-8 text-slate-700 sm:text-xl dark:text-slate-300">
-          Stay connected and encouraged. Track your progress, return daily, and keep moving forward—one simple step at a
-          time.
-        </div>
-      </section>
-
-      <section className="w-full">
-        <img
-          src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1920&auto=format&fit=crop"
-          alt="Quiet morning devotional"
-          className="h-[48vh] w-full object-cover"
-        />
       </section>
       <EnvironmentIndicator />
       <Footer />
-    </div>
+    </main>
+  )
+}
+
+const quickBenefits = [
+  {
+    icon: Lock,
+    title: 'Secure & Private',
+    description: 'Your data and customizations are always protected and private',
+  },
+  {
+    icon: Sparkles,
+    title: 'Instant Setup',
+    description: 'Get started in minutes with email-based authentication',
+  },
+  {
+    icon: Brain,
+    title: 'Smart Adaptation',
+    description: 'AI agents that learn and adapt to your specific needs',
+  },
+]
+
+const features = [
+  {
+    icon: Puzzle,
+    title: 'Flexible Integration',
+    description: 'Seamlessly integrate AI agents into your existing workflows with our flexible API.',
+  },
+  {
+    icon: Wrench,
+    title: 'Custom Solutions',
+    description: 'Build and customize AI solutions tailored to your specific needs and requirements.',
+  },
+  {
+    icon: Scale,
+    title: 'Scalable Architecture',
+    description:
+      'Our platform grows with you, handling everything from small projects to enterprise-scale deployments.',
+  },
+  {
+    icon: Clock,
+    title: 'Faster Shipping',
+    description: 'Iterate quickly with transparent prompts, reusable themes, and guided memory updates.',
+  },
+  {
+    icon: BotIcon,
+    title: 'Multi-agent Ready',
+    description: 'Compose multiple agents that collaborate, each tuned for specific tasks and audiences.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Human-in-the-loop',
+    description: 'Retain full oversight with clear actions, audit trails, and configurable guardrails.',
+  },
+]
+
+function CtaHero() {
+  const router = useRouter()
+  const { isAuthenticated } = useAuth()
+  const [email, setEmail] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!email.trim() || isLoading) return
+
+    setIsLoading(true)
+    setError(null)
+    const result: MagicLinkResponse = await AuthAPI.requestMagicLink(email)
+
+    if (result.success) {
+      router.push(`/confirmation?email=${encodeURIComponent(email)}`)
+    } else {
+      setError(result.message)
+    }
+    setIsLoading(false)
+  }
+
+  if (isAuthenticated) {
+    return (
+      <div className="flex justify-center">
+        <Link
+          href="/agents"
+          className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-5 py-3 text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+        >
+          Go to agents
+          <ArrowRight className="h-5 w-5" />
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="mx-auto flex w-full max-w-2xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-center"
+    >
+      <div className="w-full sm:w-auto sm:flex-1">
+        <label className="sr-only" htmlFor="cta-email">
+          Email
+        </label>
+        <input
+          id="cta-email"
+          name="email"
+          type="email"
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="Enter your email"
+          className="w-full rounded-md border border-gray-200 bg-white px-4 py-3 text-slate-900 shadow-sm transition outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
+          disabled={isLoading}
+        />
+        {error ? <p className="mt-2 text-sm text-rose-500 dark:text-rose-400">{error}</p> : null}
+      </div>
+      <button
+        type="submit"
+        disabled={isLoading || !email.trim()}
+        className="inline-flex items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-3 text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+      >
+        {isLoading ? 'Sending...' : 'Send magic link'}
+        <ArrowRight className="h-5 w-5" />
+      </button>
+    </form>
   )
 }

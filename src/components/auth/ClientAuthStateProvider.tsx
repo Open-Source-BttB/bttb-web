@@ -1,7 +1,7 @@
 'use client'
 
 import { AuthAPI } from '@/api/auth.api'
-import { hasMinRole, UserRole as UserRoleType } from '@/lib/utils/access-control'
+import { hasMinRole, isOwner, UserRole as UserRoleType } from '@/lib/utils/access-control'
 import { useCallback, useEffect, useState } from 'react'
 import AuthContextProvider, { AuthContextType } from './AuthContext'
 import { SessionRestore } from './SessionRestore'
@@ -34,6 +34,9 @@ export default function ClientAuthStateProvider({
     isAuthenticated,
     isAdmin,
     hasMinRole: (minRole: UserRoleType) => hasMinRole(user?.role, minRole),
+    isOwner: (ownerId: string | number | undefined | null) => isOwner(user?.id, ownerId),
+    isOwnerOrHasMinRole: (ownerId: string | number | undefined | null, minRole: UserRoleType) =>
+      isOwner(user?.id, ownerId) || hasMinRole(user?.role, minRole),
     setUser: doSetUser,
     login: async (email: string) => {
       return await AuthAPI.requestMagicLink(email)

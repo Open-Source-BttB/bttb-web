@@ -4,7 +4,6 @@ import ModelSettings, { ModelSettingsHandle } from '@/components/ai/ModelSetting
 import { Agent } from '@/components/chat/types'
 import { useAuth } from '@/hooks'
 import { AgentAPI } from '@/lib/api/agent.api'
-import { hasMinRole } from '@/lib/utils/access-control'
 import { Dialog, DialogTitle } from '@/ui-kit'
 import clsx from 'clsx'
 import { useMemo, useRef, useState } from 'react'
@@ -19,7 +18,7 @@ interface Props {
 
 export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
   const isNew = !agent?.id
-  const { user } = useAuth()
+  const { user, isOwnerOrHasMinRole } = useAuth()
   const [name, setName] = useState(agent?.name || '')
   const [description, setDescription] = useState(agent?.description || '')
   const [saving, setSaving] = useState(false)
@@ -165,7 +164,7 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
           </div>
         ) : null}
 
-        {!isNew && hasMinRole(user?.role, 'super-admin') ? (
+        {!isNew && isOwnerOrHasMinRole(agent?.creator_id, 'admin') ? (
           <ModelSettings
             ref={settingsRef}
             agentId={agent?.id}

@@ -65,9 +65,9 @@ const AudioVisualizerIcon = ({ isConnecting, isActive = false, variant = 'defaul
       return {
         containerActive: 'bg-blue-800 text-white ring-blue-700 dark:bg-blue-700 dark:text-white dark:ring-blue-600',
         containerIdle:
-          'bg-transparent text-blue-600 ring-blue-500 dark:bg-transparent dark:text-blue-400 dark:ring-blue-400',
+          'bg-transparent text-blue-500 ring-blue-400 dark:bg-transparent dark:text-blue-400 dark:ring-blue-400',
         barActive: 'bg-white',
-        barIdle: 'bg-blue-600 dark:bg-blue-400',
+        barIdle: 'bg-blue-500 dark:bg-blue-400',
       }
     }
     // default variant

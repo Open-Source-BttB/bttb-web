@@ -41,7 +41,7 @@ export default async function AdminAgentPersonalityPage({ params }: Props) {
   }
 
   return (
-    <div className="w/full mx-auto max-w-4xl bg-gray-50 dark:bg-gray-900">
+    <div className="w/full mx-auto max-w-4xl dark:bg-gray-900">
       <AgentHeader agent={agent} agentId={agentId} current="personality" />
       <div className="px-4 pt-0">
         <AgentPersonalityPanel agent={agent} />

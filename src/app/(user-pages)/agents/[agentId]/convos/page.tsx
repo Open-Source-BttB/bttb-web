@@ -47,7 +47,7 @@ export default async function AdminAgentConvosPage({ params }: Props) {
   const initialPath: FolderPathItem[] = [{ id: null, name: null }]
 
   return (
-    <div className="relative mx-auto w-full max-w-4xl bg-gray-50 dark:bg-gray-900">
+    <div className="relative mx-auto w-full max-w-4xl dark:bg-gray-900">
       {agent ? <AgentHeader agent={agent} agentId={agentId} current="convos" /> : null}
       <Suspense fallback={<ConversationListLoading />}>
         <ConversationList

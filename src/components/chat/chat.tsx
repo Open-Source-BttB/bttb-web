@@ -53,13 +53,14 @@ const ChatContent: React.FC<ChatProps> = ({
     canSpeakHintVisible,
   } = useConversationStore()
 
-  const [selectedMode, setSelectedMode] = useState<ChatMode | null>(() => {
-    const pref = user && getPreference<ChatMode>(user, 'chat_mode')
-    if (!pref) {
-      setTimeout(() => setIsModeModalOpen(true), 10)
-    }
-    return pref ?? null
-  })
+  // const [selectedMode, setSelectedMode] = useState<ChatMode | null>(() => {
+  //   const pref = user && getPreference<ChatMode>(user, 'chat_mode')
+  //   if (!pref) {
+  //     setTimeout(() => setIsModeModalOpen(true), 10)
+  //   }
+  //   return pref ?? null
+  // })
+  const [selectedMode, setSelectedMode] = useState<ChatMode | null>(ChatMode.XAiMode)
   const [isModeModalOpen, setIsModeModalOpen] = useState(false)
 
   const scrollToBottom = () => {

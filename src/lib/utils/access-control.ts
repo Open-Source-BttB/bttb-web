@@ -43,3 +43,18 @@ export function normalizeRole(role: string | undefined | null): UserRole {
 export function isAdminRole(role: UserRole | undefined | null): boolean {
   return hasMinRole(role, 'admin')
 }
+
+/**
+ * Check if the provided userId is the owner of the resource.
+ * Returns true if userId matches the ownerId.
+ *
+ * @param userId - ID of the current user
+ * @param ownerId - ID of the resource owner
+ */
+export function isOwner(
+  userId: string | number | undefined | null,
+  ownerId: string | number | undefined | null
+): boolean {
+  if (!userId || !ownerId) return false
+  return String(userId) === String(ownerId)
+}

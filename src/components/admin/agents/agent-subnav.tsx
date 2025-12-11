@@ -2,6 +2,7 @@
 
 import { Agent } from '@/components/chat/types'
 import { Listbox, ListboxOption } from '@/components/ui/catalyst/listbox'
+import { useAuth } from '@/hooks/use-auth'
 import { Settings } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
@@ -23,6 +24,7 @@ interface Props {
 export default function AgentSubnav({ agent, agentId, current, routes }: Props) {
   const router = useRouter()
   const [openSettings, setOpenSettings] = useState(false)
+  const { isOwnerOrHasMinRole } = useAuth()
 
   const options = useMemo<RouteItem[]>(() => {
     if (routes && routes.length) return routes
@@ -58,14 +60,16 @@ export default function AgentSubnav({ agent, agentId, current, routes }: Props) 
         </Listbox>
       </div>
 
-      <button
-        onClick={() => setOpenSettings(true)}
-        aria-label="Open agent settings"
-        className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:ring-2 focus:ring-slate-400 focus:outline-none sm:h-9 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-      >
-        <Settings className="h-4 w-4" />
-        <span className="hidden sm:inline">Settings</span>
-      </button>
+      {isOwnerOrHasMinRole(agent?.creator_id, 'super-admin') ? (
+        <button
+          onClick={() => setOpenSettings(true)}
+          aria-label="Open agent settings"
+          className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:ring-2 focus:ring-slate-400 focus:outline-none sm:h-9 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+        >
+          <Settings className="h-4 w-4" />
+          <span className="hidden sm:inline">Settings</span>
+        </button>
+      ) : null}
 
       {openSettings ? <AgentSettingsModal agent={agent} onClose={() => setOpenSettings(false)} /> : null}
     </div>

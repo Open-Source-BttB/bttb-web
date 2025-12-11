@@ -15,9 +15,9 @@ export default async function VerifyPage() {
     const user: User | null = await getUser()
     if (user) {
       if (!user.first_name && !user.last_name) {
-        redirect('/survey?alias=spiritual-checkup')
+        redirect('/complete-profile')
       }
-      redirect('/workout')
+      redirect('/agents')
     }
 
     throw new Error('User not found')

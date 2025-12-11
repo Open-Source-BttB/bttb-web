@@ -69,9 +69,10 @@ interface UserInfoFormProps {
   userInfoFields: UserInfoField[]
   user: User
   onNext: () => void
+  onSuccess?: (updatedUser: User) => void
 }
 
-function UserInfoForm({ userInfoFields, user, onNext }: UserInfoFormProps) {
+export function UserInfoForm({ userInfoFields, user, onNext, onSuccess }: UserInfoFormProps) {
   const [userInfo, setUserInfo] = useState<User>(user)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -83,7 +84,10 @@ function UserInfoForm({ userInfoFields, user, onNext }: UserInfoFormProps) {
         userInfo.age = Number(userInfo.age)
         try {
           setIsSubmitting(true)
-          await UserAPI.updateMyProfile(userInfo as UpdateProfileRequest)
+          const updated = await UserAPI.updateMyProfile(userInfo as UpdateProfileRequest)
+          if (updated) {
+            onSuccess?.(updated as User)
+          }
           onNext()
         } catch (error) {
           setError('Failed to update profile')

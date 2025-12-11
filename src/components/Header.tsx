@@ -23,6 +23,7 @@ import {
   ArrowRightEndOnRectangleIcon,
   Bars3Icon,
   ChatBubbleBottomCenterTextIcon,
+  ChevronRightIcon,
   CodeBracketIcon,
   Cog6ToothIcon,
   CogIcon,
@@ -146,35 +147,26 @@ export function Header() {
 
   const menuItems = [
     {
+      label: 'Stock Agents',
+      href: '/agents/stock',
+      icon: ChevronRightIcon,
+    },
+    {
+      label: 'Your Agents',
+      href: '/agents/yours',
+      icon: ChevronRightIcon,
+    },
+    {
+      label: 'Agent Marketplace',
+      href: '/agents/marketplace',
+      icon: ChevronRightIcon,
+    },
+    {
       label: 'My profile',
       href: '/my-profile',
       icon: UsersIcon,
     },
-    {
-      label: 'Survey',
-      href: '/survey/review?alias=spiritual-checkup',
-      icon: ShieldCheckIcon,
-    },
-    {
-      label: 'Workout',
-      href: '/workout',
-      icon: LightBulbIcon,
-    },
-    {
-      label: 'Your History',
-      href: '/conversations?agent_alias=librarian',
-      icon: ChatBubbleBottomCenterTextIcon,
-    },
-    ...(hasMinRole('admin')
-      ? [
-          {} as const,
-          {
-            label: 'Admin Settings',
-            href: '/admin',
-            icon: Cog6ToothIcon,
-          },
-        ]
-      : []),
+
     ...(hasMinRole('super-admin')
       ? [
           {
@@ -233,15 +225,7 @@ export function Header() {
     >
       <div className="relative flex grow basis-0 items-center">
         <Link href="/" className="flex items-center space-x-2">
-          <Image
-            src={logoIcon}
-            alt="bttb.ai logo"
-            width={(logoIcon as any).width}
-            height={(logoIcon as any).height}
-            className="h-8 w-auto"
-            priority
-          />
-          {/* <Text className="text-xl font-bold text-gray-900">bttb.ai</Text> */}
+          <span className="text-xl font-bold text-gray-900">RS.ai</span>
         </Link>
       </div>
 

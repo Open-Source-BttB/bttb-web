@@ -214,7 +214,14 @@ export default function XAiMode({
 
               <div className="relative flex flex-nowrap items-center gap-5">
                 {/* Connecting Ribbon Bar */}
-                <div className="absolute top-1/2 right-4 left-4 h-6 -translate-y-1/2 rounded-full bg-blue-50 dark:bg-blue-900/20" />
+                <div
+                  className={`absolute top-1/2 right-4 left-4 h-6 -translate-y-1/2 rounded-full ${
+                    conversationActive
+                      ? 'bg-gray-100 opacity-60 dark:bg-slate-800' // gray & disabled-like when active
+                      : 'bg-blue-50 dark:bg-blue-900/20'
+                  } `}
+                  aria-hidden="true"
+                />
 
                 <ReadToMeButton active={readToMeEnabled} disabled={readToMeDisabled} onClick={handleToggleReadToMe} />
 
@@ -262,13 +269,13 @@ function ConversationButton({ state, onClick }: { state: VoiceSessionState; onCl
 
   // Circular icon button - always visible
   const iconBase =
-    'flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-150'
+    'flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-1 ring-2 transition-all duration-200'
   const iconIdle =
-    'border-blue-500 bg-transparent text-blue-600 hover:bg-blue-50/50 dark:border-blue-400 dark:bg-transparent dark:text-blue-400 dark:hover:bg-blue-950/30'
+    'border-blue-500 ring-blue-400 bg-white text-blue-500 hover:bg-blue-50 dark:border-blue-400 dark:ring-blue-400 dark:bg-slate-900 dark:text-blue-400 dark:hover:bg-slate-800'
   const iconActive =
-    'border-blue-800 bg-blue-800 text-white hover:bg-blue-700 dark:border-blue-700 dark:bg-blue-700 dark:text-white dark:hover:bg-blue-600'
+    'border-blue-800 ring-blue-700 bg-blue-800 text-white hover:bg-blue-700 dark:border-blue-700 dark:ring-blue-600 dark:bg-blue-700 dark:text-white dark:hover:bg-blue-600'
   const iconDisabled =
-    'cursor-wait border-gray-300 bg-gray-50 text-gray-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-500'
+    'cursor-wait border-gray-300 ring-gray-400 bg-gray-50 text-gray-400 dark:border-gray-600 dark:ring-gray-600 dark:bg-gray-800 dark:text-gray-500'
 
   return (
     <button
@@ -287,13 +294,13 @@ function ConversationButton({ state, onClick }: { state: VoiceSessionState; onCl
 
 function ReadToMeButton({ active, disabled, onClick }: { active: boolean; disabled: boolean; onClick: () => void }) {
   const base =
-    'relative z-10 flex h-7 w-[70px] min-w-[70px] max-w-[70px] items-center justify-center rounded-full border-2 px-0 text-xs font-bold uppercase tracking-wider transition-colors duration-150'
+    'relative z-10 flex h-7 w-[70px] min-w-[70px] max-w-[70px] items-center justify-center rounded-full border-1 ring-2 px-0 text-xs font-semibold uppercase tracking-wider transition-all duration-200'
   const activeCls =
-    'border-blue-800 bg-blue-800 text-white hover:bg-blue-700 dark:border-blue-700 dark:bg-blue-700 dark:text-white dark:hover:bg-blue-600'
+    'border-blue-800 ring-blue-700 bg-blue-800 text-white hover:bg-blue-700 dark:border-blue-700 dark:ring-blue-600 dark:bg-blue-700 dark:text-white dark:hover:bg-blue-600'
   const idleCls =
-    'border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-900 dark:text-blue-400 dark:hover:bg-slate-800'
+    'border-blue-500 ring-blue-400 bg-white text-blue-500 hover:bg-blue-50 dark:border-blue-400 dark:ring-blue-400 dark:bg-slate-900 dark:text-blue-400 dark:hover:bg-slate-800'
   const disabledCls =
-    'cursor-not-allowed border-gray-300 bg-gray-50 text-gray-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-500'
+    'cursor-not-allowed border-gray-300 ring-gray-400 bg-gray-50 text-gray-400 dark:border-gray-600 dark:ring-gray-600 dark:bg-gray-800 dark:text-gray-500'
 
   return (
     <button
@@ -313,13 +320,13 @@ function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => v
   const disabled = state.disabled
 
   const base =
-    'relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200'
+    'relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-1 ring-2 transition-all duration-200'
   const idleCls =
-    'border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-900 dark:text-blue-400 dark:hover:bg-slate-800'
+    'border-blue-500 ring-blue-400 bg-white text-blue-500 hover:bg-blue-50 dark:border-blue-400 dark:ring-blue-400 dark:bg-slate-900 dark:text-blue-400 dark:hover:bg-slate-800'
   const activeCls =
-    'border-blue-800 bg-blue-800 text-white hover:bg-blue-700 dark:border-blue-700 dark:bg-blue-700 dark:text-white dark:hover:bg-blue-600'
+    'border-blue-800 ring-blue-700 bg-blue-800 text-white hover:bg-blue-700 dark:border-blue-700 dark:ring-blue-600 dark:bg-blue-700 dark:text-white dark:hover:bg-blue-600'
   const disabledCls =
-    'cursor-not-allowed border-gray-300 bg-gray-50 text-gray-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-500'
+    'cursor-not-allowed border-gray-300 ring-gray-400 bg-gray-50 text-gray-400 dark:border-gray-600 dark:ring-gray-600 dark:bg-gray-800 dark:text-gray-500'
 
   return (
     <button
@@ -338,11 +345,11 @@ function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => v
 
 function SendButton({ canSend }: { canSend: boolean }) {
   const base =
-    'relative z-10 flex h-7 shrink-0 items-center justify-center rounded-full border-2 px-5 text-xs font-bold uppercase tracking-wider transition-colors w-[70px] min-w-[70px] max-w-[70px]'
+    'relative z-10 flex h-7 shrink-0 items-center justify-center rounded-full border-1 ring-2 px-5 text-xs font-semibold uppercase tracking-wider transition-all duration-200 w-[70px] min-w-[70px] max-w-[70px]'
   const activeCls =
-    'border-blue-800 bg-blue-800 text-white hover:bg-blue-700 dark:border-blue-700 dark:bg-blue-700 dark:text-white dark:hover:bg-blue-600'
+    'border-blue-800 ring-blue-700 bg-blue-800 text-white hover:bg-blue-700 dark:border-blue-700 dark:ring-blue-600 dark:bg-blue-700 dark:text-white dark:hover:bg-blue-600'
   const disabledCls =
-    'cursor-not-allowed border-gray-300 bg-gray-50 text-gray-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-500'
+    'cursor-not-allowed border-gray-300 ring-gray-400 bg-gray-50 text-gray-400 dark:border-gray-600 dark:ring-gray-600 dark:bg-gray-800 dark:text-gray-500'
 
   return (
     <button
