@@ -1,6 +1,7 @@
 'use client'
 
 import { MessageItem } from '@/lib/assistant'
+import { formatDateTimeInCentralTime } from '@/lib/utils/date-time-utils'
 import { splitTextByYouTubeIds, type TextSegment } from '@/lib/utils/youtube-utils'
 import useConversationStore from '@/stores/useConversationStore'
 import { AlertTriangle, RotateCcw } from 'lucide-react'
@@ -38,15 +39,40 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
     return <div className="mb-1 text-xs text-gray-500 dark:text-gray-400">{`TTFB: ${formatted}`}</div>
   }
 
+  const renderTimestamp = () => {
+    if (!message.created_at) return null
+    const formatted = formatDateTimeInCentralTime(new Date(message.created_at), 'MM/dd · HH:mm:ss zzz')
+    return <div className="mb-1 text-xs text-gray-500 dark:text-gray-400">{formatted}</div>
+  }
+
   return (
     <div className="flex flex-col overflow-x-auto">
+      {/* Timestamp && TTFB */}
+
+
+
+
+
+
+
+      {role === 'user' ? (
+        <div className="mt-1 flex justify-end">{renderTimestamp()}</div>
+
+
+      ) : (
+        <div className="mt-1 flex justify-start">
+          {renderTtfb()}
+          {renderTimestamp()}
+        </div>
+      )}
+
       <div className={`flex ${role === 'user' ? 'justify-end' : 'justify-start'}`}>
         <div
           className={`${role === 'user' ? 'max-w-[80%]' : 'max-w-full md:max-w-[80%]'} ${
             role === 'user'
-              ? 'rounded-[20px] rounded-br-[5px] bg-indigo-500 px-6 text-white dark:bg-indigo-600'
+              ? 'rounded-[20px] rounded-br-[5px] bg-blue-500 px-6 py-3 text-white dark:bg-blue-500'
               : 'markdown-body rounded-[20px] rounded-bl-[5px] bg-white text-gray-900 dark:bg-zinc-900 dark:text-white'
-          } px-0 py-4 break-words md:px-6`}
+          } break-words`}
         >
           {role === 'user' ? (
             <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
@@ -54,7 +80,7 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
             </ReactMarkdown>
           ) : (
             <div className="flex flex-col">
-              <div className="w-full md:w-auto md:max-w-[80%]">{renderTtfb()}</div>
+
               <div className="markdown-body prose prose-sm max-w-none break-words dark:prose-invert">
                 {textSegments.map((segment, index) => {
                   if (segment.type === 'youtube' && segment.videoId) {
@@ -110,3 +136,4 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
 }
 
 export default Message
+

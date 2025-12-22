@@ -153,7 +153,7 @@ const ChatContent: React.FC<ChatProps> = ({
           }}
           renderItem={(item, index) => (
             <div
-              className={`container mx-auto max-w-4xl px-2 py-2 ${
+              className={`container mx-auto max-w-4xl px-3 py-2 ${
                 index === chatMessages.length - 1 && isLastItemAssistant && userInteractionRef.current
                   ? 'chat-window-height'
                   : ''
@@ -182,7 +182,7 @@ const ChatContent: React.FC<ChatProps> = ({
         />
 
         {/* Mode area */}
-        <div className="mx-auto mb-3 w-full max-w-4xl px-2">
+        <div className="mx-auto mb-3 w-full max-w-4xl px-3">
           {
             <ModeUI
               mode={selectedMode || DEFAULT_MODE}
@@ -222,3 +222,4 @@ const Chat: React.FC<ChatProps> = (props) => {
 }
 
 export default Chat
+

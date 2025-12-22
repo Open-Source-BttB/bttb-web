@@ -20,6 +20,8 @@ export interface MessageItem {
   error?: string
   // id given by model for the message
   item_id?: string
+  // timestamp when message was created
+  created_at?: string
 }
 
 export interface ReasoningItem {
@@ -636,3 +638,4 @@ export const processMessages = async () => {
 
   await ChatAPI.turnResponse(conversationId, chatInput, onMessage)
 }
+

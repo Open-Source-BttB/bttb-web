@@ -21,6 +21,27 @@ export interface UseSpeechToTextWSReturn {
   isReconnecting: boolean
 }
 
+/**
+ * Determines the best supported MIME type for MediaRecorder.
+ * Prioritizes WebM with Opus codec, falling back to MP4 for iOS/Safari.
+ */
+function getBestMimeType(): string | undefined {
+  if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+    return 'audio/webm;codecs=opus'
+  }
+  if (MediaRecorder.isTypeSupported('audio/webm')) {
+    return 'audio/webm'
+  }
+  if (MediaRecorder.isTypeSupported('audio/mp4')) {
+    return 'audio/mp4'
+  }
+  if (MediaRecorder.isTypeSupported('audio/mp3')) {
+    return 'audio/mp3'
+  }
+  // Let browser choose (fallback for iOS)
+  return undefined
+}
+
 export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSpeechToTextWSReturn {
   const { onTranscript, onError, onStatusChange } = options
 
@@ -60,16 +81,16 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
     }
 
     // Determine best supported MIME type
-    let mimeType = 'audio/webm;codecs=opus'
-    if (!MediaRecorder.isTypeSupported(mimeType)) {
-      mimeType = 'audio/webm'
-    }
-    if (!MediaRecorder.isTypeSupported(mimeType)) {
-      mimeType = 'audio/mp4'
-    }
+    const mimeType = getBestMimeType()
+    console.log('[useSpeechToTextWS] Using MIME type:', mimeType || 'browser default')
+
+
+
+
+
 
     // Create a new MediaRecorder with the same stream
-    const mediaRecorder = new MediaRecorder(mediaStreamRef.current, { mimeType })
+    const mediaRecorder = new MediaRecorder(mediaStreamRef.current, mimeType ? { mimeType } : undefined)
     mediaRecorderRef.current = mediaRecorder
 
     mediaRecorder.ondataavailable = (event) => {
@@ -140,15 +161,15 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
           mediaStreamRef.current = stream
 
           // Determine best supported MIME type
-          let mimeType = 'audio/webm;codecs=opus'
-          if (!MediaRecorder.isTypeSupported(mimeType)) {
-            mimeType = 'audio/webm'
-          }
-          if (!MediaRecorder.isTypeSupported(mimeType)) {
-            mimeType = 'audio/mp4'
-          }
+          const mimeType = getBestMimeType()
+          console.log('[useSpeechToTextWS] Using MIME type:', mimeType || 'browser default')
 
-          const mediaRecorder = new MediaRecorder(stream, { mimeType })
+          const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
+
+
+
+
+
           mediaRecorderRef.current = mediaRecorder
 
           mediaRecorder.ondataavailable = (event) => {
@@ -217,14 +238,28 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
       }
 
       ws.onerror = (wsError) => {
-        console.error('[useSpeechToTextWS] WebSocket error:', wsError)
-        setStatus('error')
-        setError('WebSocket connection error')
-        onError?.('WebSocket connection error')
+        console.warn('[useSpeechToTextWS] WebSocket error event (may be non-fatal on iOS):', wsError)
+        // On iOS/Safari, onerror can fire for non-fatal reasons
+        // Only treat as error if the connection is actually closed
+        // The onclose handler will handle cleanup
       }
 
-      ws.onclose = () => {
-        // Only stop if we weren't expecting a close (reconnecting handles its own state)
+      ws.onclose = (closeEvent) => {
+        console.log('[useSpeechToTextWS] WebSocket closed:', closeEvent.code, closeEvent.reason)
+
+        // Normal close codes that shouldn't show errors:
+        // 1000: Normal closure
+        // 1001: Going away (server/client navigating away)
+        // 1006: Abnormal closure (very common on mobile - network switches, backgrounding, etc.) -- fixed on backend to avoid this code
+        const normalCloseCodes = [1000, 1001]
+
+        if (!normalCloseCodes.includes(closeEvent.code)) {
+          // Only show error for actual problem codes (1011 = server error, 1015 = TLS failure, etc.)
+          setStatus('error')
+          setError(`Connection closed unexpectedly (code: ${closeEvent.code})`)
+          onError?.(`Connection closed unexpectedly (code: ${closeEvent.code})`)
+        }
+
         stopRecording()
       }
     } catch (err) {
@@ -252,3 +287,4 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
     isReconnecting: status === 'reconnecting',
   }
 }
+

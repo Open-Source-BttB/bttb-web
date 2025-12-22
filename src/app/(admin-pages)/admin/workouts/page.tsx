@@ -4,29 +4,54 @@ import { Card } from '@/components/ui'
 import { Workout, WorkoutPlan } from '@/components/workout/types'
 import WorkoutComponent from '@/components/workout/workout-component'
 import { WorkoutAPI } from '@/lib/api/workout.api'
-import { Button, Heading, Input, Text } from '@/ui-kit'
+import { DateTimeUtils } from '@/lib/utils/date-time-utils'
+import { Button, Heading, Input, Text, TextLink } from '@/ui-kit'
 import { ArrowLeftIcon } from '@heroicons/react/16/solid'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-function parseDay(day: string) {
-  return new Date(day.includes('T') ? day : day + 'T00:00:00')
+// Initialize Central Time utilities
+const ct = new DateTimeUtils('America/Chicago')
+
+// YouTube ID detection and URL helpers
+function isVideoId(id: string): boolean {
+  return /^[a-zA-Z0-9_-]{11}$/.test(id)
 }
 
-function formatDateLabel(day: string) {
-  const d = parseDay(day)
-  return d.toLocaleDateString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  })
+function isPlaylistId(id: string): boolean {
+  const playlistPrefixes = ['PL', 'FL', 'UU', 'OL', 'RD', 'LL']
+  return (
+    /^[A-Za-z0-9_-]{13,}$/.test(id) && (playlistPrefixes.some((prefix) => id.startsWith(prefix)) || id.length >= 20)
+  )
 }
 
-function toYmd(date: Date) {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
+function getYouTubeUrl(id: string): string {
+  if (isVideoId(id)) {
+    return `https://www.youtube.com/watch?v=${id}`
+  } else if (isPlaylistId(id)) {
+    return `https://www.youtube.com/playlist?list=${id}`
+  }
+  // Fallback: assume it's a playlist if it's not a valid video ID
+  return `https://www.youtube.com/playlist?list=${id}`
+}
+
+interface YouTubeIdDisplayProps {
+  previewPlan: WorkoutPlan | null
+}
+
+function YouTubeIdDisplay({ previewPlan }: YouTubeIdDisplayProps) {
+  const displayYtid = previewPlan?.playlist?.ytid || previewPlan?.playlist?.videos?.[0]?.ytid
+  if (!displayYtid) return null
+
+  const youtubeUrl = getYouTubeUrl(displayYtid)
+
+  return (
+    <div className="p-2 text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
+      <TextLink href={youtubeUrl} target="_blank" rel="noopener noreferrer">
+        {youtubeUrl}
+      </TextLink>
+    </div>
+  )
 }
 
 export default function AdminWorkoutsPage() {
@@ -53,7 +78,7 @@ export default function AdminWorkoutsPage() {
   const [isMdUp, setIsMdUp] = useState(false)
   const PAGE = 14
 
-  const todayYmd = useMemo(() => toYmd(new Date()), [])
+  const todayYmd = useMemo(() => ct.getToday(), [])
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)')
@@ -77,7 +102,7 @@ export default function AdminWorkoutsPage() {
         if (items.length === 0) break
         const normalizedPage = items.map((w) => ({
           ...w,
-          day: toYmd(parseDay(w.day)),
+          day: ct.toYmd(ct.parseDay(w.day)),
         }))
         const first = normalizedPage[0]?.day
         const last = normalizedPage[normalizedPage.length - 1]?.day
@@ -94,7 +119,7 @@ export default function AdminWorkoutsPage() {
       }
       if (!found) {
         const res = await WorkoutAPI.listWorkoutsPaged({ offset: 0, limit: PAGE, order: 'desc' })
-        windowItems = (res.items || []).map((w) => ({ ...w, day: toYmd(parseDay(w.day)) }))
+        windowItems = (res.items || []).map((w) => ({ ...w, day: ct.toYmd(ct.parseDay(w.day)) }))
         setStartOffset(0)
         setCanLoadNewer(false)
         setCanLoadOlder(res.total ? (res.items || []).length < res.total : (res.items || []).length === PAGE)
@@ -151,14 +176,14 @@ export default function AdminWorkoutsPage() {
     if (adding) return
     setAdding(true)
     try {
-      // compute next day after max(items.day, today)
-      const yesterday = new Date(todayYmd)
-      yesterday.setDate(yesterday.getDate() - 1)
-      const maxDay = items.reduce((max, it) => (it.day > max ? it.day : max), toYmd(yesterday))
-      const base = parseDay(maxDay)
-      const next = new Date(base)
-      next.setDate(base.getDate() + 1)
-      const nextDay = toYmd(next)
+      // compute next day after max(items.day, today) in Central Time
+      const yesterday = ct.addDays(todayYmd, -1)
+      const maxDay = items.reduce((max, it) => (it.day > max ? it.day : max), yesterday)
+      const nextDay = ct.addDays(maxDay, 1)
+
+
+
+
       await WorkoutAPI.assignWorkoutToDate(nextDay, { name: `Workout ${nextDay}` })
       await load()
       // New placeholder appears at the top (index 0) in desc-sorted list
@@ -178,9 +203,9 @@ export default function AdminWorkoutsPage() {
     }
   }
 
-  const isPast = (day: string) => toYmd(parseDay(day)) < todayYmd
-  const isToday = (day: string) => toYmd(parseDay(day)) === todayYmd
-  const isFuture = (day: string) => toYmd(parseDay(day)) >= todayYmd
+  const isPast = (day: string) => ct.isPast(day)
+  const isToday = (day: string) => ct.isToday(day)
+  const isFuture = (day: string) => ct.isFuture(day)
 
   const loadPreview = async (day: string) => {
     try {
@@ -221,7 +246,7 @@ export default function AdminWorkoutsPage() {
     try {
       const offset = startOffset + items.length
       const res = await WorkoutAPI.listWorkoutsPaged({ offset, limit: PAGE, order: 'desc' })
-      const more = (res.items || []).map((w) => ({ ...w, day: toYmd(parseDay(w.day)) }))
+      const more = (res.items || []).map((w) => ({ ...w, day: ct.toYmd(ct.parseDay(w.day)) }))
       if (more.length > 0) {
         const merged = [...items, ...more].filter((v, i, arr) => arr.findIndex((x) => x.id === v.id) === i)
         merged.sort((a, b) => (a.day > b.day ? -1 : a.day < b.day ? 1 : 0))
@@ -243,7 +268,7 @@ export default function AdminWorkoutsPage() {
         return
       }
       const res = await WorkoutAPI.listWorkoutsPaged({ offset: newOffset, limit: PAGE, order: 'desc' })
-      const more = (res.items || []).map((w) => ({ ...w, day: toYmd(parseDay(w.day)) }))
+      const more = (res.items || []).map((w) => ({ ...w, day: ct.toYmd(ct.parseDay(w.day)) }))
       const merged = [...more, ...items].filter((v, i, arr) => arr.findIndex((x) => x.id === v.id) === i)
       merged.sort((a, b) => (a.day > b.day ? -1 : a.day < b.day ? 1 : 0))
       setItems(merged)
@@ -333,7 +358,7 @@ export default function AdminWorkoutsPage() {
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
-                              <div className={`font-medium ${color}`}>{formatDateLabel(it.day)}</div>
+                              <div className={`font-medium ${color}`}>{ct.formatDate(it.day)}</div>
                               {it.playlist_id && (
                                 <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-medium text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
                                   Assigned
@@ -375,7 +400,7 @@ export default function AdminWorkoutsPage() {
               </div>
             )}
             {selectedDay && (
-              <div className={`${isFuture(selectedDay) ? 'space-y-4' : ''}`}>
+              <div className={`${isFuture(selectedDay) ? 'space-y-1' : ''}`}>
                 <div className={`${isFuture(selectedDay) ? 'px-4 pt-4' : ''}`}>
                   <div className="flex items-center gap-2">
                     {/* Back (mobile only) */}
@@ -399,9 +424,10 @@ export default function AdminWorkoutsPage() {
                       </>
                     )}
                   </div>
+                  <YouTubeIdDisplay previewPlan={previewPlan} />
                   {!previewPlan && (
                     <Text className="text-sm text-slate-500 md:hidden dark:text-slate-400">
-                      {formatDateLabel(selectedDay)}
+                      {ct.formatDate(selectedDay)}
                     </Text>
                   )}
                   {assignError && <Text className="text-sm text-red-600 dark:text-red-400">{assignError}</Text>}
@@ -516,3 +542,4 @@ function VirtualizedList<T>({
     </div>
   )
 }
+

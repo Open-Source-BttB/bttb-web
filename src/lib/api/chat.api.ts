@@ -31,6 +31,9 @@ interface IChatMessage {
   tool_calls: any[]
   metadata: any[]
   error?: string
+  created_at: string
+  updated_at: string
+  summarized: boolean
 }
 
 export interface RealtimeSessionParams {
@@ -82,6 +85,7 @@ export const ChatAPI = {
         role: message.role,
         content: [{ type: message.role === 'user' ? 'input_text' : 'output_text', text: message.content }],
         error: message.error,
+        created_at: message.created_at,
       }))
     } catch (error) {
       console.error('Error getting messages:', error)
@@ -322,3 +326,4 @@ export const ChatAPI = {
   //   }
   // },
 }
+
