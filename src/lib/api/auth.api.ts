@@ -61,9 +61,9 @@ export const AuthAPI = {
   getAuthState: cache(async (): Promise<AuthState> => {
     try {
       const user = await AuthAPI.getUser()
-      // const user = await new Promise<User>((resolve) => setTimeout(() => resolve(userData as User), 500))
 
-      console.log('user in getAuthState::: ', user)
+
+
 
       return {
         user,
@@ -142,3 +142,4 @@ export const AuthAPI = {
     }
   },
 }
+

@@ -326,7 +326,7 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
 
   return (
     <div className="relative mx-auto flex flex-col shadow-xl">
-      <div className="sticky top-0 z-20 flex flex-col bg-gradient-to-r from-orange-500 to-orange-400 text-white">
+      <div className="sticky top-0 z-20 flex flex-col bg-gradient-to-r from-[#D25E2A] to-[#D25E2A] text-white">
         <div className="h-[60px] max-h-[60px] min-h-[60px] px-6 py-4">
           <h4 className="overflow-hidden text-xl/8 font-bold text-ellipsis whitespace-nowrap text-white">
             {currentStep?.videoTitle ?? playlist?.title ?? ''}
@@ -428,3 +428,4 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
     </div>
   )
 }
+

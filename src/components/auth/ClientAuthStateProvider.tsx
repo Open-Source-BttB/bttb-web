@@ -14,7 +14,7 @@ export default function ClientAuthStateProvider({
   children: React.ReactNode
   authState: AuthState
 }) {
-  console.log('authStateFromServer in ClientAuthStateProvider::: ', authStateFromServer)
+
   const [unauthorized, setUnauthorized] = useState(authStateFromServer.unauthorized)
   const [user, setUser] = useState(authStateFromServer.user)
   const [isAuthenticated, setIsAuthenticated] = useState(authStateFromServer.isAuthenticated)
@@ -22,7 +22,7 @@ export default function ClientAuthStateProvider({
 
   // Define doSetUser with useCallback to maintain reference stability
   const doSetUser = useCallback((newUser: User | null) => {
-    console.log('doSetUser called with:', newUser)
+
     setUser(newUser)
     setIsAuthenticated(!!newUser)
     setIsAdmin(!!newUser?.role && hasMinRole(newUser.role, 'admin'))
@@ -62,3 +62,4 @@ export default function ClientAuthStateProvider({
     </>
   )
 }
+

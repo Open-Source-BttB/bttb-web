@@ -91,7 +91,7 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
           />
         </div>
 
-        {!isNew ? (
+        {!isNew && (
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2 rounded-lg border border-gray-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
               <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Visibility</p>
@@ -162,16 +162,16 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
               </div>
             </div>
           </div>
-        ) : null}
+        )}
 
-        {!isNew && isOwnerOrHasMinRole(agent?.creator_id, 'admin') ? (
+        {!isNew && isOwnerOrHasMinRole(agent?.creator_id, 'admin') && (
           <ModelSettings
             ref={settingsRef}
             agentId={agent?.id}
             aiModelConfig={agent!.ai_model_config}
             showActions={false}
           />
-        ) : null}
+        )}
 
         <div className="flex items-center justify-end gap-2 pt-2">
           <button

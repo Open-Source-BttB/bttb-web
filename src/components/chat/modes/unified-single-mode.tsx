@@ -120,7 +120,7 @@ export default function UnifiedSingleMode({
   )
 
   const handleToggleConversation = useCallback(() => {
-    console.log('handleToggleConversation', conversationState)
+
 
     if (conversationState === VoiceSessionState.Starting) return
 
@@ -370,3 +370,4 @@ function SendButton({ canSend }: { canSend: boolean }) {
     </button>
   )
 }
+

@@ -53,20 +53,20 @@ class ApiClient {
 
         // On server side, just pass through the error with detailed logging
         if (isServer) {
-          console.warn('ApiClient: Server side error:', {
-            status: error.response?.status,
-            url: originalRequest.url,
-            baseURL: originalRequest.baseURL,
-            error: error.message,
-            code: error.code,
-            fullConfig: {
-              method: originalRequest.method,
-              headers: originalRequest.headers,
-              withCredentials: originalRequest.withCredentials,
-              url: originalRequest.url,
-              baseURL: originalRequest.baseURL,
-            },
-          })
+          // console.warn('ApiClient: Server side error:', {
+          //   status: error.response?.status,
+          //   url: originalRequest.url,
+          //   baseURL: originalRequest.baseURL,
+          //   error: error.message,
+          //   code: error.code,
+          //   fullConfig: {
+          //     method: originalRequest.method,
+          //     headers: originalRequest.headers,
+          //     withCredentials: originalRequest.withCredentials,
+          //     url: originalRequest.url,
+          //     baseURL: originalRequest.baseURL,
+          //   },
+          // })
           return Promise.reject(error)
         }
 

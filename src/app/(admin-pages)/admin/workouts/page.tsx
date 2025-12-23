@@ -226,7 +226,7 @@ export default function AdminWorkoutsPage() {
     if (idx >= 0) {
       setLastSelectedIndex(idx)
       lastSelectedIndexRef.current = idx
-      console.log('lastSelectedIndexRef.current', lastSelectedIndexRef.current)
+
 
       setLastSelectedDay(day)
     }
