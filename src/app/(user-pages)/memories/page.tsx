@@ -13,7 +13,7 @@ interface Props {
   }
 }
 
-const PAGE_SIZE = 5
+const PAGE_SIZE = 30
 
 export default async function MemoriesPage({ searchParams }: Props) {
   const levelParam = searchParams?.level
