@@ -27,6 +27,25 @@ export const MemoryAPI = {
     return Array.isArray(response) ? response.map(mapMemory) : []
   },
 
+  searchMemories: async ({
+    query,
+    limit = 50,
+    offset = 0,
+  }: {
+    query: string
+    limit?: number
+    offset?: number
+  }): Promise<Memory[]> => {
+    const params: Record<string, string | number> = {
+      query,
+      limit,
+      offset,
+    }
+
+    const response = await api.get<any[]>('/memories/search', { params })
+    return Array.isArray(response) ? response.map(mapMemory) : []
+  },
+
   createMemory: async (payload: MemoryPayload): Promise<Memory> => {
     const response = await api.post<any>('/memories', {
       memory: payload.memory,
@@ -44,5 +63,14 @@ export const MemoryAPI = {
 
   deleteMemory: async (id: number): Promise<void> => {
     await api.delete(`/memories/${id}`)
+  },
+
+  deleteAllMemories: async (query?: MemoryQuery): Promise<void> => {
+    const params: Record<string, string | number | undefined> = {
+      level: query?.level || 'user',
+      agent_id: query?.agentId || undefined,
+      conversation_id: query?.conversationId || undefined,
+    }
+    await api.delete('/memories', { params })
   },
 }

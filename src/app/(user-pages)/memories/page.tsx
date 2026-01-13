@@ -75,13 +75,15 @@ export default async function MemoriesPage({ searchParams }: Props) {
   }
 
   return (
-    <div className="min-h-[calc(100vh-60px)] bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+    <div className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
       <div className="mx-auto w-full max-w-4xl px-4 py-8">
         <div className="mb-6">
           <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">Memories</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">Review, edit, create, or delete stored memories.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Memories are your personal notes, facts, or reminders - editable and deletable - that help the AI assist you
+            better in future conversations.
+          </p>
         </div>
-
         <MemoriesClient
           initialMemories={initialMemories}
           initialLevel={level}

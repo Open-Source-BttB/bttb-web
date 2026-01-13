@@ -14,6 +14,7 @@ interface MemoryListProps {
   isLoadingMore: boolean
   updatingId?: number | null
   deletingId?: number | null
+  emptyMessage?: string
 }
 
 export default function MemoryList({
@@ -25,6 +26,7 @@ export default function MemoryList({
   isLoadingMore,
   updatingId = null,
   deletingId = null,
+  emptyMessage = 'No memories yet. Create one to get started.',
 }: MemoryListProps) {
   const sentinelRef = useRef<HTMLDivElement | null>(null)
 
@@ -49,14 +51,14 @@ export default function MemoryList({
   if (!memories.length) {
     return (
       <div className="rounded-lg border border-gray-200 bg-slate-50 p-6 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-        No memories yet. Create one to get started.
+        {emptyMessage}
       </div>
     )
   }
 
   return (
-    <div className="space-y-3">
-      {memories.map((memory, index) => (
+    <div className="space-y-0">
+      {memories.map((memory) => (
         <MemoryCard
           key={memory.id}
           memory={memory}
@@ -64,11 +66,10 @@ export default function MemoryList({
           onDelete={onDelete}
           isUpdating={updatingId === memory.id}
           isDeleting={deletingId === memory.id}
-          displayIndex={index + 1}
         />
       ))}
 
-      {hasMore ? (
+      {hasMore && (
         <div ref={sentinelRef} className="flex items-center justify-center py-3 text-slate-500 dark:text-slate-400">
           {isLoadingMore ? (
             <span className="inline-flex items-center gap-2 text-sm">
@@ -79,8 +80,6 @@ export default function MemoryList({
             <span className="text-sm">Scroll to load more</span>
           )}
         </div>
-      ) : (
-        <div className="py-3 text-center text-sm text-slate-500 dark:text-slate-400">No more memories</div>
       )}
     </div>
   )
