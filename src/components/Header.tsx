@@ -166,11 +166,11 @@ export function Header() {
       href: '/my-profile',
       icon: UsersIcon,
     },
-    {
-      label: 'Memories',
-      href: '/memories',
-      icon: CursorArrowRaysIcon,
-    },
+    // {
+    //   label: 'Memories',
+    //   href: '/memories',
+    //   icon: CursorArrowRaysIcon,
+    // },
 
     ...(hasMinRole('super-admin')
       ? [
