@@ -27,6 +27,7 @@ import {
   CodeBracketIcon,
   Cog6ToothIcon,
   CogIcon,
+  CursorArrowRaysIcon,
   LightBulbIcon,
   ShieldCheckIcon,
   ShieldExclamationIcon,
@@ -34,7 +35,6 @@ import {
 } from '@heroicons/react/16/solid'
 import clsx from 'clsx'
 import { useTheme } from 'next-themes'
-import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -165,6 +165,11 @@ export function Header() {
       label: 'My profile',
       href: '/my-profile',
       icon: UsersIcon,
+    },
+    {
+      label: 'Memories',
+      href: '/memories',
+      icon: CursorArrowRaysIcon,
     },
 
     ...(hasMinRole('super-admin')
