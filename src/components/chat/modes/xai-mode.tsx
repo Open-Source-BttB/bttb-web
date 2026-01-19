@@ -229,6 +229,7 @@ export default function XAiMode({
                   state={micVisualState}
                   onClick={() => {
                     if (voiceSessionActive) return
+                    if (micStatus === 'connecting' || micStatus === 'connected') return
                     setMicError(null)
                     toggleRecording()
                   }}
@@ -317,7 +318,8 @@ function ReadToMeButton({ active, disabled, onClick }: { active: boolean; disabl
 
 function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => void }) {
   const isRecording = state.status === 'recording' || state.status === 'reconnecting'
-  const disabled = state.disabled
+  const isPending = state.status === 'connecting' || state.status === 'connected'
+  const isDisabled = state.disabled
 
   const base =
     'relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-1 ring-2 transition-all duration-200'
@@ -325,6 +327,8 @@ function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => v
     'border-blue-500 ring-blue-400 bg-white text-blue-500 hover:bg-blue-50 dark:border-blue-400 dark:ring-blue-400 dark:bg-slate-900 dark:text-blue-400 dark:hover:bg-slate-800'
   const activeCls =
     'border-blue-800 ring-blue-700 bg-blue-800 text-white hover:bg-blue-700 dark:border-blue-700 dark:ring-blue-600 dark:bg-blue-700 dark:text-white dark:hover:bg-blue-600'
+  const pendingCls =
+    'cursor-wait border-blue-400 ring-blue-300 bg-blue-50 text-blue-500 dark:border-blue-500 dark:ring-blue-500 dark:bg-slate-800 dark:text-blue-400'
   const disabledCls =
     'cursor-not-allowed border-gray-300 ring-gray-400 bg-gray-50 text-gray-400 dark:border-gray-600 dark:ring-gray-600 dark:bg-gray-800 dark:text-gray-500'
 
@@ -332,13 +336,28 @@ function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => v
     <button
       type="button"
       onClick={onClick}
-      disabled={disabled}
-      className={`${base} ${disabled ? disabledCls : isRecording ? activeCls : idleCls}`}
+      disabled={isDisabled || isPending}
+      aria-busy={isPending}
+      className={`${base} ${
+        isDisabled ? disabledCls : isPending ? pendingCls : isRecording ? activeCls : idleCls
+      }`}
       aria-label={
-        disabled ? 'Microphone disabled' : isRecording ? 'Recording - click to stop' : 'Click to start recording'
+        isDisabled
+          ? 'Microphone disabled'
+          : isPending
+            ? 'Microphone permission pending'
+            : isRecording
+              ? 'Recording - click to stop'
+              : 'Click to start recording'
       }
     >
-      <MicrophoneIcon className="h-6 w-6" />
+      {isPending && (
+        <span
+          className="absolute h-11 w-11 animate-spin rounded-full border-2 border-blue-500 border-t-transparent dark:border-blue-300 dark:border-t-transparent"
+          aria-hidden="true"
+        />
+      )}
+      <MicrophoneIcon className={`h-6 w-6 ${isPending ? 'opacity-70' : ''}`} />
     </button>
   )
 }
