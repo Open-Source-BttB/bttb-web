@@ -17,6 +17,8 @@ export interface User {
   created_at?: string
   updated_at?: string
   role?: UserRoleType
+  plevel?: number | null
+  plevel_computed_at?: string | null
   preferences?: UserPreference[]
 }
 

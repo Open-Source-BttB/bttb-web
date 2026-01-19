@@ -24,6 +24,8 @@ export default function ProfileForm({ user }: ProfileFormProps) {
 
   const userRole = normalizeRole(user.role)
   const shouldShowRoleBadge = userRole !== DEFAULT_ROLE
+  const plevel = user.plevel ?? null
+  const plevelComputedAt = user.plevel_computed_at ? new Date(user.plevel_computed_at).toLocaleString() : null
 
   const sexOptions = useMemo(
     () => [
@@ -71,13 +73,18 @@ export default function ProfileForm({ user }: ProfileFormProps) {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/5">
         <div className="mb-6">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Heading level={2} className="text-lg font-semibold">
               Personal information
             </Heading>
             {shouldShowRoleBadge && (
               <Badge color="indigo" className="capitalize">
                 {userRole.replace('-', ' ')}
+              </Badge>
+            )}
+            {plevel !== null && (
+              <Badge color="brand" className="flex items-center gap-1">
+                {plevel}
               </Badge>
             )}
           </div>

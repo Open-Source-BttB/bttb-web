@@ -25,13 +25,20 @@ type DateType = (typeof dateTypes)[number]
 export const Input = forwardRef(function Input(
   {
     className,
+    focusColor = 'blue',
     ...props
   }: {
     className?: string
+    focusColor?: 'blue' | 'brand'
     type?: 'email' | 'number' | 'password' | 'search' | 'tel' | 'text' | 'url' | DateType
   } & Omit<Headless.InputProps, 'as' | 'className'>,
   ref: React.ForwardedRef<HTMLInputElement>
 ) {
+  const focusRing =
+    focusColor === 'brand'
+      ? 'sm:focus-within:after:ring-2 sm:focus-within:after:ring-brand-500'
+      : 'sm:focus-within:after:ring-2 sm:focus-within:after:ring-blue-500'
+
   return (
     <span
       data-slot="control"
@@ -44,7 +51,8 @@ export const Input = forwardRef(function Input(
         // Background color is moved to control and shadow is removed in dark mode so hide `before` pseudo
         'dark:before:hidden',
         // Focus ring
-        'after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:ring-transparent after:ring-inset sm:focus-within:after:ring-2 sm:focus-within:after:ring-blue-500',
+        'after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:ring-transparent after:ring-inset',
+        focusRing,
         // Disabled state
         'has-data-disabled:opacity-50 has-data-disabled:before:bg-zinc-950/5 has-data-disabled:before:shadow-none',
       ])}
