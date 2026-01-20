@@ -365,11 +365,14 @@ function MicButton({
 	const isActive =
 		state.status === 'recording' ||
 		state.status === 'reconnecting' ||
+		state.status === 'restarting' ||
 		state.status === 'connected' ||
 		state.status === 'connecting'
 	const isRecording =
-		state.status === 'recording' ||
-		state.status === 'reconnecting'
+		state.status === 'recording'
+	const isReconnecting =
+		state.status === 'reconnecting' ||
+		state.status === 'restarting'
 	const disabled =
 		state.disabled ||
 		state.status === 'connecting' ||
@@ -390,9 +393,11 @@ function MicButton({
 			aria-label={
 				disabled
 					? 'Microphone disabled'
-					: isRecording
-						? 'Recording - click to stop'
-						: 'Click to start recording'
+					: isReconnecting
+						? 'Microphone reconnecting'
+						: isRecording
+							? 'Recording - click to stop'
+							: 'Click to start recording'
 			}
 		>
 			{isRecording && (
@@ -400,6 +405,9 @@ function MicButton({
 			)}
 			{isRecording && (
 				<span className="absolute inset-[-4px] rounded-full bg-indigo-500/40" />
+			)}
+			{isReconnecting && (
+				<span className="absolute inset-[-2px] animate-spin rounded-full border-2 border-amber-400 border-t-transparent dark:border-amber-300" />
 			)}
 			<span className="relative z-10">
 				<svg

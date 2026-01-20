@@ -323,7 +323,8 @@ function ReadToMeButton({ active, disabled, onClick }: { active: boolean; disabl
 }
 
 function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => void }) {
-  const isRecording = state.status === 'recording' || state.status === 'reconnecting'
+  const isRecording = state.status === 'recording'
+  const isReconnecting = state.status === 'reconnecting' || state.status === 'restarting'
   const disabled = state.disabled
 
   const base =
@@ -338,15 +339,24 @@ function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => v
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`${base} ${disabled ? disabledCls : isRecording ? activeCls : idleCls}`}
+      className={`${base} ${disabled ? disabledCls : isReconnecting ? activeCls : isRecording ? activeCls : idleCls}`}
       aria-label={
-        disabled ? 'Microphone disabled' : isRecording ? 'Recording - click to stop' : 'Click to start recording'
+        disabled
+          ? 'Microphone disabled'
+          : isReconnecting
+            ? 'Microphone reconnecting'
+            : isRecording
+              ? 'Recording - click to stop'
+              : 'Click to start recording'
       }
     >
-      {isRecording && (
+      {(isRecording || isReconnecting) && (
         <span className="absolute inset-0 rounded-full border border-indigo-200 bg-indigo-400/20 blur-[1px] dark:border-indigo-400/60 dark:bg-indigo-500/25" />
       )}
       {isRecording && <span className="absolute inset-[-6px] animate-ping rounded-full bg-indigo-400/20 blur-sm" />}
+      {isReconnecting && (
+        <span className="absolute inset-[-4px] animate-spin rounded-full border-2 border-amber-400 border-t-transparent dark:border-amber-300" />
+      )}
       <MicrophoneIcon className="h-7 w-7" />
     </button>
   )

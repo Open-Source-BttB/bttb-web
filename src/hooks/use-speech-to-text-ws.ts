@@ -3,7 +3,14 @@
 import { config } from '@/config/environment'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export type STTConnectionStatus = 'idle' | 'connecting' | 'connected' | 'recording' | 'reconnecting' | 'error'
+export type STTConnectionStatus =
+  | 'idle'
+  | 'connecting'
+  | 'connected'
+  | 'recording'
+  | 'reconnecting'
+  | 'restarting'
+  | 'error'
 
 export interface UseSpeechToTextWSOptions {
   onTranscript?: (text: string, isFinal: boolean, stability?: number) => void
@@ -52,6 +59,7 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
   const wsRef = useRef<WebSocket | null>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const mediaStreamRef = useRef<MediaStream | null>(null)
+  const restartTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Build WebSocket URL from API config
   const wsUrl = useRef<string>('')
@@ -73,6 +81,12 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
       return
     }
 
+    if (restartTimeoutRef.current) {
+      clearTimeout(restartTimeoutRef.current)
+      restartTimeoutRef.current = null
+    }
+
+    setStatus('restarting')
     console.log('[useSpeechToTextWS] Restarting MediaRecorder to send fresh headers...')
 
     // Stop the current recorder if running
@@ -101,10 +115,19 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
 
     // Start with fresh headers
     mediaRecorder.start(100)
+    restartTimeoutRef.current = setTimeout(() => {
+      setStatus('recording')
+      restartTimeoutRef.current = null
+    }, 400)
     console.log('[useSpeechToTextWS] MediaRecorder restarted with fresh headers')
   }, [])
 
   const stopRecording = useCallback(() => {
+    if (restartTimeoutRef.current) {
+      clearTimeout(restartTimeoutRef.current)
+      restartTimeoutRef.current = null
+    }
+
     // Stop media recorder
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       mediaRecorderRef.current.stop()
@@ -201,7 +224,16 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
               console.log('[useSpeechToTextWS] Server ready')
               setStreamCount((c) => c + 1)
               // If we were reconnecting, go back to recording status
-              setStatus((prev) => (prev === 'reconnecting' ? 'recording' : prev))
+              setStatus((prev) => {
+                if (prev === 'reconnecting' || prev === 'restarting') {
+                  if (restartTimeoutRef.current) {
+                    clearTimeout(restartTimeoutRef.current)
+                    restartTimeoutRef.current = null
+                  }
+                  return 'recording'
+                }
+                return prev
+              })
               break
             case 'transcript':
             case 'final':
@@ -209,7 +241,16 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
                 onTranscript?.(msg.data.text, msg.event === 'final', msg.data.stability)
               }
               // Ensure we're showing recording status when receiving transcripts
-              setStatus((prev) => (prev === 'reconnecting' ? 'recording' : prev))
+              setStatus((prev) => {
+                if (prev === 'reconnecting' || prev === 'restarting') {
+                  if (restartTimeoutRef.current) {
+                    clearTimeout(restartTimeoutRef.current)
+                    restartTimeoutRef.current = null
+                  }
+                  return 'recording'
+                }
+                return prev
+              })
               break
             case 'stream_ended':
               // Google stream closed, backend is reconnecting
@@ -283,8 +324,8 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
     streamCount,
     startRecording,
     stopRecording,
-    isRecording: status === 'recording' || status === 'reconnecting',
-    isReconnecting: status === 'reconnecting',
+    isRecording: status === 'recording' || status === 'reconnecting' || status === 'restarting',
+    isReconnecting: status === 'reconnecting' || status === 'restarting',
   }
 }
 

@@ -18,7 +18,7 @@ export interface STTButtonWSProps {
  */
 export default function STTButtonWS({ status, onClick, disabled, className = '' }: STTButtonWSProps) {
   const isRecording = status === 'recording'
-  const isReconnecting = status === 'reconnecting'
+  const isReconnecting = status === 'reconnecting' || status === 'restarting'
   const isConnecting = status === 'connecting' || status === 'connected'
   const isActive = isRecording || isReconnecting || isConnecting
 

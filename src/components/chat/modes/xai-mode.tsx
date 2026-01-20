@@ -317,7 +317,8 @@ function ReadToMeButton({ active, disabled, onClick }: { active: boolean; disabl
 }
 
 function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => void }) {
-  const isRecording = state.status === 'recording' || state.status === 'reconnecting'
+  const isRecording = state.status === 'recording'
+  const isReconnecting = state.status === 'reconnecting' || state.status === 'restarting'
   const isPending = state.status === 'connecting' || state.status === 'connected'
   const isDisabled = state.disabled
 
@@ -327,6 +328,8 @@ function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => v
     'border-blue-500 ring-blue-400 bg-white text-blue-500 hover:bg-blue-50 dark:border-blue-400 dark:ring-blue-400 dark:bg-slate-900 dark:text-blue-400 dark:hover:bg-slate-800'
   const activeCls =
     'border-blue-800 ring-blue-700 bg-blue-800 text-white hover:bg-blue-700 dark:border-blue-700 dark:ring-blue-600 dark:bg-blue-700 dark:text-white dark:hover:bg-blue-600'
+  const reconnectingCls =
+    'border-amber-500 ring-amber-400 bg-amber-50 text-amber-600 dark:border-amber-400 dark:ring-amber-400 dark:bg-slate-800 dark:text-amber-300'
   const pendingCls =
     'cursor-wait border-blue-400 ring-blue-300 bg-blue-50 text-blue-500 dark:border-blue-500 dark:ring-blue-500 dark:bg-slate-800 dark:text-blue-400'
   const disabledCls =
@@ -339,21 +342,37 @@ function MicButton({ state, onClick }: { state: MicVisualState; onClick: () => v
       disabled={isDisabled || isPending}
       aria-busy={isPending}
       className={`${base} ${
-        isDisabled ? disabledCls : isPending ? pendingCls : isRecording ? activeCls : idleCls
+        isDisabled
+          ? disabledCls
+          : isPending
+            ? pendingCls
+            : isReconnecting
+              ? reconnectingCls
+              : isRecording
+                ? activeCls
+                : idleCls
       }`}
       aria-label={
         isDisabled
           ? 'Microphone disabled'
           : isPending
             ? 'Microphone permission pending'
-            : isRecording
-              ? 'Recording - click to stop'
-              : 'Click to start recording'
+            : isReconnecting
+              ? 'Microphone reconnecting'
+              : isRecording
+                ? 'Recording - click to stop'
+                : 'Click to start recording'
       }
     >
       {isPending && (
         <span
           className="absolute h-11 w-11 animate-spin rounded-full border-2 border-blue-500 border-t-transparent dark:border-blue-300 dark:border-t-transparent"
+          aria-hidden="true"
+        />
+      )}
+      {isReconnecting && (
+        <span
+          className="absolute h-11 w-11 animate-spin rounded-full border-2 border-amber-500 border-t-transparent dark:border-amber-300 dark:border-t-transparent"
           aria-hidden="true"
         />
       )}
