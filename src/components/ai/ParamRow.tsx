@@ -25,24 +25,34 @@ export default function ParamRow({
   onToggleActive,
   onChangeValue,
 }: ParamRowProps) {
+  const isReadonly = Boolean(definition.readonly)
+  const isActive = isReadonly ? true : active
+
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1">
           <CheckboxField>
             <Checkbox
-              checked={active}
+              checked={isActive}
+              disabled={isReadonly}
               onChange={(checked: boolean) => onToggleActive(checked, definition.default as any)}
             />
-            <Label className={active ? 'font-medium' : ''}>{name}</Label>
+            <Label className={isActive ? 'font-medium' : ''}>{name}</Label>
           </CheckboxField>
           <div className="py-1 text-xs text-slate-500 dark:text-slate-400">{definition.description}</div>
         </div>
       </div>
 
-      {active && (
+      {isActive && (
         <div className="mt-3">
-          <ParamField name={name} definition={definition} value={value} onChange={onChangeValue} disabled={!active} />
+          <ParamField
+            name={name}
+            definition={definition}
+            value={value}
+            onChange={onChangeValue}
+            disabled={!isActive || isReadonly}
+          />
         </div>
       )}
 

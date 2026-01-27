@@ -1,10 +1,12 @@
-export type ParamType = 'number' | 'bool' | 'enum' | 'range'
+export type ParamType = 'number' | 'enum' | 'range' | 'boolean' | 'bool'
 
 export interface ProviderParamDefinition {
   // Mirrors API with optional constraints
   type: ParamType
   default?: any
   description?: string
+  readonly?: boolean
+  depends_on?: string[]
   min?: number
   max?: number
   step?: number
@@ -28,6 +30,7 @@ export interface AIModel {
   model_id: string
   description?: string
   config_params: string[]
+  override_parameters?: Record<string, Partial<ProviderParamDefinition>>
   is_active: boolean
   is_enabled: boolean
   provider_name?: string

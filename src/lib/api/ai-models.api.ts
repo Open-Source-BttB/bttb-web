@@ -3,9 +3,11 @@ import { api } from './api'
 
 export interface ProviderParamDefinition {
   // Generic definition that can support number, bool, enum, and range (via min/max/step)
-  type: 'number' | 'bool' | 'enum' | 'range'
+  type: 'number' | 'boolean' | 'bool' | 'enum' | 'range'
   default?: any
   description?: string
+  readonly?: boolean
+  depends_on?: string[]
   min?: number
   max?: number
   step?: number
@@ -27,6 +29,7 @@ export interface AIModel {
   model_id: string
   description?: string
   config_params: string[]
+  override_parameters?: Record<string, Partial<ProviderParamDefinition>>
   is_active: boolean
   is_enabled: boolean
   provider_name?: string
@@ -38,6 +41,7 @@ export const AIModelsAPI = {
   getModels: async (): Promise<AIModel[]> => {
     try {
       const data = await api.get<AIModel[]>('/ai/models')
+      console.log('getModels data', data)
       return Array.isArray(data) ? data : []
     } catch (error) {
       console.error('Error getting models:', error)
@@ -48,6 +52,7 @@ export const AIModelsAPI = {
   getProviders: async (): Promise<AIProvider[]> => {
     try {
       const data = await api.get<AIProvider[]>('/ai/providers')
+      console.log('getProviders data', data)
       return Array.isArray(data) ? data : []
     } catch (error) {
       console.error('Error getting providers:', error)

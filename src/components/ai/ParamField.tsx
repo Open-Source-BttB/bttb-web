@@ -17,7 +17,7 @@ interface ParamFieldProps<T = any> {
 export default function ParamField({ name, definition, value, onChange, disabled }: ParamFieldProps) {
   const { type, min, max, step, options } = definition
 
-  if (type === 'bool') {
+  if (type === 'boolean' || type === 'bool') {
     return (
       <Field>
         <Label className="text-slate-700 dark:text-slate-300">{name}</Label>

@@ -122,10 +122,11 @@ export const YOUTUBE_PLAYER_STATE = {
 // - Markdown bold: "**YouTube ID:** lTXDDTNLBoo" or "__YouTube ID:__ lTXDDTNLBoo"
 // - Markdown italic: "*YouTube ID:* lTXDDTNLBoo" or "_YouTube ID:_ lTXDDTNLBoo"
 // - In lists: "- **YouTube ID:** lTXDDTNLBoo" or "* **YouTube ID:** lTXDDTNLBoo" or "1. **YouTube ID:** lTXDDTNLBoo"
+// - Duplicate label: "* **YouTube ID:** YouTube ID: lTXDDTNLBoo"
 // The pattern matches optional list markers (-, *, +, or numbered) followed by optional markdown formatting
 // When in a list, captures the entire list item line (including marker) for removal
 export const YOUTUBE_ID_PATTERN =
-  /(?:^|\n)?\s*(?:[-*+]|\d+\.)?\s*(?:\*\*|__|\*|_)?YouTube ID:(?:\*\*|__|\*|_)?\s*([a-zA-Z0-9_-]{11})\b\s*(?:\n|$)/
+  /(?:^|\n)?\s*(?:[-*+]|\d+\.)?\s*(?:\*\*|__|\*|_)?YouTube ID:(?:\*\*|__|\*|_)?\s*(?:YouTube ID:\s*)?([a-zA-Z0-9_-]{11})\b\s*(?:\n|$)/
 
 // i want to create a youtube id pattern that matches a youtube url like this: https://www.youtube.com/watch?v=lTXDDTNLBoo
 // export const YOUTUBE_ID_PATTERN =

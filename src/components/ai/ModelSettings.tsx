@@ -9,7 +9,7 @@ import clsx from 'clsx'
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import ModelSelect from './ModelSelect'
 import ParamRow from './ParamRow'
-import type { AIModel, AIModelConfig, AIProvider } from './types'
+import type { AIModel, AIModelConfig, AIProvider, ProviderParamDefinition } from './types'
 
 interface ModelSettingsProps {
   agentId?: string
@@ -103,10 +103,66 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
     [providers, selectedModel?.ai_provider_id]
   )
 
+  const effectiveProviderParams = useMemo(() => {
+    if (!provider) return {} as Record<string, ProviderParamDefinition>
+    const overrides = selectedModel?.override_parameters || {}
+    const next: Record<string, ProviderParamDefinition> = { ...provider.parameters }
+    for (const [key, override] of Object.entries(overrides)) {
+      if (next[key]) {
+        next[key] = { ...next[key], ...override }
+      } else if (override?.type) {
+        next[key] = override as ProviderParamDefinition
+      }
+    }
+    return next
+  }, [provider, selectedModel?.override_parameters])
+
+  const isParamDependencyMet = useCallback(
+    (param: string) => {
+      const def = effectiveProviderParams[param]
+      if (!def?.depends_on?.length) return true
+      return def.depends_on.every((dep) => {
+        const depState = paramsState[dep]
+        if (!depState?.active) return false
+        const depDef = effectiveProviderParams[dep]
+        const value = depState?.value ?? depDef?.default
+        return Boolean(value)
+      })
+    },
+    [effectiveProviderParams, paramsState]
+  )
+
   const visibleParams = useMemo(() => {
-    if (!selectedModel || !provider) return [] as string[]
-    return (selectedModel.config_params || []).filter((p) => !!provider.parameters[p])
-  }, [selectedModel, provider])
+    if (!selectedModel) return [] as string[]
+    return (selectedModel.config_params || []).filter(
+      (p) => !!effectiveProviderParams[p] && isParamDependencyMet(p)
+    )
+  }, [selectedModel, effectiveProviderParams, isParamDependencyMet])
+
+  const readonlyParams = useMemo(() => {
+    if (!selectedModel) return [] as string[]
+    return (selectedModel.config_params || []).filter((param) => Boolean(effectiveProviderParams[param]?.readonly))
+  }, [selectedModel, effectiveProviderParams])
+
+  useEffect(() => {
+    if (readonlyParams.length === 0) return
+    setParamsState((prev) => {
+      let hasChanges = false
+      const next = { ...prev }
+      for (const param of readonlyParams) {
+        const def = effectiveProviderParams[param]
+        if (!def) continue
+        const current = next[param]
+        const nextValue = current?.value ?? def.default
+        const nextActive = true
+        if (!current || current.active !== nextActive || current.value !== nextValue) {
+          next[param] = { active: nextActive, value: nextValue }
+          hasChanges = true
+        }
+      }
+      return hasChanges ? next : prev
+    })
+  }, [readonlyParams, effectiveProviderParams])
 
   function setParamActive(param: string, active: boolean, seedDefault: any) {
     setParamsState((prev) => {
@@ -160,10 +216,20 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
     setSaving(true)
     setError(null)
     try {
-      // Only include active overrides
+      // Include active overrides and readonly parameters (when dependencies are met)
       const parameters: Record<string, any> = {}
       for (const [key, state] of Object.entries(paramsState)) {
-        if (state?.active) parameters[key] = state.value
+        const def = effectiveProviderParams[key]
+        if (!isParamDependencyMet(key)) continue
+        if (state?.active || def?.readonly) {
+          parameters[key] = state?.value ?? def?.default
+        }
+      }
+      for (const key of Object.keys(effectiveProviderParams)) {
+        const def = effectiveProviderParams[key]
+        if (def?.readonly && !(key in parameters) && isParamDependencyMet(key)) {
+          parameters[key] = def.default
+        }
       }
 
       if (aiModelConfig?.id && !usePlatformDefault) {
@@ -286,7 +352,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
           {showParams && (
             <div id="model-params-section" className="mt-4 space-y-4 transition-all duration-200">
               {visibleParams.map((param) => {
-                const def = provider.parameters[param]
+                const def = effectiveProviderParams[param]
                 const state = paramsState[param]
                 return (
                   <ParamRow
