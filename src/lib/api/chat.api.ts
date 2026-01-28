@@ -1,5 +1,6 @@
 import { ChatMessage, RealtimeSessionResponse } from '@/components/chat/types'
 // import { createDummyChatMessage, createDummySpeechToTextResponse, createDummySystemPrompt } from '@/data/chat'
+import { stripYouTubeIdsForSpeech } from '@/lib/utils/youtube-utils'
 import { ChatInput, Item } from '../assistant'
 import { api, SSEData } from './api'
 
@@ -273,6 +274,7 @@ export const ChatAPI = {
     whispering?: boolean
   }): Promise<Blob> => {
     try {
+      const sanitizedText = stripYouTubeIdsForSpeech(data.text)
       const payload = {
         // voice: 'alloy',
         format: 'wav',
@@ -284,6 +286,7 @@ export const ChatAPI = {
         tone: 'conversational',
         whispering: false,
         ...data,
+        text: sanitizedText,
       }
       const accept = payload.format === 'mp3' ? 'audio/mpeg' : 'audio/wav'
       const arrayBuffer = await api.post<ArrayBuffer>('/audio/tts/stream', payload, {
@@ -326,4 +329,3 @@ export const ChatAPI = {
   //   }
   // },
 }
-

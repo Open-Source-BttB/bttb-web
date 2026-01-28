@@ -128,6 +128,9 @@ export const YOUTUBE_PLAYER_STATE = {
 export const YOUTUBE_ID_PATTERN =
   /(?:^|\n)?\s*(?:[-*+]|\d+\.)?\s*(?:\*\*|__|\*|_)?YouTube ID:(?:\*\*|__|\*|_)?\s*(?:YouTube ID:\s*)?([a-zA-Z0-9_-]{11})\b\s*(?:\n|$)/
 
+export const YOUTUBE_ID_INLINE_PATTERN =
+  /(?:\*\*|__|\*|_)?YouTube ID:(?:\*\*|__|\*|_)?\s*(?:YouTube ID:\s*)?[a-zA-Z0-9_-]{11}\b/gi
+
 // i want to create a youtube id pattern that matches a youtube url like this: https://www.youtube.com/watch?v=lTXDDTNLBoo
 // export const YOUTUBE_ID_PATTERN =
 //   /(?:^|\n)(?:(?:\s*[-*+]|\s*\d+\.)\s*)?(?:\*\*|__|\*|_)?YouTube ID:(?:\*\*|__|\*|_)?\s*([a-zA-Z0-9_-]{11})(?:\s*\n|$)/im
@@ -203,4 +206,18 @@ export function splitTextByYouTubeIds(text: string): TextSegment[] {
   }
 
   return segments
+}
+
+export function stripYouTubeIdsForSpeech(text: string): string {
+  if (!text.trim()) return ''
+  const segments = splitTextByYouTubeIds(text)
+  const textOnly = segments
+    .filter((segment) => segment.type === 'text')
+    .map((segment) => segment.content)
+    .join(' ')
+  return textOnly
+    .replace(YOUTUBE_ID_INLINE_PATTERN, '')
+    .replace(/(?:^|\s)[-*+]\s+(?=\S)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
