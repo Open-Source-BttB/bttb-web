@@ -1,10 +1,14 @@
 'use client'
 
 import AudioVisualizerIcon from '@/components/chat/voice/AudioVisualizerIcon'
+import { InfoModal } from '@/components/ui'
 import SpeechToTextV2, { SpeechToTextV2Handle } from '@/components/chat/voice/SpeechToTextV2'
 import SpokenResponsePlayer, { SpokenResponsePlayerHandle } from '@/components/chat/voice/SpokenResponsePlayer'
 import VoiceSession, { VoiceSessionState } from '@/components/chat/voice/VoiceSession'
+import { useAuth } from '@/hooks'
 import { STTConnectionStatus } from '@/hooks/use-speech-to-text-ws'
+import { UserAPI } from '@/lib/api/user.api'
+import { getBooleanPreference } from '@/lib/user/preferences'
 import useConversationStore from '@/stores/useConversationStore'
 import { MicrophoneIcon, PaperAirplaneIcon } from '@heroicons/react/24/solid'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -23,6 +27,20 @@ interface MicVisualState {
 const envConversationDefault =
   typeof process !== 'undefined' && process?.env?.NEXT_PUBLIC_CHAT_CONVERSATION_DEFAULT === 'on'
 
+const preferenceKeys = {
+  mobileMicHintDismissed: 'mobile_mic_hint_dismissed',
+  listenHintDismissed: 'listen_hint_dismissed',
+}
+
+const hintCooldownMs = 15000
+
+function isMobileDevice() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false
+  const isMobileUA = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+  const coarsePointer = window.matchMedia?.('(pointer: coarse)')?.matches
+  return Boolean(isMobileUA || coarsePointer || window.innerWidth < 768)
+}
+
 export default function XAiMode({
   conversationId,
   agentId,
@@ -33,6 +51,7 @@ export default function XAiMode({
   startInConversationMode,
   startReadToMeEnabled,
 }: XAiModeProps) {
+  const { user } = useAuth()
   const [value, setValue] = useState('')
   const [isComposing, setIsComposing] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
@@ -47,6 +66,14 @@ export default function XAiMode({
   const [readToMeEnabled, setReadToMeEnabled] = useState(startReadToMeEnabled ?? false)
   const [micStatus, setMicStatus] = useState<STTConnectionStatus>('idle')
   const [micError, setMicError] = useState<string | null>(null)
+  const [showMobileMicModal, setShowMobileMicModal] = useState(false)
+  const [showListenModal, setShowListenModal] = useState(false)
+  const [hideMobileMicHint, setHideMobileMicHint] = useState(false)
+  const [hideListenHint, setHideListenHint] = useState(false)
+  const [mobileMicOptOut, setMobileMicOptOut] = useState(false)
+  const [listenOptOut, setListenOptOut] = useState(false)
+  const lastMobileMicHintRef = useRef(0)
+  const lastListenHintRef = useRef(0)
 
   const { setSpokenPlayerRef, setSpeakBackEnabled } = useConversationStore()
 
@@ -75,6 +102,12 @@ export default function XAiMode({
     el.style.maxHeight = `${viewportMax}px`
     el.style.height = `${Math.min(el.scrollHeight, viewportMax)}px`
   }, [value])
+
+  useEffect(() => {
+    const prefsSource = user ?? undefined
+    setHideMobileMicHint(Boolean(getBooleanPreference(prefsSource, preferenceKeys.mobileMicHintDismissed, false)))
+    setHideListenHint(Boolean(getBooleanPreference(prefsSource, preferenceKeys.listenHintDismissed, false)))
+  }, [user])
 
   const canSend = useMemo(() => {
     return value.trim().length > 0 && !conversationActive
@@ -146,6 +179,55 @@ export default function XAiMode({
     })
   }, [readToMeDisabled])
 
+  const handleTextareaClick = useCallback(() => {
+    if (!isMobileDevice()) return
+    if (hideMobileMicHint) return
+    if (showMobileMicModal) return
+    const now = Date.now()
+    if (now - lastMobileMicHintRef.current < hintCooldownMs) return
+    lastMobileMicHintRef.current = now
+    setShowMobileMicModal(true)
+  }, [hideMobileMicHint, showMobileMicModal])
+
+  const handleReadToMeClick = useCallback(() => {
+    if (readToMeDisabled) return
+    if (!hideListenHint) {
+      if (showListenModal) return
+      const now = Date.now()
+      if (now - lastListenHintRef.current < hintCooldownMs) return
+      lastListenHintRef.current = now
+      setShowListenModal(true)
+      return
+    }
+    handleToggleReadToMe()
+  }, [readToMeDisabled, hideListenHint, handleToggleReadToMe, showListenModal])
+
+  const handleCloseMobileMicModal = useCallback(async () => {
+    if (mobileMicOptOut) {
+      setHideMobileMicHint(true)
+      try {
+        await UserAPI.upsertUserPreference(preferenceKeys.mobileMicHintDismissed, true)
+      } catch (error) {
+        console.error('Failed to save mobile mic hint preference:', error)
+      }
+    }
+    setShowMobileMicModal(false)
+    setMobileMicOptOut(false)
+  }, [mobileMicOptOut])
+
+  const handleCloseListenModal = useCallback(async () => {
+    if (listenOptOut) {
+      setHideListenHint(true)
+      try {
+        await UserAPI.upsertUserPreference(preferenceKeys.listenHintDismissed, true)
+      } catch (error) {
+        console.error('Failed to save listen hint preference:', error)
+      }
+    }
+    setShowListenModal(false)
+    setListenOptOut(false)
+  }, [listenOptOut])
+
   return (
     <form onSubmit={handleSubmit} className="w-full">
       <SpeechToTextV2
@@ -187,6 +269,7 @@ export default function XAiMode({
                   style={{ resize: 'none' }}
                   value={value}
                   disabled={conversationActive}
+                  onClick={handleTextareaClick}
                   onChange={(event) => {
                     isManualEditRef.current = true
                     setValue(event.target.value)
@@ -223,9 +306,9 @@ export default function XAiMode({
                   aria-hidden="true"
                 />
 
-                <ReadToMeButton active={readToMeEnabled} disabled={readToMeDisabled} onClick={handleToggleReadToMe} />
+                <ReadToMeButton active={readToMeEnabled} disabled={readToMeDisabled} onClick={handleReadToMeClick} />
 
-                <MicButton
+                {/* <MicButton
                   state={micVisualState}
                   onClick={() => {
                     if (voiceSessionActive) return
@@ -233,7 +316,7 @@ export default function XAiMode({
                     setMicError(null)
                     toggleRecording()
                   }}
-                />
+                /> */}
 
                 <SendButton canSend={canSend} />
               </div>
@@ -257,6 +340,29 @@ export default function XAiMode({
             )}
 
             {micError && <p className="px-2 pb-4 text-xs text-amber-600 dark:text-amber-400">{micError}</p>}
+
+            <InfoModal
+              isOpen={showMobileMicModal}
+              title="Use your phone's mic"
+              description="On mobile, your keyboard has a microphone icon. Tap it to dictate your message instead of typing."
+              checkboxLabel="Do not show me this again"
+              confirmText="Got it"
+              optOutChecked={mobileMicOptOut}
+              onOptOutChange={setMobileMicOptOut}
+              onClose={handleCloseMobileMicModal}
+            />
+
+            <InfoModal
+              isOpen={showListenModal}
+              title="What LISTEN does"
+              description="LISTEN reads the assistant responses out loud. You can turn it off any time."
+              checkboxLabel="Do not show me this again"
+              confirmText="Enable LISTEN"
+              optOutChecked={listenOptOut}
+              onOptOutChange={setListenOptOut}
+              onConfirm={handleToggleReadToMe}
+              onClose={handleCloseListenModal}
+            />
           </div>
         )}
       </SpeechToTextV2>
@@ -400,3 +506,4 @@ function SendButton({ canSend }: { canSend: boolean }) {
     </button>
   )
 }
+

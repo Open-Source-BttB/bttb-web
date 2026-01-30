@@ -1,4 +1,5 @@
 export * from './Banner'
 export * from './Card'
+export { default as InfoModal } from './info-modal'
 export * from './PulsingDots'
 export * from './Spinner'
