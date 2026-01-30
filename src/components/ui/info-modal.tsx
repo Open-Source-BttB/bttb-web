@@ -25,6 +25,7 @@ export default function InfoModal({
   onConfirm,
   onClose,
 }: InfoModalProps) {
+  
   const handleConfirm = () => {
     if (onConfirm) onConfirm()
     onClose()

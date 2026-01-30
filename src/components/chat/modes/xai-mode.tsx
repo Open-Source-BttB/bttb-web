@@ -30,6 +30,7 @@ const envConversationDefault =
 const preferenceKeys = {
   mobileMicHintDismissed: 'mobile_mic_hint_dismissed',
   listenHintDismissed: 'listen_hint_dismissed',
+  conversationHintDismissed: 'conversation_hint_dismissed',
 }
 
 const hintCooldownMs = 15000
@@ -68,12 +69,16 @@ export default function XAiMode({
   const [micError, setMicError] = useState<string | null>(null)
   const [showMobileMicModal, setShowMobileMicModal] = useState(false)
   const [showListenModal, setShowListenModal] = useState(false)
+  const [showConversationModal, setShowConversationModal] = useState(false)
   const [hideMobileMicHint, setHideMobileMicHint] = useState(false)
   const [hideListenHint, setHideListenHint] = useState(false)
+  const [hideConversationHint, setHideConversationHint] = useState(false)
   const [mobileMicOptOut, setMobileMicOptOut] = useState(false)
   const [listenOptOut, setListenOptOut] = useState(false)
+  const [conversationOptOut, setConversationOptOut] = useState(false)
   const lastMobileMicHintRef = useRef(0)
   const lastListenHintRef = useRef(0)
+  const lastConversationHintRef = useRef(0)
 
   const { setSpokenPlayerRef, setSpeakBackEnabled } = useConversationStore()
 
@@ -107,6 +112,7 @@ export default function XAiMode({
     const prefsSource = user ?? undefined
     setHideMobileMicHint(Boolean(getBooleanPreference(prefsSource, preferenceKeys.mobileMicHintDismissed, false)))
     setHideListenHint(Boolean(getBooleanPreference(prefsSource, preferenceKeys.listenHintDismissed, false)))
+    setHideConversationHint(Boolean(getBooleanPreference(prefsSource, preferenceKeys.conversationHintDismissed, false)))
   }, [user])
 
   const canSend = useMemo(() => {
@@ -169,6 +175,26 @@ export default function XAiMode({
     }
   }, [conversationState])
 
+  const handleConversationClick = useCallback(() => {
+    if (conversationState === VoiceSessionState.Starting) return
+    if (conversationState === VoiceSessionState.Active) {
+      handleToggleConversation()
+      return
+    }
+    if (!hideConversationHint) {
+      if (showConversationModal) return
+      const now = Date.now()
+      if (now - lastConversationHintRef.current < hintCooldownMs) {
+        handleToggleConversation()
+        return
+      }
+      lastConversationHintRef.current = now
+      setShowConversationModal(true)
+      return
+    }
+    handleToggleConversation()
+  }, [conversationState, handleToggleConversation, hideConversationHint, showConversationModal])
+
   const handleToggleReadToMe = useCallback(() => {
     if (readToMeDisabled) return
     setReadToMeEnabled((prev) => {
@@ -180,7 +206,7 @@ export default function XAiMode({
   }, [readToMeDisabled])
 
   const handleTextareaClick = useCallback(() => {
-    if (!isMobileDevice()) return
+    // if (!isMobileDevice()) return
     if (hideMobileMicHint) return
     if (showMobileMicModal) return
     const now = Date.now()
@@ -191,16 +217,23 @@ export default function XAiMode({
 
   const handleReadToMeClick = useCallback(() => {
     if (readToMeDisabled) return
+    if (readToMeEnabled) {
+      handleToggleReadToMe()
+      return
+    }
     if (!hideListenHint) {
       if (showListenModal) return
       const now = Date.now()
-      if (now - lastListenHintRef.current < hintCooldownMs) return
+      if (now - lastListenHintRef.current < hintCooldownMs) {
+        handleToggleReadToMe()
+        return
+      }
       lastListenHintRef.current = now
       setShowListenModal(true)
       return
     }
     handleToggleReadToMe()
-  }, [readToMeDisabled, hideListenHint, handleToggleReadToMe, showListenModal])
+  }, [readToMeDisabled, readToMeEnabled, hideListenHint, handleToggleReadToMe, showListenModal])
 
   const handleCloseMobileMicModal = useCallback(async () => {
     if (mobileMicOptOut) {
@@ -216,6 +249,7 @@ export default function XAiMode({
   }, [mobileMicOptOut])
 
   const handleCloseListenModal = useCallback(async () => {
+    lastListenHintRef.current = Date.now()
     if (listenOptOut) {
       setHideListenHint(true)
       try {
@@ -227,6 +261,20 @@ export default function XAiMode({
     setShowListenModal(false)
     setListenOptOut(false)
   }, [listenOptOut])
+
+  const handleCloseConversationModal = useCallback(async () => {
+    lastConversationHintRef.current = Date.now()
+    if (conversationOptOut) {
+      setHideConversationHint(true)
+      try {
+        await UserAPI.upsertUserPreference(preferenceKeys.conversationHintDismissed, true)
+      } catch (error) {
+        console.error('Failed to save conversation hint preference:', error)
+      }
+    }
+    setShowConversationModal(false)
+    setConversationOptOut(false)
+  }, [conversationOptOut])
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
@@ -293,7 +341,7 @@ export default function XAiMode({
             )}
 
             <div className="absolute inset-x-0 bottom-0 flex flex-nowrap items-center justify-between gap-3 px-2 pb-2">
-              <ConversationButton state={conversationState} onClick={handleToggleConversation} />
+              <ConversationButton state={conversationState} onClick={handleConversationClick} />
 
               <div className="relative flex flex-nowrap items-center gap-5">
                 {/* Connecting Ribbon Bar */}
@@ -344,7 +392,7 @@ export default function XAiMode({
             <InfoModal
               isOpen={showMobileMicModal}
               title="Use your phone's mic"
-              description="On mobile, your keyboard has a microphone icon. Tap it to dictate your message instead of typing."
+              description="Did you know you can use your device microphone to talk and get your messages written automatically while you drive?"
               checkboxLabel="Do not show me this again"
               confirmText="Got it"
               optOutChecked={mobileMicOptOut}
@@ -355,13 +403,25 @@ export default function XAiMode({
             <InfoModal
               isOpen={showListenModal}
               title="What LISTEN does"
-              description="LISTEN reads the assistant responses out loud. You can turn it off any time."
+              description="You can use LISTEN to get the assistant to read its messages to you. Great on walks and driving!"
               checkboxLabel="Do not show me this again"
               confirmText="Enable LISTEN"
               optOutChecked={listenOptOut}
               onOptOutChange={setListenOptOut}
               onConfirm={handleToggleReadToMe}
               onClose={handleCloseListenModal}
+            />
+
+            <InfoModal
+              isOpen={showConversationModal}
+              title="Enable Conversation Mode"
+              description="Conversation mode allows you have a discussion with the assistant, both of you taking. You can still see the messages in the chat also."
+              checkboxLabel="Do not show me this again"
+              confirmText="Enable"
+              optOutChecked={conversationOptOut}
+              onOptOutChange={setConversationOptOut}
+              onConfirm={handleToggleConversation}
+              onClose={handleCloseConversationModal}
             />
           </div>
         )}
