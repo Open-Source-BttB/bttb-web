@@ -18,79 +18,23 @@ import {
   NavbarItem,
 } from '@/ui-kit'
 
-import logoIcon from '@/app/logo_icon.png'
+import { default as logoIconDark, default as logoIconLight } from '@/app/logo_icon.png'
 import {
   ArrowRightEndOnRectangleIcon,
   Bars3Icon,
-  ChatBubbleBottomCenterTextIcon,
   ChevronRightIcon,
   CodeBracketIcon,
-  Cog6ToothIcon,
   CogIcon,
   CursorArrowRaysIcon,
-  LightBulbIcon,
   ShieldCheckIcon,
   ShieldExclamationIcon,
   UsersIcon,
 } from '@heroicons/react/16/solid'
 import clsx from 'clsx'
 import { useTheme } from 'next-themes'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-
-function SunDimIcon(props: React.ComponentPropsWithoutRef<'svg'>) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <path d="M8 12.25A4.25 4.25 0 0 1 12.25 8v0a4.25 4.25 0 0 1 4.25 4.25v0a4.25 4.25 0 0 1-4.25 4.25v0A4.25 4.25 0 0 1 8 12.25v0Z" />
-      <path
-        d="M12.25 3v1.5M21.5 12.25H20M18.791 18.791l-1.06-1.06M18.791 5.709l-1.06 1.06M12.25 20v1.5M4.5 12.25H3M6.77 6.77 5.709 5.709M6.77 17.73l-1.061 1.061"
-        fill="none"
-      />
-    </svg>
-  )
-}
-
-function MoonIcon(props: React.ComponentPropsWithoutRef<'svg'>) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
-      <path
-        d="M17.25 16.22a6.937 6.937 0 0 1-9.47-9.47 7.451 7.451 0 1 0 9.47 9.47ZM12.75 7C17 7 17 2.75 17 2.75S17 7 21.25 7C17 7 17 11.25 17 11.25S17 7 12.75 7Z"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function ThemeToggle() {
-  let { resolvedTheme, setTheme } = useTheme()
-  let otherTheme = resolvedTheme === 'dark' ? 'light' : 'dark'
-  let [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  return (
-    <button
-      type="button"
-      aria-label={mounted ? `Switch to ${otherTheme} theme` : 'Toggle theme'}
-      className="group rounded-full p-2"
-      onClick={() => setTheme(otherTheme)}
-    >
-      <SunDimIcon className="h-6 w-6 fill-zinc-100 stroke-zinc-500 transition group-hover:fill-zinc-200 group-hover:stroke-zinc-700 dark:hidden [@media(prefers-color-scheme:dark)]:fill-teal-50 [@media(prefers-color-scheme:dark)]:stroke-teal-500 [@media(prefers-color-scheme:dark)]:group-hover:fill-teal-50 [@media(prefers-color-scheme:dark)]:group-hover:stroke-teal-600" />
-      <MoonIcon className="hidden h-6 w-6 fill-zinc-700 stroke-zinc-500 transition not-[@media_(prefers-color-scheme:dark)]:fill-teal-400/10 not-[@media_(prefers-color-scheme:dark)]:stroke-teal-500 dark:block [@media(prefers-color-scheme:dark)]:group-hover:stroke-zinc-400" />
-    </button>
-  )
-}
 
 function RoleBadge({ role }: { role: 'admin' | 'super-admin' | 'developer' }) {
   const getRoleConfig = () => {
@@ -141,9 +85,17 @@ function RoleBadge({ role }: { role: 'admin' | 'super-admin' | 'developer' }) {
 
 export function Header() {
   const { user, hasMinRole, setUser } = useAuth()
+  const { resolvedTheme } = useTheme()
 
   const [isScrolled, setIsScrolled] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const logoIcon = mounted && resolvedTheme === 'dark' ? logoIconLight : logoIconDark
 
   const menuItems = [
     {
@@ -161,11 +113,18 @@ export function Header() {
       href: '/agents/marketplace',
       icon: ChevronRightIcon,
     },
+    {} as const,
     {
       label: 'My profile',
       href: '/my-profile',
       icon: UsersIcon,
     },
+    {
+      label: 'Preferences',
+      href: '/settings',
+      icon: CursorArrowRaysIcon,
+    },
+    {} as const,
     // {
     //   label: 'Memories',
     //   href: '/memories',
@@ -230,13 +189,19 @@ export function Header() {
     >
       <div className="relative flex grow basis-0 items-center">
         <Link href="/" className="flex items-center space-x-2">
-          <span className="text-xl font-bold text-gray-900">RS.ai</span>
+          <Image
+            src={logoIcon}
+            alt="bttb.ai logo"
+            width={(logoIcon as any).width}
+            height={(logoIcon as any).height}
+            className="h-8 w-auto"
+            priority
+          />
+          {/* <Text className="text-xl font-bold text-gray-900">bttb.ai</Text> */}
         </Link>
       </div>
 
       <div className="relative flex basis-0 items-center justify-end gap-2 sm:gap-3 md:grow">
-        <ThemeToggle />
-
         {!user && (
           <>
             <Button plain className="whitespace-nowrap" onClick={() => setIsOpen(true)}>
@@ -260,7 +225,7 @@ export function Header() {
 
         {user && (
           <>
-            <div className="relative">
+            <Link href="/my-profile" className="relative">
               <Avatar
                 initials={initials}
                 // src={avatarImage.src}
@@ -270,7 +235,7 @@ export function Header() {
               {(user.role === 'admin' || user.role === 'super-admin' || user.role === 'developer') && (
                 <RoleBadge role={user.role} />
               )}
-            </div>
+            </Link>
 
             <Dropdown>
               <DropdownButton as={NavbarItem}>

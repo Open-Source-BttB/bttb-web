@@ -24,7 +24,7 @@ export default async function MyProfilePage() {
         <Heading level={1} className="text-2xl font-bold">
           My profile
         </Heading>
-        <Text className="text-sm text-gray-600">Update your personal information.</Text>
+        <Text className="text-sm text-slate-500 dark:text-slate-400">Update your personal information.</Text>
       </div>
       <ProfileForm user={user as User} />
     </div>
