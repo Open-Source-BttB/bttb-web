@@ -13,9 +13,17 @@ interface Props {
   hideBadges?: boolean
   onAgentUpdated?: (agent: Agent) => void
   highlightDefaults?: boolean
+  /** Slightly smaller, subdued cards for "Interacted with" section. */
+  variant?: 'default' | 'interacted'
 }
 
-export default function AgentGrid({ agents, hideBadges = false, onAgentUpdated, highlightDefaults = false }: Props) {
+export default function AgentGrid({
+  agents,
+  hideBadges = false,
+  onAgentUpdated,
+  highlightDefaults = false,
+  variant = 'default',
+}: Props) {
   const { user } = useAuth()
   const [editingAgent, setEditingAgent] = useState<Agent | null>(null)
 
@@ -36,9 +44,14 @@ export default function AgentGrid({ agents, hideBadges = false, onAgentUpdated, 
     return <div className="py-8 text-center text-slate-500 dark:text-slate-400">No agents found</div>
   }
 
+  const isInteracted = variant === 'interacted'
+  const gridClasses = isInteracted
+    ? 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+    : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'
+
   return (
     <>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={gridClasses}>
         {sortedAgents.map((agent) => {
           const hasCreator = Boolean(agent.creator_id)
           const isOwner = hasCreator && user?.id === agent.creator_id
@@ -47,12 +60,17 @@ export default function AgentGrid({ agents, hideBadges = false, onAgentUpdated, 
           const cardTone =
             highlightDefaults && !hasCreator
               ? 'border-indigo-200 bg-white ring-1 ring-indigo-100 dark:border-indigo-500/40 dark:bg-slate-900 dark:ring-indigo-500/30'
-              : 'border-gray-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800'
-          const cardClasses = `group relative block rounded-xl p-5 text-slate-900 shadow-sm transition hover:shadow-md dark:text-slate-100 ${cardTone}`
+              : isInteracted
+                ? 'border border-dashed border-slate-300 bg-slate-100/90 dark:border-slate-600 dark:bg-slate-800/90 border-l-4 border-l-slate-400 dark:border-l-slate-500'
+                : 'border border-gray-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800'
+          const cardPadding = isInteracted ? 'p-3' : 'p-5'
+          const cardClasses = `group relative block text-slate-900 shadow-sm transition hover:shadow-md dark:text-slate-100 ${cardTone} ${cardPadding} ${isInteracted ? 'rounded-lg' : 'rounded-xl'}`
 
           return (
             <Link key={agent.id} href={`/agents/${agent.id}/convos`} className={cardClasses}>
-              <div className="absolute top-4 right-4 flex items-center gap-2 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+              <div
+                className={`absolute flex items-center gap-2 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${isInteracted ? 'top-2 right-2' : 'top-4 right-4'}`}
+              >
                 {canEdit ? (
                   <button
                     type="button"
@@ -60,14 +78,18 @@ export default function AgentGrid({ agents, hideBadges = false, onAgentUpdated, 
                     aria-label="Edit agent"
                     className="rounded-md border border-gray-200 bg-white p-1 text-slate-500 shadow-sm transition hover:border-indigo-500 hover:text-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-400 dark:hover:text-indigo-300"
                   >
-                    <PencilLine className="h-4 w-4" />
+                    <PencilLine className={isInteracted ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
                   </button>
                 ) : null}
-                <ArrowUpRight className="h-5 w-5" />
+                <ArrowUpRight className={isInteracted ? 'h-4 w-4' : 'h-5 w-5'} />
               </div>
 
-              <div className="space-y-2">
-                <h3 className="truncate text-base font-semibold">{agent.name}</h3>
+              <div className={isInteracted ? 'space-y-1.5' : 'space-y-2'}>
+                <h3
+                  className={`truncate font-semibold ${isInteracted ? 'text-sm' : 'text-base'}`}
+                >
+                  {agent.name}
+                </h3>
 
                 {showBadges ? (
                   <div className="flex flex-wrap items-center gap-2">
@@ -94,7 +116,9 @@ export default function AgentGrid({ agents, hideBadges = false, onAgentUpdated, 
                   </div>
                 ) : null}
 
-                <p className="line-clamp-3 text-sm text-slate-600 dark:text-slate-300">
+                <p
+                  className={`text-slate-600 dark:text-slate-300 ${isInteracted ? 'line-clamp-2 text-xs' : 'line-clamp-3 text-sm'}`}
+                >
                   {agent.description || 'No description provided.'}
                 </p>
               </div>

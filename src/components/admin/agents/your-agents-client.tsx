@@ -3,6 +3,7 @@
 import AgentGrid from '@/components/admin/agents/agent-grid'
 import { AgentSettingsModal } from '@/components/admin/agents/settings'
 import { Agent } from '@/components/chat/types'
+import { Divider } from '@/ui-kit'
 import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
@@ -15,7 +16,14 @@ export default function YourAgentsClient({ initialAgents }: Props) {
   const [openCreate, setOpenCreate] = useState(false)
   const [createdAgent, setCreatedAgent] = useState<Agent | null>(null)
 
-  const sortedAgents = useMemo(() => [...agents].sort((a, b) => (a.created_at > b.created_at ? -1 : 1)), [agents])
+  const { myAgents, interactedAgents } = useMemo(() => {
+    const list = [...(agents || [])]
+    const withInteracted = list.filter((a) => a.interacted_at != null && a.interacted_at !== '')
+    const withoutInteracted = list.filter((a) => !a.interacted_at)
+    const my = withoutInteracted.sort((a, b) => (a.created_at > b.created_at ? -1 : 1))
+    const interacted = withInteracted.sort((a, b) => ((b.interacted_at ?? '') > (a.interacted_at ?? '') ? 1 : -1))
+    return { myAgents: my, interactedAgents: interacted }
+  }, [agents])
 
   function upsertAgent(agent: Agent) {
     setAgents((prev) => {
@@ -59,15 +67,32 @@ export default function YourAgentsClient({ initialAgents }: Props) {
       </div>
 
       <div className="mt-6">
-        <AgentGrid agents={sortedAgents} onAgentUpdated={upsertAgent} highlightDefaults />
+        <AgentGrid agents={myAgents} onAgentUpdated={upsertAgent} highlightDefaults />
+        {interactedAgents.length > 0 && (
+          <>
+            <Divider className="my-8 border-slate-200 dark:border-slate-700" />
+            <section aria-labelledby="interacted-heading" className="mt-6">
+              <div className="mb-4">
+                <h2 id="interacted-heading" className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+                  Interacted agents
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  Agents you&apos;ve chatted with or used recently.
+                </p>
+              </div>
+              <AgentGrid
+                agents={interactedAgents}
+                onAgentUpdated={upsertAgent}
+                highlightDefaults
+                variant="interacted"
+              />
+            </section>
+          </>
+        )}
       </div>
 
       {openCreate ? (
-        <AgentSettingsModal
-          agent={createdAgent ?? undefined}
-          onClose={handleCloseCreate}
-          onSaved={handleCreated}
-        />
+        <AgentSettingsModal agent={createdAgent ?? undefined} onClose={handleCloseCreate} onSaved={handleCreated} />
       ) : null}
     </>
   )

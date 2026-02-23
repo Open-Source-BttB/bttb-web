@@ -65,6 +65,8 @@ export type Agent = {
   personality?: string
   created_at: string
   ai_model_config: AIModelConfig
+  /** When set, agent is shown in the "Interacted with" section on Your Agents. */
+  interacted_at?: string
 }
 
 export type ChatFolder = {
