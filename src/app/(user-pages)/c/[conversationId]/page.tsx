@@ -44,11 +44,15 @@ export default async function ConversationPage({ params }: { params: Promise<Pro
     )
   }
 
+ const alias = conversation?.agent?.alias
+  const showBreadcrumbs = !!conversation?.agent && alias !== 'librarian' && alias !== 'analyst'
+
   return (
     <div className="flex h-[calc(100vh-60px)] flex-col bg-white dark:bg-slate-900">
-      {conversation?.agent && conversation.agent.alias !== 'librarian' ? (
+      {showBreadcrumbs && conversation?.agent && (
         <ChatBreadcrumbs agent={conversation.agent} conversationName={conversation.name} />
-      ) : null}
+      )}
+
       <div className="relative flex-1 bg-white dark:bg-slate-900">
         {conversation ? (
           <Suspense fallback={<ChatPageSkeleton />}>

@@ -6,7 +6,7 @@ import { hasMinRole } from '@/lib/utils/access-control'
 import { ArrowUpRight, Box, Globe2, PencilLine, Store } from 'lucide-react'
 import Link from 'next/link'
 import { MouseEvent, useMemo, useState } from 'react'
-import AgentSettingsModal from './agent-settings-modal'
+import { AgentSettingsModal } from './settings'
 
 interface Props {
   agents: Agent[]
@@ -29,7 +29,7 @@ export default function AgentGrid({ agents, hideBadges = false, onAgentUpdated, 
 
   function handleSaved(agent: Agent) {
     onAgentUpdated?.(agent)
-    setEditingAgent(null)
+    setEditingAgent(agent)
   }
 
   if (!agents?.length) {
@@ -86,7 +86,7 @@ export default function AgentGrid({ agents, hideBadges = false, onAgentUpdated, 
                     )}
 
                     {agent.is_stock && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-gray-500 px-2 py-1 text-[11px] font-medium text-white dark:bg-yellow-400">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gray-500 px-2 py-1 text-[11px] font-medium text-white dark:bg-yellow-600">
                         <Box className="h-3.5 w-3.5" />
                         Stock
                       </span>

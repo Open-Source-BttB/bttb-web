@@ -46,6 +46,12 @@ export interface ParametersValue {
   [key: string]: ParameterValue
 }
 
+/** Placeholder / fallback when no agent intro is defined. */
+export const AGENT_INTRO_DEFAULT = 'Hi, how can I help you today?'
+
+/** Placeholder / fallback when no agent intro is defined. */
+export const AGENT_INTRO_EMPTY_PLACEHOLDER = `e.g. ${AGENT_INTRO_DEFAULT}`
+
 export type Agent = {
   id: string
   name: string
@@ -55,6 +61,7 @@ export type Agent = {
   is_marketplace: boolean
   is_public: boolean
   description: string
+  intro?: string
   personality?: string
   created_at: string
   ai_model_config: AIModelConfig

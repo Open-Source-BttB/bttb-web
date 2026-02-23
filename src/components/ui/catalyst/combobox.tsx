@@ -4,6 +4,8 @@ import * as Headless from '@headlessui/react'
 import clsx from 'clsx'
 import { useState } from 'react'
 
+const EMPTY_OPTIONS_SENTINEL = Symbol('combobox-empty')
+
 export function Combobox<T>({
   options,
   displayValue,
@@ -13,6 +15,7 @@ export function Combobox<T>({
   placeholder,
   autoFocus,
   'aria-label': ariaLabel,
+  emptyMessage,
   children,
   ...props
 }: {
@@ -23,6 +26,8 @@ export function Combobox<T>({
   placeholder?: string
   autoFocus?: boolean
   'aria-label'?: string
+  /** Shown inside the dropdown when options are empty (none loaded or filter has no match). */
+  emptyMessage?: React.ReactNode
   children: (value: NonNullable<T>) => React.ReactElement
 } & Omit<Headless.ComboboxProps<T, false>, 'as' | 'multiple' | 'children'> & { anchor?: 'top' | 'bottom' }) {
   const [query, setQuery] = useState('')
@@ -34,8 +39,21 @@ export function Combobox<T>({
           filter ? filter(option, query) : displayValue(option)?.toLowerCase().includes(query.toLowerCase())
         )
 
+  const showEmptyMessage = emptyMessage != null && filteredOptions.length === 0
+  const virtualOptions: (T | typeof EMPTY_OPTIONS_SENTINEL)[] = showEmptyMessage
+    ? [EMPTY_OPTIONS_SENTINEL]
+    : filteredOptions
+
   return (
-    <Headless.Combobox {...props} multiple={false} virtual={{ options: filteredOptions }} onClose={() => setQuery('')}>
+    <Headless.Combobox
+      {...props}
+      multiple={false}
+      virtual={{
+        options: virtualOptions as T[],
+        disabled: (option: T) => (option as unknown) === EMPTY_OPTIONS_SENTINEL,
+      }}
+      onClose={() => setQuery('')}
+    >
       <span
         data-slot="control"
         className={clsx([
@@ -55,6 +73,7 @@ export function Combobox<T>({
         ])}
       >
         <Headless.ComboboxInput
+          autoComplete="off"
           autoFocus={autoFocus}
           data-slot="control"
           aria-label={ariaLabel}
@@ -102,7 +121,8 @@ export function Combobox<T>({
           // Anchor positioning
           '[--anchor-gap:--spacing(2)] [--anchor-padding:--spacing(4)] sm:data-[anchor~=start]:[--anchor-offset:-4px]',
           // Base styles,
-          'isolate min-w-[calc(var(--input-width)+8px)] scroll-py-1 rounded-xl p-1 select-none empty:invisible',
+          'isolate min-w-[calc(var(--input-width)+8px)] scroll-py-1 rounded-xl p-1 select-none',
+          showEmptyMessage ? '' : 'empty:invisible',
           // Invisible border that is only visible in `forced-colors` mode for accessibility purposes
           'outline outline-transparent focus:outline-hidden',
           // Handle scrolling when menu won't fit in viewport
@@ -115,7 +135,15 @@ export function Combobox<T>({
           'transition-opacity duration-100 ease-in data-closed:data-leave:opacity-0 data-transition:pointer-events-none'
         )}
       >
-        {({ option }) => children(option)}
+        {({ option }: { option: T | typeof EMPTY_OPTIONS_SENTINEL }) =>
+          option === EMPTY_OPTIONS_SENTINEL ? (
+            <div className="px-3 py-2 text-sm text-zinc-500 dark:text-zinc-400" role="status">
+              {emptyMessage}
+            </div>
+          ) : (
+            children(option as NonNullable<T>)
+          )
+        }
       </Headless.ComboboxOptions>
     </Headless.Combobox>
   )

@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { Settings } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
-import AgentSettingsModal from './agent-settings-modal'
+import { AgentSettingsModal } from './settings'
 
 interface RouteItem {
   key: string

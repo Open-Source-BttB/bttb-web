@@ -1,7 +1,7 @@
 'use client'
 
 import AgentGrid from '@/components/admin/agents/agent-grid'
-import AgentSettingsModal from '@/components/admin/agents/agent-settings-modal'
+import { AgentSettingsModal } from '@/components/admin/agents/settings'
 import { Agent } from '@/components/chat/types'
 import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -13,6 +13,7 @@ interface Props {
 export default function YourAgentsClient({ initialAgents }: Props) {
   const [agents, setAgents] = useState<Agent[]>(initialAgents || [])
   const [openCreate, setOpenCreate] = useState(false)
+  const [createdAgent, setCreatedAgent] = useState<Agent | null>(null)
 
   const sortedAgents = useMemo(() => [...agents].sort((a, b) => (a.created_at > b.created_at ? -1 : 1)), [agents])
 
@@ -28,7 +29,12 @@ export default function YourAgentsClient({ initialAgents }: Props) {
 
   function handleCreated(agent: Agent) {
     upsertAgent(agent)
+    setCreatedAgent(agent)
+  }
+
+  function handleCloseCreate() {
     setOpenCreate(false)
+    setCreatedAgent(null)
   }
 
   return (
@@ -41,7 +47,10 @@ export default function YourAgentsClient({ initialAgents }: Props) {
 
         <button
           type="button"
-          onClick={() => setOpenCreate(true)}
+          onClick={() => {
+            setCreatedAgent(null)
+            setOpenCreate(true)
+          }}
           className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:bg-indigo-500 dark:hover:bg-indigo-400"
         >
           <Plus className="h-4 w-4" />
@@ -53,7 +62,13 @@ export default function YourAgentsClient({ initialAgents }: Props) {
         <AgentGrid agents={sortedAgents} onAgentUpdated={upsertAgent} highlightDefaults />
       </div>
 
-      {openCreate ? <AgentSettingsModal onClose={() => setOpenCreate(false)} onSaved={handleCreated} /> : null}
+      {openCreate ? (
+        <AgentSettingsModal
+          agent={createdAgent ?? undefined}
+          onClose={handleCloseCreate}
+          onSaved={handleCreated}
+        />
+      ) : null}
     </>
   )
 }

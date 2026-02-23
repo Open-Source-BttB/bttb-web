@@ -16,6 +16,7 @@ interface ModelSettingsProps {
   aiModelConfig: AIModelConfig
   className?: string
   showActions?: boolean
+  showParams?: boolean
 }
 
 interface ParamState {
@@ -29,7 +30,13 @@ export type ModelSettingsHandle = {
 }
 
 const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(function ModelSettings(
-  { agentId, aiModelConfig: aiModelConfigInitial, className, showActions = true }: ModelSettingsProps,
+  {
+    agentId,
+    aiModelConfig: aiModelConfigInitial,
+    className,
+    showActions = true,
+    showParams: showParamsInitial = true,
+  }: ModelSettingsProps,
   ref
 ) {
   const isAgentContext = Boolean(agentId)
@@ -43,7 +50,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
   const [selectedModelId, setSelectedModelId] = useState<number>()
   const [paramsState, setParamsState] = useState<Record<string, ParamState>>({})
   const [saving, setSaving] = useState(false)
-  const [showParams, setShowParams] = useState(false)
+  const [showParams, setShowParams] = useState(showParamsInitial)
   const [usePlatformDefault, setUsePlatformDefault] = useState<boolean>(false)
   const platformDefaultModelConfigRef = useRef<AIModelConfig>(aiModelConfigInitial)
 
@@ -134,9 +141,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
 
   const visibleParams = useMemo(() => {
     if (!selectedModel) return [] as string[]
-    return (selectedModel.config_params || []).filter(
-      (p) => !!effectiveProviderParams[p] && isParamDependencyMet(p)
-    )
+    return (selectedModel.config_params || []).filter((p) => !!effectiveProviderParams[p] && isParamDependencyMet(p))
   }, [selectedModel, effectiveProviderParams, isParamDependencyMet])
 
   const readonlyParams = useMemo(() => {

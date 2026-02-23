@@ -23,14 +23,6 @@ export function getDeveloperPrompt(): string {
   return `${DEVELOPER_PROMPT.trim()}\n\nToday is ${dayName}, ${monthName} ${dayOfMonth}, ${year}.`
 }
 
-// Here is the context that you have available to you:
-// ${context}
-
-// Initial message that will be displayed in the chat
-export const INITIAL_MESSAGE = `
-Hi, how can I help you?
-`
-
 export const defaultVectorStore = {
   id: '',
   name: 'Example',

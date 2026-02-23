@@ -1,6 +1,5 @@
-import { ChatMode, ConversationMode } from '@/components/chat/types'
+import { AGENT_INTRO_DEFAULT, ChatMode } from '@/components/chat/types'
 import { SpokenResponsePlayerHandle } from '@/components/chat/voice/SpokenResponsePlayer'
-import { INITIAL_MESSAGE } from '@/config/constants'
 import { ChatInput, Item, MessageItem } from '@/lib/assistant'
 import { create } from 'zustand'
 
@@ -35,7 +34,7 @@ interface ConversationState {
 const introMessageItem: MessageItem = {
   type: 'message',
   role: 'assistant',
-  content: [{ type: 'output_text', text: INITIAL_MESSAGE }],
+  content: [{ type: 'output_text', text: AGENT_INTRO_DEFAULT }],
 }
 
 const useConversationStore = create<ConversationState>((set, get) => ({
