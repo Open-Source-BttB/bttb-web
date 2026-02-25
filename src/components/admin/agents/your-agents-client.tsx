@@ -80,12 +80,7 @@ export default function YourAgentsClient({ initialAgents }: Props) {
                   Agents you&apos;ve chatted with or used recently.
                 </p>
               </div>
-              <AgentGrid
-                agents={interactedAgents}
-                onAgentUpdated={upsertAgent}
-                highlightDefaults
-                variant="interacted"
-              />
+              <AgentGrid agents={interactedAgents} onAgentUpdated={upsertAgent} highlightDefaults />
             </section>
           </>
         )}
