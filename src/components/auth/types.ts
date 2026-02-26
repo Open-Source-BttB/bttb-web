@@ -20,6 +20,7 @@ export interface User {
   plevel?: number | null
   plevel_computed_at?: string | null
   preferences?: UserPreference[]
+  acquisition_source?: string | null
 }
 
 export interface UserPreference {

@@ -2,10 +2,10 @@
 
 import { UserInfoForm, userInfoFields } from '@/components/survey/survey-component'
 import { useAuth } from '@/hooks'
-import { Card } from '@/ui'
-import { Heading, Text } from '@/ui-kit'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
+
+const REDIRECT_PATH_AFTER_COMPLETE_PROFILE = '/agents'
 
 export default function CompleteProfilePage() {
   const router = useRouter()
@@ -23,7 +23,7 @@ export default function CompleteProfilePage() {
   }
 
   const handleComplete = () => {
-    router.push('/agents')
+    router.push(REDIRECT_PATH_AFTER_COMPLETE_PROFILE)
   }
 
   return (

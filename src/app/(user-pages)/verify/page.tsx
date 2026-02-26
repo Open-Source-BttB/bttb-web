@@ -2,6 +2,7 @@ import { User } from '@/components/auth/types'
 import { AuthAPI } from '@/lib/api/auth.api'
 import { redirect } from 'next/navigation'
 
+const REDIRECT_PATH_AFTER_VERIFY = '/agents'
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
@@ -17,7 +18,8 @@ export default async function VerifyPage() {
       if (!user.first_name && !user.last_name) {
         redirect('/complete-profile')
       }
-      redirect('/agents')
+    
+      redirect(REDIRECT_PATH_AFTER_VERIFY)
     }
 
     throw new Error('User not found')
