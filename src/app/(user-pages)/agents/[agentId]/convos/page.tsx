@@ -4,7 +4,10 @@ import ConversationList from '@/components/chat/conversation-list'
 import { Agent, FolderContent, FolderPathItem } from '@/components/chat/types'
 import { RetryButton } from '@/components/RetryButton'
 import { AgentAPI } from '@/lib/api/agent.api'
+import { AuthAPI } from '@/lib/api/auth.api'
 import { FoldersAPI } from '@/lib/api/folders.api'
+import { canAccessStockAgents } from '@/lib/utils/access-control'
+import { normalizeRole } from '@/lib/utils/access-control'
 import { AxiosError } from 'axios'
 import { Suspense } from 'react'
 
@@ -45,10 +48,19 @@ export default async function AdminAgentConvosPage({ params }: Props) {
   }
 
   const initialPath: FolderPathItem[] = [{ id: null, name: null }]
+  const auth = await AuthAPI.getAuthState()
+  const showStockBreadcrumbLink = canAccessStockAgents(normalizeRole(auth.user?.role))
 
   return (
     <div className="relative mx-auto w-full max-w-4xl dark:bg-gray-900">
-      {agent ? <AgentHeader agent={agent} agentId={agentId} current="convos" /> : null}
+      {agent ? (
+        <AgentHeader
+          agent={agent}
+          agentId={agentId}
+          current="convos"
+          showStockBreadcrumbLink={showStockBreadcrumbLink}
+        />
+      ) : null}
       <Suspense fallback={<ConversationListLoading />}>
         <ConversationList
           agentId={agentId}

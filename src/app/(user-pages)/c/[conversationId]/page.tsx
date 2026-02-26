@@ -4,9 +4,11 @@ import ChatBreadcrumbs from '@/components/chat/chat-breadcrumbs'
 import { ChatConversation } from '@/components/chat/types'
 import { RetryButton } from '@/components/RetryButton'
 import { ChatPageSkeleton } from '@/components/skeletons/ChatPageSkeleton'
+import { AuthAPI } from '@/lib/api/auth.api'
 import { ChatAPI } from '@/lib/api/chat.api'
 import { ConversationAPI } from '@/lib/api/conversation.api'
 import { Item } from '@/lib/assistant'
+import { canAccessStockAgents, normalizeRole } from '@/lib/utils/access-control'
 import { AxiosError } from 'axios'
 import { Suspense } from 'react'
 
@@ -44,13 +46,19 @@ export default async function ConversationPage({ params }: { params: Promise<Pro
     )
   }
 
- const alias = conversation?.agent?.alias
-  const showBreadcrumbs = !!conversation?.agent && alias !== 'librarian' && alias !== 'analyst'
+  const alias = conversation?.agent?.alias
+  const showBreadcrumbs = !!conversation?.agent && alias !== 'librarian'
+  const auth = await AuthAPI.getAuthState()
+  const showStockBreadcrumbLink = canAccessStockAgents(normalizeRole(auth.user?.role))
 
   return (
     <div className="flex h-[calc(100vh-60px)] flex-col bg-white dark:bg-slate-900">
       {showBreadcrumbs && conversation?.agent && (
-        <ChatBreadcrumbs agent={conversation.agent} conversationName={conversation.name} />
+        <ChatBreadcrumbs
+          agent={conversation.agent}
+          conversationName={conversation.name}
+          showStockBreadcrumbLink={showStockBreadcrumbLink}
+        />
       )}
 
       <div className="relative flex-1 bg-white dark:bg-slate-900">

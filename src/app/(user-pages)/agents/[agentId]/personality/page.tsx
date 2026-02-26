@@ -4,6 +4,9 @@ import AgentPersonalityPanel from '@/components/admin/agents/agent-personality-p
 import { SessionRestore } from '@/components/auth'
 import { Agent } from '@/components/chat/types'
 import { AgentAPI } from '@/lib/api/agent.api'
+import { AuthAPI } from '@/lib/api/auth.api'
+import { canAccessStockAgents } from '@/lib/utils/access-control'
+import { normalizeRole } from '@/lib/utils/access-control'
 import { AxiosError } from 'axios'
 
 interface Props {
@@ -40,9 +43,17 @@ export default async function AdminAgentPersonalityPage({ params }: Props) {
     return <div className="py-8 text-center text-gray-500">Agent not found</div>
   }
 
+  const auth = await AuthAPI.getAuthState()
+  const showStockBreadcrumbLink = canAccessStockAgents(normalizeRole(auth.user?.role))
+
   return (
     <div className="w/full mx-auto max-w-4xl dark:bg-gray-900">
-      <AgentHeader agent={agent} agentId={agentId} current="personality" />
+      <AgentHeader
+        agent={agent}
+        agentId={agentId}
+        current="personality"
+        showStockBreadcrumbLink={showStockBreadcrumbLink}
+      />
       <div className="px-4 pt-0">
         <AgentPersonalityPanel agent={agent} />
       </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS } from '@/config/constants'
 import { Agent } from '@/components/chat/types'
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
@@ -8,14 +9,24 @@ import { useMemo } from 'react'
 interface ChatBreadcrumbsProps {
   agent: Agent
   conversationName?: string
+  /** When false, stock agents show "Your Agents" → /agents/yours instead of "Stock Agents" → /agents/stock. */
+  showStockBreadcrumbLink?: boolean
 }
 
-export default function ChatBreadcrumbs({ agent, conversationName }: ChatBreadcrumbsProps) {
+export default function ChatBreadcrumbs({
+  agent,
+  conversationName,
+  showStockBreadcrumbLink,
+}: ChatBreadcrumbsProps) {
+  const effectiveShowStock =
+    showStockBreadcrumbLink ?? STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS
+
   const { typeLabel, typeHref } = useMemo(() => {
     if (agent.is_marketplace) return { typeLabel: 'Marketplace Agents', typeHref: '/agents/marketplace' }
+    if (agent.is_stock && !effectiveShowStock) return { typeLabel: 'Your Agents', typeHref: '/agents/yours' }
     if (agent.is_stock) return { typeLabel: 'Stock Agents', typeHref: '/agents/stock' }
     return { typeLabel: 'Your Agents', typeHref: '/agents/yours' }
-  }, [agent.is_marketplace, agent.is_stock])
+  }, [agent.is_marketplace, agent.is_stock, effectiveShowStock])
 
   const items = useMemo(
     () =>

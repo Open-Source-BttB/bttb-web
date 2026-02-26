@@ -1,5 +1,12 @@
 export const MODEL = 'gpt-4.1'
 
+/**
+ * When false, the Stock Agents category and route are only visible to admin and above.
+ * Normal users can still open a stock agent (e.g. from a link) but cannot see the
+ * Stock card on /agents, the Stock breadcrumb link, or access /agents/stock.
+ */
+export const STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS = true
+
 // Developer prompt for the assistant
 export const DEVELOPER_PROMPT = `
 You are a helpful assistant helping users with their queries.

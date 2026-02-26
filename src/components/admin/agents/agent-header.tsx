@@ -1,3 +1,4 @@
+import { STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS } from '@/config/constants'
 import { Agent } from '@/components/chat/types'
 import Link from 'next/link'
 import AgentSubnav from './agent-subnav'
@@ -13,15 +14,22 @@ export default function AgentHeader({
   agentId,
   current,
   routes,
+  showStockBreadcrumbLink,
 }: {
   agent: Agent
   agentId: string
   current: string
   routes?: RouteItem[]
+  /** When false, stock agents show "Your Agents" → /agents/yours instead of "Stock Agents" → /agents/stock. */
+  showStockBreadcrumbLink?: boolean
 }) {
+  const effectiveShowStock = showStockBreadcrumbLink ?? STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS
   const { typeLabel, typeHref } = (() => {
     if (agent.is_marketplace) {
       return { typeLabel: 'Marketplace Agents', typeHref: '/agents/marketplace' }
+    }
+    if (agent.is_stock && !effectiveShowStock) {
+      return { typeLabel: 'Your Agents', typeHref: '/agents/yours' }
     }
     if (agent.is_stock) {
       return { typeLabel: 'Stock Agents', typeHref: '/agents/stock' }

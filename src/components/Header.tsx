@@ -19,6 +19,7 @@ import {
 } from '@/ui-kit'
 
 import { default as logoIconDark, default as logoIconLight } from '@/app/logo_icon.png'
+import { canAccessStockAgents, normalizeRole } from '@/lib/utils/access-control'
 import {
   ArrowRightEndOnRectangleIcon,
   Bars3Icon,
@@ -26,6 +27,7 @@ import {
   CodeBracketIcon,
   CogIcon,
   CursorArrowRaysIcon,
+  LightBulbIcon,
   ShieldCheckIcon,
   ShieldExclamationIcon,
   UsersIcon,
@@ -98,11 +100,16 @@ export function Header() {
   const logoIcon = mounted && resolvedTheme === 'dark' ? logoIconLight : logoIconDark
 
   const menuItems = [
-    {
-      label: 'Stock Agents',
-      href: '/agents/stock',
-      icon: ChevronRightIcon,
-    },
+    ...(canAccessStockAgents(normalizeRole(user?.role))
+      ? [
+          {
+            label: 'Stock Agents',
+            href: '/agents/stock',
+            icon: ChevronRightIcon,
+          },
+        ]
+      : []),
+
     {
       label: 'Your Agents',
       href: '/agents/yours',

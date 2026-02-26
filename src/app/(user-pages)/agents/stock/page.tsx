@@ -3,10 +3,18 @@ import { SessionRestore } from '@/components/auth'
 import { Agent } from '@/components/chat/types'
 import { RetryButton } from '@/components/RetryButton'
 import { AgentAPI } from '@/lib/api/agent.api'
+import { AuthAPI } from '@/lib/api/auth.api'
+import { canAccessStockAgents, normalizeRole } from '@/lib/utils/access-control'
 import { AxiosError } from 'axios'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 
 export default async function StockAgentsPage() {
+  const auth = await AuthAPI.getAuthState()
+  if (!canAccessStockAgents(normalizeRole(auth.user?.role))) {
+    redirect('/agents')
+  }
+
   let agents: Agent[] = []
   let unauthorized = false
 
