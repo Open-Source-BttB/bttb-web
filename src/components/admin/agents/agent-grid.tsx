@@ -51,7 +51,7 @@ export default function AgentGrid({ agents, hideBadges = false, onAgentUpdated, 
           const cardClasses = `group relative block rounded-xl p-5 text-slate-900 shadow-sm transition hover:shadow-md dark:text-slate-100 ${cardTone}`
 
           return (
-            <Link key={agent.id} href={`/agents/${agent.id}/convos`} className={cardClasses}>
+            <Link key={agent.id} href={`/agents/${agent.id}`} className={cardClasses}>
               <div className="absolute top-4 right-4 flex items-center gap-2 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                 {canEdit ? (
                   <button

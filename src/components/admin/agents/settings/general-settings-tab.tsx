@@ -81,12 +81,6 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved }: Props) {
 
   const footer = (
     <div className="flex items-center justify-end gap-2">
-      <button
-        onClick={onClose}
-        className="rounded-md border border-gray-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-      >
-        Close
-      </button>
       {isNew ? (
         <button
           disabled={!name.trim() || saving}

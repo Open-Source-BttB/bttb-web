@@ -5,10 +5,10 @@ import { ConversationAPI } from '@/lib/api/conversation.api'
 import { FoldersAPI } from '@/lib/api/folders.api'
 import { UserAPI } from '@/lib/api/user.api'
 import { getPreference } from '@/lib/user/preferences'
-import { Check, Folder as FolderIcon, FolderUp, Loader2, MessageSquare, Plus } from 'lucide-react'
+import { ArrowUpDown, Check, Folder as FolderIcon, FolderUp, Loader2, MessageSquare, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import FolderPath from './folders/folder-path'
 import InputModal from './folders/input-modal'
 import { UnifiedActionsMenu } from './folders/unified-actions-menu'
@@ -33,6 +33,7 @@ interface ConversationListProps {
   initialPath: FolderPathItem[]
   initialFolders: ChatFolder[]
   initialConversations: ChatConversation[]
+  toolbarRightActions?: ReactNode
 }
 
 enum SortOption {
@@ -79,6 +80,7 @@ export default function ConversationList({
   initialPath,
   initialFolders,
   initialConversations,
+  toolbarRightActions,
 }: ConversationListProps) {
   const { user } = useAuth()
   const [path, setPath] = useState<FolderPathItem[]>(initialPath)
@@ -245,156 +247,161 @@ export default function ConversationList({
   }
 
   return (
-    <div className="container mx-auto px-4 py-4">
+    <div className="flex h-full min-h-0 w-full flex-col px-4 py-4">
       <div className="mb-2 flex items-center justify-start gap-2">
         <button
           onClick={() => {
             setFolderName(generateName())
             setShowNewFolder(true)
           }}
-          className="flex items-center gap-2 rounded-md bg-gray-100 px-2 py-2 text-gray-900 hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+          className="inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         >
           <Plus className="h-4 w-4" />
-          <span className="text-sm text-nowrap">
+          <span className="text-nowrap">
             <span className="hidden sm:inline">New </span>Folder
           </span>
         </button>
         <button
           onClick={handleCreateConvo}
-          className="flex items-center gap-2 rounded-md bg-indigo-600 px-2 py-2 text-white hover:bg-indigo-700"
+          className="inline-flex h-9 items-center gap-2 rounded-md bg-indigo-600 px-3 text-sm font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
           disabled={creatingConvo}
         >
           {creatingConvo ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-          <span className="text-sm text-nowrap">
+          <span className="text-nowrap">
             <span className="hidden sm:inline">New </span>Convo
           </span>
         </button>
-        <div ref={sortMenuRef} className="relative ml-auto">
-          <button
-            onClick={() => setSortOpen((o) => !o)}
-            className="relative flex items-center gap-2 rounded-md bg-gray-100 px-3 py-2 text-gray-900 hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-            aria-haspopup="menu"
-            aria-expanded={sortOpen}
-            title={activeSortMeta.title}
-          >
-            <span className="text-xs leading-none font-medium">{activeSortMeta.badge}</span>
-          </button>
-          {sortOpen && (
-            <div className="absolute right-0 z-50 mt-1 w-64 overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
-              <div className="py-1">
-                {SORT_OPTIONS.map((opt) => {
-                  const isSelected = sortOption === opt.value
-                  return (
-                    <button
-                      key={opt.value}
-                      className={`flex w-full items-center justify-between px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 ${
-                        isSelected ? 'bg-gray-50 dark:bg-gray-700' : ''
-                      }`}
-                      onClick={() => handleSortOption(opt.value)}
-                      title={opt.title}
-                    >
-                      <span className="text-gray-900 dark:text-white">{opt.label}</span>
-                      {isSelected && <Check className="h-4 w-4 text-indigo-600" />}
-                    </button>
-                  )
-                })}
+        <div className="ml-auto flex items-center gap-2">
+          <div ref={sortMenuRef} className="relative">
+            <button
+              onClick={() => setSortOpen((o) => !o)}
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              aria-haspopup="menu"
+              aria-expanded={sortOpen}
+              title={activeSortMeta.title}
+            >
+              <ArrowUpDown className="h-4 w-4" />
+              <span className="leading-none">{activeSortMeta.badge}</span>
+            </button>
+            {sortOpen && (
+              <div className="absolute right-0 z-50 mt-1 w-64 overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                <div className="py-1">
+                  {SORT_OPTIONS.map((opt) => {
+                    const isSelected = sortOption === opt.value
+                    return (
+                      <button
+                        key={opt.value}
+                        className={`flex w-full items-center justify-between px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 ${
+                          isSelected ? 'bg-gray-50 dark:bg-gray-700' : ''
+                        }`}
+                        onClick={() => handleSortOption(opt.value)}
+                        title={opt.title}
+                      >
+                        <span className="text-gray-900 dark:text-white">{opt.label}</span>
+                        {isSelected && <Check className="h-4 w-4 text-indigo-600" />}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+          {toolbarRightActions}
         </div>
       </div>
       <div className="relative mb-3 h-[1px] overflow-hidden bg-gray-200 dark:bg-gray-700" />
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        <FolderPath path={path} onPathClick={onPathClick} />
 
-      <FolderPath path={path} onPathClick={onPathClick} />
+        {error && <div className="text-sm text-red-600 dark:text-red-400">{error}</div>}
 
-      {error && <div className="text-sm text-red-600 dark:text-red-400">{error}</div>}
-
-      <div className="space-y-1">
-        {!(path.length === 1) && (
-          <button
-            onClick={() => handleGoUp(path[path.length - 2]?.id)}
-            className="relative flex w-full items-center gap-3 overflow-hidden rounded-md border border-gray-200 bg-white px-3 py-2 text-left hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
-            disabled={isLoading}
-          >
-            <FolderUp className="h-4 w-4 text-gray-600" />
-            <span className="text-gray-900 dark:text-white">...</span>
-            <div className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] overflow-hidden rounded-b-md bg-transparent">
-              {isLoading && activeLoadingKey === 'back' && <div className="fb-line absolute inset-0" />}
-            </div>
-          </button>
-        )}
-
-        {!(path.length === 1) && folders.length === 0 && conversations.length === 0 && !isLoading && (
-          <div className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">This folder is empty</div>
-        )}
-
-        {folders
-          .slice()
-          .sort((a, b) => compareItems(a.name, b.name, a.updated_at, b.updated_at))
-          .map((folder: ChatFolder) => (
-            <div
-              key={folder.id}
-              onClick={() => handleEnterFolder(agentId, { id: folder.id, name: folder.name })}
-              className="folder relative flex w-full items-center gap-3 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-left hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
+        <div className="space-y-1">
+          {!(path.length === 1) && (
+            <button
+              onClick={() => handleGoUp(path[path.length - 2]?.id)}
+              className="relative flex w-full items-center gap-3 overflow-hidden rounded-md border border-gray-200 bg-white px-3 py-2 text-left hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
+              disabled={isLoading}
             >
-              <FolderIcon className="h-4 w-4 text-amber-500" />
-              <span className="font-medium text-gray-900 dark:text-white">{folder.name}</span>
-              <UnifiedActionsMenu
-                type="folder"
-                agentId={agentId}
-                folder={folder}
-                onRename={async (newName) => {
-                  await FoldersAPI.update(folder.id, newName)
-                  setFolders((prev) => prev.map((f) => (f.id === folder.id ? { ...f, name: newName } : f)))
-                }}
-                onDelete={() => {
-                  setFolders((prev) => prev.filter((f) => f.id !== folder.id))
-                }}
-                onMoveTo={async (targetFolderId) => {
-                  await FoldersAPI.moveFolder(folder.id, targetFolderId)
-                  setFolders((prev) => prev.filter((f) => f.id !== folder.id))
-                }}
-              />
+              <FolderUp className="h-4 w-4 text-gray-600" />
+              <span className="text-gray-900 dark:text-white">...</span>
               <div className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] overflow-hidden rounded-b-md bg-transparent">
-                {isLoading && activeLoadingKey === `folder-${folder.id}` && (
-                  <div className="fb-line absolute inset-0" />
-                )}
+                {isLoading && activeLoadingKey === 'back' && <div className="fb-line absolute inset-0" />}
               </div>
-            </div>
-          ))}
+            </button>
+          )}
 
-        {conversations
-          .slice()
-          .sort((a, b) => compareItems(a.name, b.name, a.updated_at, b.updated_at))
-          .map((conversation: ChatConversation) => (
-            <div key={conversation.id} className="relative">
-              <Link
-                href={`/c/${conversation.id}`}
-                className="flex w-full items-center gap-3 rounded-md border border-gray-200 bg-white px-3 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
+          {!(path.length === 1) && folders.length === 0 && conversations.length === 0 && !isLoading && (
+            <div className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">This folder is empty</div>
+          )}
+
+          {folders
+            .slice()
+            .sort((a, b) => compareItems(a.name, b.name, a.updated_at, b.updated_at))
+            .map((folder: ChatFolder) => (
+              <div
+                key={folder.id}
+                onClick={() => handleEnterFolder(agentId, { id: folder.id, name: folder.name })}
+                className="folder relative flex w-full items-center gap-3 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-left hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
               >
-                <MessageSquare className="h-4 w-4 text-indigo-500" />
-                <span className="text-gray-900 dark:text-white">{conversation.name}</span>
+                <FolderIcon className="h-4 w-4 text-amber-500" />
+                <span className="font-medium text-gray-900 dark:text-white">{folder.name}</span>
                 <UnifiedActionsMenu
-                  type="conversation"
+                  type="folder"
                   agentId={agentId}
-                  conversation={conversation}
+                  folder={folder}
                   onRename={async (newName) => {
-                    await ConversationAPI.updateConversation(conversation.id, { name: newName })
-                    setConversations((prev) =>
-                      prev.map((c) => (c.id === conversation.id ? { ...c, name: newName } : c))
-                    )
+                    await FoldersAPI.update(folder.id, newName)
+                    setFolders((prev) => prev.map((f) => (f.id === folder.id ? { ...f, name: newName } : f)))
                   }}
                   onDelete={() => {
-                    setConversations((prev) => prev.filter((c) => c.id !== conversation.id))
+                    setFolders((prev) => prev.filter((f) => f.id !== folder.id))
                   }}
                   onMoveTo={async (targetFolderId) => {
-                    await ConversationAPI.moveConversation(conversation.id, targetFolderId)
-                    setConversations((prev) => prev.filter((c) => c.id !== conversation.id))
+                    await FoldersAPI.moveFolder(folder.id, targetFolderId)
+                    setFolders((prev) => prev.filter((f) => f.id !== folder.id))
                   }}
                 />
-              </Link>
-            </div>
-          ))}
+                <div className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] overflow-hidden rounded-b-md bg-transparent">
+                  {isLoading && activeLoadingKey === `folder-${folder.id}` && (
+                    <div className="fb-line absolute inset-0" />
+                  )}
+                </div>
+              </div>
+            ))}
+
+          {conversations
+            .slice()
+            .sort((a, b) => compareItems(a.name, b.name, a.updated_at, b.updated_at))
+            .map((conversation: ChatConversation) => (
+              <div key={conversation.id} className="relative">
+                <Link
+                  href={`/c/${conversation.id}`}
+                  className="flex w-full items-center gap-3 rounded-md border border-gray-200 bg-white px-3 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
+                >
+                  <MessageSquare className="h-4 w-4 text-indigo-500" />
+                  <span className="text-gray-900 dark:text-white">{conversation.name}</span>
+                  <UnifiedActionsMenu
+                    type="conversation"
+                    agentId={agentId}
+                    conversation={conversation}
+                    onRename={async (newName) => {
+                      await ConversationAPI.updateConversation(conversation.id, { name: newName })
+                      setConversations((prev) =>
+                        prev.map((c) => (c.id === conversation.id ? { ...c, name: newName } : c))
+                      )
+                    }}
+                    onDelete={() => {
+                      setConversations((prev) => prev.filter((c) => c.id !== conversation.id))
+                    }}
+                    onMoveTo={async (targetFolderId) => {
+                      await ConversationAPI.moveConversation(conversation.id, targetFolderId)
+                      setConversations((prev) => prev.filter((c) => c.id !== conversation.id))
+                    }}
+                  />
+                </Link>
+              </div>
+            ))}
+        </div>
       </div>
 
       {showNewFolder && (

@@ -36,12 +36,6 @@ export function AiModelSettingsTab({ agent, onClose }: Props) {
 
   const footer = (
     <div className="flex items-center justify-end gap-2">
-      <button
-        onClick={onClose}
-        className="rounded-md border border-gray-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-      >
-        Close
-      </button>
       {justSaved ? (
         <span className="text-sm font-medium text-green-600 dark:text-green-400">Saved</span>
       ) : (
