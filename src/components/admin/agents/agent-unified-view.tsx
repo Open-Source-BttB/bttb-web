@@ -4,10 +4,11 @@ import ConversationList from '@/components/chat/conversation-list'
 import { Agent, ChatConversation, ChatFolder, FolderPathItem } from '@/components/chat/types'
 import { Listbox, ListboxLabel, ListboxOption } from '@/components/ui/catalyst/listbox'
 import { STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS } from '@/config/constants'
+import { useAuth } from '@/hooks'
 import { ChartBarIcon, Cog6ToothIcon, CpuChipIcon, SparklesIcon } from '@heroicons/react/16/solid'
 import { Settings, X } from 'lucide-react'
 import Link from 'next/link'
-import { ComponentType, useMemo, useState } from 'react'
+import { ComponentType, useEffect, useMemo, useState } from 'react'
 import AgentPersonalityPanel from './agent-personality-panel'
 import { AiModelSettingsTab } from './settings/ai-model-settings-tab'
 import { GeneralSettingsTab } from './settings/general-settings-tab'
@@ -45,11 +46,26 @@ export default function AgentUnifiedView({
   initialConversations,
   showStockBreadcrumbLink,
 }: Props) {
+  const { isOwnerOrHasMinRole, hasMinRole } = useAuth()
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [activeSection, setActiveSection] = useState<SettingsSection>('personality')
   const [currentAgent, setCurrentAgent] = useState(agent)
 
   const effectiveShowStock = showStockBreadcrumbLink ?? STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS
+
+  const canEditAgent = isOwnerOrHasMinRole(currentAgent.creator_id, 'admin')
+  const showSurveyMonkeySection = hasMinRole('admin')
+
+  const visibleSectionOptions = useMemo(
+    () => sectionOptions.filter((s) => s.id !== 'survey-monkey' || showSurveyMonkeySection),
+    [showSurveyMonkeySection]
+  )
+
+  useEffect(() => {
+    if (activeSection === 'survey-monkey' && !showSurveyMonkeySection) {
+      setActiveSection('personality')
+    }
+  }, [activeSection, showSurveyMonkeySection])
 
   const { typeLabel, typeHref } = useMemo(() => {
     if (currentAgent.is_marketplace) {
@@ -64,7 +80,7 @@ export default function AgentUnifiedView({
     return { typeLabel: 'Your Agents', typeHref: '/agents/yours' }
   }, [currentAgent.is_marketplace, currentAgent.is_stock, effectiveShowStock])
 
-  const activeOption = sectionOptions.find((section) => section.id === activeSection) || sectionOptions[0]
+  const activeOption = visibleSectionOptions.find((section) => section.id === activeSection) || visibleSectionOptions[0]
 
   function renderSection() {
     if (activeSection === 'personality') {
@@ -78,12 +94,19 @@ export default function AgentUnifiedView({
           isNew={false}
           onClose={() => setIsSettingsOpen(false)}
           onSaved={(savedAgent) => setCurrentAgent(savedAgent)}
+          readOnly={!canEditAgent}
         />
       )
     }
 
     if (activeSection === 'ai-model') {
-      return <AiModelSettingsTab agent={currentAgent} onClose={() => setIsSettingsOpen(false)} />
+      return (
+        <AiModelSettingsTab
+          agent={currentAgent}
+          onClose={() => setIsSettingsOpen(false)}
+          canEdit={canEditAgent}
+        />
+      )
     }
 
     return <SurveyMonkeySettingsTab agentId={currentAgent.id} onClose={() => setIsSettingsOpen(false)} />
@@ -103,7 +126,7 @@ export default function AgentUnifiedView({
               placeholder="Select section"
               className="w-full [&>span]:min-h-9 [&>span]:py-[calc(--spacing(1.5)-1px)]"
             >
-              {sectionOptions.map((section) => (
+              {visibleSectionOptions.map((section) => (
                 <ListboxOption key={section.id} value={section as any}>
                   <section.icon data-slot="icon" aria-hidden className="h-4 w-4" />
                   <ListboxLabel className="text-sm">{section.label}</ListboxLabel>

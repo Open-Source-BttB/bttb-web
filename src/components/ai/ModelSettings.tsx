@@ -17,6 +17,7 @@ interface ModelSettingsProps {
   className?: string
   showActions?: boolean
   showParams?: boolean
+  readOnly?: boolean
 }
 
 interface ParamState {
@@ -36,6 +37,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
     className,
     showActions = true,
     showParams: showParamsInitial = true,
+    readOnly = false,
   }: ModelSettingsProps,
   ref
 ) {
@@ -317,6 +319,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
         }}
         onUsePlatformDefault={isAgentContext ? selectPlatformDefaultModelConfig : undefined}
         usePlatformDefault={usePlatformDefault}
+        disabled={readOnly}
       />
       {usePlatformDefault && selectedModel && (
         <div className="mt-3 text-sm text-indigo-700 dark:text-indigo-300">
@@ -369,6 +372,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
                     defaultValue={def.default as any}
                     onToggleActive={(active, seed) => setParamActive(param, active, seed)}
                     onChangeValue={(val) => setParamValue(param, val)}
+                    disabled={readOnly}
                   />
                 )
               })}

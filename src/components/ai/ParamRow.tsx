@@ -6,7 +6,7 @@ import React from 'react'
 import ParamField from './ParamField'
 import type { ProviderParamDefinition } from './types'
 
-interface ParamRowProps<T = any> {
+export interface ParamRowProps<T = any> {
   name: string
   definition: ProviderParamDefinition
   active: boolean
@@ -14,6 +14,7 @@ interface ParamRowProps<T = any> {
   defaultValue: T | undefined
   onToggleActive: (active: boolean, seedWithDefault: T | undefined) => void
   onChangeValue: (value: T) => void
+  disabled?: boolean
 }
 
 export default function ParamRow({
@@ -24,8 +25,9 @@ export default function ParamRow({
   defaultValue,
   onToggleActive,
   onChangeValue,
+  disabled = false,
 }: ParamRowProps) {
-  const isReadonly = Boolean(definition.readonly)
+  const isReadonly = Boolean(definition.readonly) || disabled
   const isActive = isReadonly ? true : active
 
   return (

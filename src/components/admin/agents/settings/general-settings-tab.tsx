@@ -12,6 +12,7 @@ interface Props {
   isNew: boolean
   onClose: () => void
   onSaved?: (agent: Agent) => void
+  readOnly?: boolean
 }
 
 function getAgentType(agent?: Agent): AgentTypeValue {
@@ -20,7 +21,7 @@ function getAgentType(agent?: Agent): AgentTypeValue {
   return 'personal'
 }
 
-export function GeneralSettingsTab({ agent, isNew, onClose, onSaved }: Props) {
+export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = false }: Props) {
   const [name, setName] = useState(agent?.name || '')
   const [description, setDescription] = useState(agent?.description || '')
   const [intro, setIntro] = useState(agent?.intro ?? '')
@@ -79,7 +80,7 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved }: Props) {
     }
   }
 
-  const footer = (
+  const footer = readOnly ? null : (
     <div className="flex items-center justify-end gap-2">
       {isNew ? (
         <button
@@ -110,11 +111,14 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved }: Props) {
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Name</label>
           <input
             value={name}
+            readOnly={readOnly}
             onChange={(e) => {
-              setName(e.target.value)
-              setJustSaved(false)
+              if (!readOnly) {
+                setName(e.target.value)
+                setJustSaved(false)
+              }
             }}
-            className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 disabled:bg-slate-50 disabled:opacity-90 dark:disabled:bg-slate-800"
             placeholder="Agent name"
           />
         </div>
@@ -123,11 +127,14 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved }: Props) {
           <textarea
             rows={3}
             value={description}
+            readOnly={readOnly}
             onChange={(e) => {
-              setDescription(e.target.value)
-              setJustSaved(false)
+              if (!readOnly) {
+                setDescription(e.target.value)
+                setJustSaved(false)
+              }
             }}
-            className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 disabled:bg-slate-50 disabled:opacity-90 dark:disabled:bg-slate-800"
             placeholder="Short description for this agent"
           />
         </div>
@@ -138,11 +145,14 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved }: Props) {
           <textarea
             rows={3}
             value={intro}
+            readOnly={readOnly}
             onChange={(e) => {
-              setIntro(e.target.value)
-              setJustSaved(false)
+              if (!readOnly) {
+                setIntro(e.target.value)
+                setJustSaved(false)
+              }
             }}
-            className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 disabled:bg-slate-50 disabled:opacity-90 dark:disabled:bg-slate-800"
             placeholder={AGENT_INTRO_EMPTY_PLACEHOLDER}
           />
         </div>
@@ -160,19 +170,23 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved }: Props) {
                   <label
                     key={opt.key}
                     className={clsx(
-                      'flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2 transition',
+                      'flex items-start gap-3 rounded-md border px-3 py-2 transition',
+                      !readOnly && 'cursor-pointer hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-slate-800',
                       isPublic === opt.value
                         ? 'border-indigo-600 bg-indigo-50 dark:border-indigo-400 dark:bg-slate-900'
-                        : 'border-gray-200 bg-white hover:border-indigo-500 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800'
+                        : 'border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900'
                     )}
                   >
                     <input
                       type="radio"
                       name="agent-visibility"
                       checked={isPublic === opt.value}
+                      disabled={readOnly}
                       onChange={() => {
-                        setIsPublic(opt.value)
-                        setJustSaved(false)
+                        if (!readOnly) {
+                          setIsPublic(opt.value)
+                          setJustSaved(false)
+                        }
                       }}
                       className="mt-1 h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600"
                     />
@@ -198,19 +212,23 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved }: Props) {
                   <label
                     key={opt.key}
                     className={clsx(
-                      'flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2 transition',
+                      'flex items-start gap-3 rounded-md border px-3 py-2 transition',
+                      !readOnly && 'cursor-pointer hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-slate-800',
                       agentType === opt.key
                         ? 'border-indigo-600 bg-indigo-50 dark:border-indigo-400 dark:bg-slate-900'
-                        : 'border-gray-200 bg-white hover:border-indigo-500 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800'
+                        : 'border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900'
                     )}
                   >
                     <input
                       type="radio"
                       name="agent-type"
                       checked={agentType === opt.key}
+                      disabled={readOnly}
                       onChange={() => {
-                        setAgentType(opt.key)
-                        setJustSaved(false)
+                        if (!readOnly) {
+                          setAgentType(opt.key)
+                          setJustSaved(false)
+                        }
                       }}
                       className="mt-1 h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600"
                     />
