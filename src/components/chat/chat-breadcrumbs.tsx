@@ -4,19 +4,23 @@ import { STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS } from '@/config/constants'
 import { Agent } from '@/components/chat/types'
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
-import { useMemo } from 'react'
+import { ReactNode, useMemo } from 'react'
 
+/** Fixed height for the header bar so it doesn't shift when Open Panels button appears/disappears. */
+const CHAT_HEADER_HEIGHT = 'h-12'
 interface ChatBreadcrumbsProps {
   agent: Agent
   conversationName?: string
   /** When false, stock agents show "Your Agents" → /agents/yours instead of "Stock Agents" → /agents/stock. */
   showStockBreadcrumbLink?: boolean
+  rightActions?: ReactNode
 }
 
 export default function ChatBreadcrumbs({
   agent,
   conversationName,
   showStockBreadcrumbLink,
+  rightActions,
 }: ChatBreadcrumbsProps) {
   const effectiveShowStock =
     showStockBreadcrumbLink ?? STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS
@@ -42,10 +46,14 @@ export default function ChatBreadcrumbs({
   const lastTwo = items.slice(Math.max(0, items.length - 2))
 
   return (
-    <div className="border-b border-gray-200 bg-white px-4 py-2 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
-      <div className="mx-auto max-w-4xl px-2">
+    <div
+      className={`${CHAT_HEADER_HEIGHT} relative flex shrink-0 items-center border-b border-gray-200 bg-white px-4 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400`}
+    >
+      <div
+        className="mx-auto flex h-full w-full max-w-4xl items-center justify-between gap-3 px-2"
+      >
         {/* Mobile: only last two breadcrumbs */}
-        <nav className="flex items-center gap-2 py-1 sm:hidden">
+        <nav className="flex min-w-0 flex-1 items-center gap-2 py-1 sm:hidden">
           {lastTwo.map((item, index) => (
             <div key={`${item.href}-${index}`} className="flex items-center">
               {index > 0 && <ChevronRight className="mx-2 h-4 w-4 text-slate-400" />}
@@ -61,7 +69,7 @@ export default function ChatBreadcrumbs({
         </nav>
 
         {/* Desktop/Tablet: full breadcrumbs */}
-        <nav className="hidden items-center gap-2 py-1 sm:flex">
+        <nav className="hidden min-w-0 flex-1 items-center gap-2 py-1 sm:flex">
           {items.map((item, index) => (
             <div key={`${item.href}-${index}`} className="flex items-center">
               {index > 0 && <ChevronRight className="mx-2 h-4 w-4 text-slate-400" />}
@@ -75,6 +83,11 @@ export default function ChatBreadcrumbs({
             </div>
           ))}
         </nav>
+        {rightActions !== undefined ? (
+          <div className="h-9 min-w-[2.25rem] shrink-0 sm:min-w-[8.5rem]">
+            {rightActions}
+          </div>
+        ) : null}
       </div>
     </div>
   )

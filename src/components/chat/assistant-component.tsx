@@ -69,7 +69,7 @@ export default function Assistant({ conversationId, agentId, chatItems }: Assist
   }
 
   return (
-    <div className="h-full w-full bg-white p-4 dark:bg-zinc-900">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-zinc-900">
       <Chat
         conversationId={conversationId}
         agentId={agentId}

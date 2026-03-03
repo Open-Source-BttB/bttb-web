@@ -1,0 +1,180 @@
+'use client'
+
+import { Agent } from '@/components/chat/types'
+import {
+	Listbox,
+	ListboxLabel,
+	ListboxOption,
+} from '@/components/ui/catalyst/listbox'
+import { useAuth } from '@/hooks'
+import type { AgentRightPanelId } from '@/lib/agent-right-panel'
+import {
+	ChartBarIcon,
+	Cog6ToothIcon,
+	CpuChipIcon,
+	SparklesIcon,
+} from '@heroicons/react/16/solid'
+import { X } from 'lucide-react'
+import { ComponentType, useEffect, useMemo, useState } from 'react'
+import AgentPersonalityPanel from './agent-personality-panel'
+import { AiModelSettingsTab } from './settings/ai-model-settings-tab'
+import { GeneralSettingsTab } from './settings/general-settings-tab'
+import { SurveyMonkeySettingsTab } from './settings/survey-monkey-settings-tab'
+
+type SectionOption = {
+	id: AgentRightPanelId
+	label: string
+	icon: ComponentType<{
+		className?: string
+		'data-slot'?: string
+		'aria-hidden'?: boolean
+	}>
+}
+
+const sectionOptions: SectionOption[] = [
+	{ id: 'personality', label: 'Personality', icon: SparklesIcon },
+	{ id: 'general', label: 'General', icon: Cog6ToothIcon },
+	{ id: 'ai-model', label: 'AI Model', icon: CpuChipIcon },
+	{ id: 'survey-monkey', label: 'Survey Monkey', icon: ChartBarIcon },
+]
+
+interface AgentRightPanelsProps {
+	agent: Agent
+	onClose: () => void
+	onAgentSaved?: (agent: Agent) => void
+	showNewThreadButton?: boolean
+	/** Initial tab to show (e.g. from persisted preference). */
+	initialSection?: AgentRightPanelId
+	/** Called when user switches tab so parent can persist last-viewed panel. */
+	onSectionChange?: (sectionId: AgentRightPanelId) => void
+}
+
+export default function AgentRightPanels({
+	agent,
+	onClose,
+	onAgentSaved,
+	showNewThreadButton = false,
+	initialSection = 'personality',
+	onSectionChange,
+}: AgentRightPanelsProps) {
+	const { isOwnerOrHasMinRole, hasMinRole } = useAuth()
+	const [activeSection, setActiveSection] =
+		useState<AgentRightPanelId>(initialSection)
+
+	useEffect(() => {
+		setActiveSection(initialSection)
+	}, [initialSection])
+
+	const canEditAgent = isOwnerOrHasMinRole(agent.creator_id, 'admin')
+	const showSurveyMonkeySection = hasMinRole('admin')
+
+	const visibleSectionOptions = useMemo(
+		() =>
+			sectionOptions.filter(
+				(section) =>
+					section.id !== 'survey-monkey' || showSurveyMonkeySection
+			),
+		[showSurveyMonkeySection]
+	)
+
+	useEffect(() => {
+		if (activeSection === 'survey-monkey' && !showSurveyMonkeySection) {
+			setActiveSection('personality')
+		}
+	}, [activeSection, showSurveyMonkeySection])
+
+	const activeOption =
+		visibleSectionOptions.find((section) => section.id === activeSection) ||
+		visibleSectionOptions[0]
+
+	function renderSection() {
+		if (activeSection === 'personality') {
+			return <AgentPersonalityPanel agent={agent} />
+		}
+
+		if (activeSection === 'general') {
+			return (
+				<GeneralSettingsTab
+					agent={agent}
+					isNew={false}
+					onClose={onClose}
+					onSaved={(savedAgent) => onAgentSaved?.(savedAgent)}
+					readOnly={!canEditAgent}
+				/>
+			)
+		}
+
+		if (activeSection === 'ai-model') {
+			return (
+				<AiModelSettingsTab
+					agent={agent}
+					onClose={onClose}
+					canEdit={canEditAgent}
+				/>
+			)
+		}
+
+		return <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} />
+	}
+
+	return (
+		<div className="flex h-full min-h-0 flex-col overflow-hidden">
+			<div className="px-4 py-4">
+				<div className="mb-2 flex items-center gap-2">
+					<div className="w-[11rem] flex-none sm:w-[12rem]">
+						<Listbox<SectionOption>
+							value={activeOption as any}
+							onChange={(next) => {
+								if (next) {
+									setActiveSection(next.id)
+									onSectionChange?.(next.id)
+								}
+							}}
+							aria-label="Select panel section"
+							placeholder="Select section"
+							className="w-full [&>span]:min-h-9 [&>span]:py-[calc(--spacing(1.5)-1px)]"
+						>
+							{visibleSectionOptions.map((section) => (
+								<ListboxOption
+									key={section.id}
+									value={section as any}
+								>
+									<section.icon
+										data-slot="icon"
+										aria-hidden
+										className="h-4 w-4"
+									/>
+									<ListboxLabel className="text-sm">
+										{section.label}
+									</ListboxLabel>
+								</ListboxOption>
+							))}
+						</Listbox>
+					</div>
+					{showNewThreadButton ? (
+						<button
+							type="button"
+							disabled
+							className="inline-flex h-9 items-center rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-500 opacity-70 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+						>
+							+ New Thread
+						</button>
+					) : null}
+					<button
+						type="button"
+						onClick={onClose}
+						aria-label="Close Panel"
+						className="ml-auto inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+					>
+						<X className="h-4 w-4" />
+						<span className="hidden sm:inline">Close Panel</span>
+					</button>
+				</div>
+				<div className="relative mb-3 h-[1px] overflow-hidden bg-gray-200 dark:bg-gray-700" />
+			</div>
+			<div className="-mt-6 flex min-h-0 flex-1 flex-col overflow-hidden">
+				{renderSection()}
+			</div>
+		</div>
+	)
+}

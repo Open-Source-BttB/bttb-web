@@ -131,8 +131,8 @@ const ChatContent: React.FC<ChatProps> = ({
   }, [])
 
   return (
-    <div ref={chatContainerRef} className="absolute inset-0">
-      <div className="absolute inset-0 flex flex-col">
+    <div ref={chatContainerRef} className="absolute inset-0 flex flex-col">
+      <div className="flex min-h-0 flex-1 flex-col">
         {/* Quiet hint banner (absolute) */}
         {canSpeakHintVisible && (
           <div className="pointer-events-none absolute right-0 bottom-20 left-0 z-10 flex justify-center">
@@ -147,7 +147,7 @@ const ChatContent: React.FC<ChatProps> = ({
           items={chatMessages}
           followOutput={true}
           scrollToEndSignal={shouldStickToEnd ? chatMessages.length : undefined}
-          className="scrollbar-gutter-stable -mb-8 flex-1 overflow-y-auto pb-6"
+          className="scrollbar-gutter-stable -mb-8 min-h-0 flex-1 overflow-y-auto pb-6"
           onReachTop={() => {
             /* TODO: wire paging when API available */
           }}
@@ -181,8 +181,8 @@ const ChatContent: React.FC<ChatProps> = ({
           )}
         />
 
-        {/* Mode area */}
-        <div className="mx-auto mb-3 w-full max-w-4xl px-3">
+        {/* Mode area - fixed at bottom */}
+        <div className="mx-auto mb-3 w-full shrink-0 max-w-4xl px-3">
           {
             <ModeUI
               mode={selectedMode || DEFAULT_MODE}

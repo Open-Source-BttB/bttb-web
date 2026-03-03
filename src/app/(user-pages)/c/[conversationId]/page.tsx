@@ -1,6 +1,5 @@
 import { SessionRestore } from '@/components/auth/SessionRestore'
-import Assistant from '@/components/chat/assistant-component'
-import ChatBreadcrumbs from '@/components/chat/chat-breadcrumbs'
+import ChatWithAgentPanels from '@/components/chat/chat-with-agent-panels'
 import { ChatConversation } from '@/components/chat/types'
 import { RetryButton } from '@/components/RetryButton'
 import { ChatPageSkeleton } from '@/components/skeletons/ChatPageSkeleton'
@@ -52,19 +51,19 @@ export default async function ConversationPage({ params }: { params: Promise<Pro
   const showStockBreadcrumbLink = canAccessStockAgents(normalizeRole(auth.user?.role))
 
   return (
-    <div className="flex h-[calc(100vh-60px)] flex-col bg-white dark:bg-slate-900">
-      {showBreadcrumbs && conversation?.agent && (
-        <ChatBreadcrumbs
-          agent={conversation.agent}
-          conversationName={conversation.name}
-          showStockBreadcrumbLink={showStockBreadcrumbLink}
-        />
-      )}
-
-      <div className="relative flex-1 bg-white dark:bg-slate-900">
+    <div className="flex h-[calc(100vh-60px)] flex-col overflow-hidden bg-white dark:bg-slate-900">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-900">
         {conversation ? (
           <Suspense fallback={<ChatPageSkeleton />}>
-            <Assistant conversationId={conversationId} agentId={conversation.agent_id} chatItems={chatItems} />
+            <ChatWithAgentPanels
+              conversationId={conversationId}
+              agentId={conversation.agent_id}
+              chatItems={chatItems}
+              agent={conversation.agent}
+              showBreadcrumbs={showBreadcrumbs}
+              conversationName={conversation.name}
+              showStockBreadcrumbLink={showStockBreadcrumbLink}
+            />
           </Suspense>
         ) : (
           <div className="p-4 text-sm text-slate-600 dark:text-slate-300">Conversation not found</div>
