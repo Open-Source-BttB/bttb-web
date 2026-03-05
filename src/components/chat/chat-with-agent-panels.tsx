@@ -6,7 +6,8 @@ import ChatBreadcrumbs from '@/components/chat/chat-breadcrumbs'
 import SplitRightPanelLayout from '@/components/layout/split-right-panel-layout'
 import { useAgentRightPanelOpen } from '@/hooks'
 import { Item } from '@/lib/assistant'
-import { PanelRightOpen } from 'lucide-react'
+import { PanelRightOpen, Plus } from 'lucide-react'
+import Link from 'next/link'
 import { useState } from 'react'
 import Assistant from './assistant-component'
 
@@ -46,22 +47,32 @@ export default function ChatWithAgentPanels({
 								agent={currentAgent}
 								conversationName={conversationName}
 								showStockBreadcrumbLink={showStockBreadcrumbLink}
+								backHref={`/agents/${agentId}`}
 								rightActions={
-									isPanelsOpen ? null : (
-										<button
-											type="button"
-											onClick={() =>
-												setPanelState(panelState ?? DEFAULT_PANEL)
-											}
-											aria-label="Open Panels"
+									<div className="flex items-center gap-2">
+										<Link
+											href={`/agents/${agentId}`}
 											className="inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
 										>
-											<PanelRightOpen className="h-4 w-4" />
-											<span className="hidden sm:inline">
-												Open Panels
-											</span>
-										</button>
-									)
+											<Plus className="h-4 w-4" />
+											<span className="hidden sm:inline">New Thread</span>
+										</Link>
+										{!isPanelsOpen ? (
+											<button
+												type="button"
+												onClick={() =>
+													setPanelState(panelState ?? DEFAULT_PANEL)
+												}
+												aria-label="Open Panels"
+												className="inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+											>
+												<PanelRightOpen className="h-4 w-4" />
+												<span className="hidden sm:inline">
+													Open Panels
+												</span>
+											</button>
+										) : null}
+									</div>
 								}
 							/>
 						) : null}

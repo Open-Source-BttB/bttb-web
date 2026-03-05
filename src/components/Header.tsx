@@ -18,13 +18,17 @@ import {
   NavbarItem,
 } from '@/ui-kit'
 
-import { default as logoIconDark, default as logoIconLight } from '@/app/logo_icon.png'
+import { site } from '@/config/sites'
+import type { HeaderMenuIconKey } from '@/config/sites/types'
+import { logoSources } from '@/config/sites/logos'
 import { canAccessStockAgents, normalizeRole } from '@/lib/utils/access-control'
 import {
   ArrowRightEndOnRectangleIcon,
   Bars3Icon,
+  ChatBubbleBottomCenterTextIcon,
   ChevronRightIcon,
   CodeBracketIcon,
+  Cog6ToothIcon,
   CogIcon,
   CursorArrowRaysIcon,
   LightBulbIcon,
@@ -32,6 +36,7 @@ import {
   ShieldExclamationIcon,
   UsersIcon,
 } from '@heroicons/react/16/solid'
+import type { ComponentType, SVGProps } from 'react'
 import clsx from 'clsx'
 import { useTheme } from 'next-themes'
 import Image from 'next/image'
@@ -85,6 +90,18 @@ function RoleBadge({ role }: { role: 'admin' | 'super-admin' | 'developer' }) {
   )
 }
 
+const HEADER_MENU_ICONS: Record<HeaderMenuIconKey, ComponentType<SVGProps<SVGSVGElement>>> = {
+  chevronRight: ChevronRightIcon,
+  users: UsersIcon,
+  cursorArrowRays: CursorArrowRaysIcon,
+  cog: CogIcon,
+  cog6Tooth: Cog6ToothIcon,
+  arrowRightEndOnRectangle: ArrowRightEndOnRectangleIcon,
+  shieldCheck: ShieldCheckIcon,
+  lightBulb: LightBulbIcon,
+  chatBubbleBottomCenterText: ChatBubbleBottomCenterTextIcon,
+}
+
 export function Header() {
   const { user, hasMinRole, setUser } = useAuth()
   const { resolvedTheme } = useTheme()
@@ -97,67 +114,40 @@ export function Header() {
     setMounted(true)
   }, [])
 
-  const logoIcon = mounted && resolvedTheme === 'dark' ? logoIconLight : logoIconDark
+  const logoSource = mounted && resolvedTheme === 'dark' ? logoSources.light : logoSources.dark
 
-  const menuItems = [
-    ...(canAccessStockAgents(normalizeRole(user?.role))
-      ? [
-          {
-            label: 'Stock Agents',
-            href: '/agents/stock',
-            icon: ChevronRightIcon,
+  const menuItems = useMemo(() => {
+    const role = normalizeRole(user?.role)
+    const items: Array<
+      | { type: 'divider' }
+      | { type: 'link'; label: string; href: string; icon: ComponentType<SVGProps<SVGSVGElement>>; onClick?: () => void }
+    > = []
+    for (const entry of site.headerMenu.items) {
+      if (entry.type === 'divider') {
+        items.push({ type: 'divider' })
+        continue
+      }
+      if (entry.type === 'sign-out') {
+        const Icon = HEADER_MENU_ICONS[entry.icon]
+        items.push({
+          type: 'link',
+          label: entry.label,
+          href: '#',
+          icon: Icon,
+          onClick: async () => {
+            await AuthAPI.logout()
+            setUser(null)
           },
-        ]
-      : []),
-
-    {
-      label: 'Your Agents',
-      href: '/agents/yours',
-      icon: ChevronRightIcon,
-    },
-    {
-      label: 'Agent Marketplace',
-      href: '/agents/marketplace',
-      icon: ChevronRightIcon,
-    },
-    {} as const,
-    {
-      label: 'My profile',
-      href: '/my-profile',
-      icon: UsersIcon,
-    },
-    {
-      label: 'Preferences',
-      href: '/settings',
-      icon: CursorArrowRaysIcon,
-    },
-    {} as const,
-    // {
-    //   label: 'Memories',
-    //   href: '/memories',
-    //   icon: CursorArrowRaysIcon,
-    // },
-
-    ...(hasMinRole('super-admin')
-      ? [
-          {
-            label: 'Platform Model Settings',
-            href: '/platform-agent-model',
-            icon: CogIcon,
-          },
-        ]
-      : []),
-    {},
-    {
-      label: 'Sign out',
-      href: '#',
-      onClick: async () => {
-        await AuthAPI.logout()
-        setUser(null)
-      },
-      icon: ArrowRightEndOnRectangleIcon,
-    },
-  ]
+        })
+        continue
+      }
+      if (entry.feature === 'stock-agents' && !canAccessStockAgents(role)) continue
+      if (entry.requiredRole && !hasMinRole(entry.requiredRole)) continue
+      const Icon = HEADER_MENU_ICONS[entry.icon]
+      items.push({ type: 'link', label: entry.label, href: entry.href, icon: Icon })
+    }
+    return items
+  }, [user?.role, setUser, hasMinRole])
 
   const initials = useMemo(() => {
     const name = (user?.first_name?.[0] || '') + (user?.last_name?.[0] || '')
@@ -197,14 +187,13 @@ export function Header() {
       <div className="relative flex grow basis-0 items-center">
         <Link href="/" className="flex items-center space-x-2">
           <Image
-            src={logoIcon}
-            alt="bttb.ai logo"
-            width={(logoIcon as any).width}
-            height={(logoIcon as any).height}
+            src={logoSource}
+            alt={site.logoAlt}
+            width={logoSource.width}
+            height={logoSource.height}
             className="h-8 w-auto"
             priority
           />
-          {/* <Text className="text-xl font-bold text-gray-900">bttb.ai</Text> */}
         </Link>
       </div>
 
@@ -258,12 +247,13 @@ export function Header() {
                 <DropdownDivider />
 
                 {menuItems.map((item, index) => {
-                  if (!item.label) {
-                    return <DropdownDivider key={index} />
+                  if (item.type === 'divider') {
+                    return <DropdownDivider key={`divider-${index}`} />
                   }
+                  const Icon = item.icon
                   return (
                     <DropdownItem href={item.href} onClick={item.onClick} key={item.label}>
-                      <item.icon />
+                      <Icon />
                       <DropdownLabel>{item.label}</DropdownLabel>
                     </DropdownItem>
                   )

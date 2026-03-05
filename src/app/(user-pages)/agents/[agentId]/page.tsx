@@ -9,9 +9,7 @@ import { canAccessStockAgents, normalizeRole } from '@/lib/utils/access-control'
 import { AxiosError } from 'axios'
 
 interface Props {
-  params: {
-    agentId: string
-  }
+  params: Promise<{ agentId: string }>
 }
 
 function AgentPageLoading() {
@@ -19,7 +17,7 @@ function AgentPageLoading() {
 }
 
 export default async function AdminAgentPage({ params }: Props) {
-  const { agentId } = params
+  const { agentId } = await params
   let initial: FolderContent = { folders: [], conversations: [] }
   let agent: Agent | null = null
   let unauthorized = false

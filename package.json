@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "dev": "node scripts/copy-favicon.js && next dev --turbopack",
+    "build": "node scripts/copy-favicon.js && next build --turbopack",
     "start": "next start",
     "lint": "next lint",
     "test": "jest"

@@ -1,4 +1,4 @@
-import { STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS } from '@/config/constants'
+import { site } from '@/config/sites'
 
 /**
  * Role hierarchy and access control utilities
@@ -48,10 +48,11 @@ export function isAdminRole(role: UserRole | undefined | null): boolean {
 
 /**
  * Whether the user can see the Stock Agents category, breadcrumb link, and route.
- * When STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS is false, only admin and above can.
+ * When site.stockAgentsVisibleToNormalUsers is false, only admin and above can.
  */
 export function canAccessStockAgents(role: UserRole | undefined | null): boolean {
-  return STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS || hasMinRole(role, 'admin')
+  const visibleToNormal = site.stockAgentsVisibleToNormalUsers ?? true
+  return visibleToNormal || hasMinRole(role, 'admin')
 }
 
 /**

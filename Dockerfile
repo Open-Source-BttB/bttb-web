@@ -26,11 +26,14 @@ ARG NEXT_PUBLIC_SERVER_API_URL
 ARG NEXT_PUBLIC_API_URL
 # ENV for app features
 ARG NEXT_PUBLIC_ENV
+ARG NEXT_PUBLIC_SITE
+RUN if [ -z "$NEXT_PUBLIC_SITE" ]; then echo "ERROR: NEXT_PUBLIC_SITE build arg not defined." >&2; exit 1; fi
 
 # Set them as environment variables
 ENV NEXT_PUBLIC_SERVER_API_URL=$NEXT_PUBLIC_SERVER_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_ENV=$NEXT_PUBLIC_ENV
+ENV NEXT_PUBLIC_SITE=$NEXT_PUBLIC_SITE
 # Next.js collects completely anonymous telemetry data about general usage.
 # Learn more here: https://nextjs.org/telemetry
 # Uncomment the following line in case you want to disable telemetry during the build.

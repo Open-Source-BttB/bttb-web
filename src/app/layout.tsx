@@ -1,6 +1,7 @@
 import { Header } from '@/components/Header'
 import { GoogleAnalytics } from '@/components/analytics'
 import { config } from '@/config/environment'
+import { site } from '@/config/sites'
 import clsx from 'clsx'
 import { GeistMono } from 'geist/font/mono'
 import type { Metadata } from 'next'
@@ -15,9 +16,10 @@ const InterVariable = localFont({
     { path: './InterVariable-Italic.woff2', style: 'italic' },
   ],
 })
+
 export const metadata: Metadata = {
-  title: 'RS.ai - AI Agents',
-  description: 'AI Agents for your business',
+  title: site.metadata.title,
+  description: site.metadata.description,
 }
 
 export default function RootLayout({
@@ -29,6 +31,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={clsx(GeistMono.variable, InterVariable.variable, 'antialiased')}
+      style={site.brandPalette as React.CSSProperties}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">

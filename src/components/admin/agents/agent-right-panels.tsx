@@ -42,7 +42,6 @@ interface AgentRightPanelsProps {
 	agent: Agent
 	onClose: () => void
 	onAgentSaved?: (agent: Agent) => void
-	showNewThreadButton?: boolean
 	/** Initial tab to show (e.g. from persisted preference). */
 	initialSection?: AgentRightPanelId
 	/** Called when user switches tab so parent can persist last-viewed panel. */
@@ -53,7 +52,6 @@ export default function AgentRightPanels({
 	agent,
 	onClose,
 	onAgentSaved,
-	showNewThreadButton = false,
 	initialSection = 'personality',
 	onSectionChange,
 }: AgentRightPanelsProps) {
@@ -151,15 +149,6 @@ export default function AgentRightPanels({
 							))}
 						</Listbox>
 					</div>
-					{showNewThreadButton ? (
-						<button
-							type="button"
-							disabled
-							className="inline-flex h-9 items-center rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-500 opacity-70 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
-						>
-							+ New Thread
-						</button>
-					) : null}
 					<button
 						type="button"
 						onClick={onClose}

@@ -40,3 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /.cursor/rules
+/public/logo_icon.png
+/public/logo_light.png
+/public/logo_dark.png
+/src/app/favicon.ico
+/src/app/images
