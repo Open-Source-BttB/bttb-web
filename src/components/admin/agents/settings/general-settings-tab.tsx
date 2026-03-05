@@ -3,7 +3,7 @@
 import { Agent, AGENT_INTRO_EMPTY_PLACEHOLDER } from '@/components/chat/types'
 import { AgentAPI } from '@/lib/api/agent.api'
 import clsx from 'clsx'
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { SettingsSectionLayout } from './settings-section-layout'
 import type { AgentTypeValue } from './types'
 
@@ -22,6 +22,9 @@ function getAgentType(agent?: Agent): AgentTypeValue {
 }
 
 export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = false }: Props) {
+  const scopeId = useId()
+  const visibilityName = `agent-visibility-${scopeId}`
+  const agentTypeName = `agent-type-${scopeId}`
   const [name, setName] = useState(agent?.name || '')
   const [description, setDescription] = useState(agent?.description || '')
   const [intro, setIntro] = useState(agent?.intro ?? '')
@@ -118,7 +121,7 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
                 setJustSaved(false)
               }
             }}
-            className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 disabled:bg-slate-50 disabled:opacity-90 dark:disabled:bg-slate-800"
+            className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 disabled:bg-slate-50 disabled:opacity-90 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800"
             placeholder="Agent name"
           />
         </div>
@@ -134,7 +137,7 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
                 setJustSaved(false)
               }
             }}
-            className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 disabled:bg-slate-50 disabled:opacity-90 dark:disabled:bg-slate-800"
+            className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 disabled:bg-slate-50 disabled:opacity-90 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800"
             placeholder="Short description for this agent"
           />
         </div>
@@ -152,14 +155,17 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
                 setJustSaved(false)
               }
             }}
-            className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 disabled:bg-slate-50 disabled:opacity-90 dark:disabled:bg-slate-800"
+            className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 disabled:bg-slate-50 disabled:opacity-90 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800"
             placeholder={AGENT_INTRO_EMPTY_PLACEHOLDER}
           />
         </div>
 
         {!isNew && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2 rounded-lg border border-gray-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
+            <div
+              key="visibility-group"
+              className="space-y-2 rounded-lg border border-gray-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800"
+            >
               <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Visibility</p>
               <p className="text-sm text-slate-600 dark:text-slate-300">Choose who can see this agent.</p>
               <div className="mt-3 space-y-2">
@@ -179,7 +185,8 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
                   >
                     <input
                       type="radio"
-                      name="agent-visibility"
+                      name={visibilityName}
+                      value={String(opt.value)}
                       checked={isPublic === opt.value}
                       disabled={readOnly}
                       onChange={() => {
@@ -198,7 +205,10 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
                 ))}
               </div>
             </div>
-            <div className="space-y-2 rounded-lg border border-gray-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
+            <div
+              key="agent-type-group"
+              className="space-y-2 rounded-lg border border-gray-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800"
+            >
               <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Agent type</p>
               <p className="text-sm text-slate-600 dark:text-slate-300">How this agent is categorized.</p>
               <div className="mt-3 space-y-2">
@@ -221,7 +231,8 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
                   >
                     <input
                       type="radio"
-                      name="agent-type"
+                      name={agentTypeName}
+                      value={opt.key}
                       checked={agentType === opt.key}
                       disabled={readOnly}
                       onChange={() => {

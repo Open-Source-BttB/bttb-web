@@ -117,9 +117,7 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
               <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} />
             ) : (
               <div className="flex flex-1 flex-col p-4 sm:p-6">
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  Save the agent first to link a survey.
-                </p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Save the agent first to link a survey.</p>
               </div>
             ))}
         </div>
