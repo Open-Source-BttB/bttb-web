@@ -1,4 +1,5 @@
 import { config } from '@/config/environment'
+import { site } from '@/config/sites'
 
 /**
  * Analytics utility functions for Google Analytics tracking
@@ -26,7 +27,7 @@ export function trackEvent(eventName: string, parameters: Record<string, any> = 
 
   window.gtag('event', eventName, {
     ...parameters,
-    custom_parameter_1: 'bttb.ai', // Optional: add custom parameters
+    custom_parameter_1: site.name,
   })
 
   if (config.features.debug) {

@@ -21,15 +21,26 @@ interface EnvironmentMeta {
   color: string
 }
 
+import { site } from '@/config/sites'
+
+const ENV_ALIASES: Record<string, Environment> = {
+  prod: 'production',
+  dev: 'development',
+  stage: 'staging',
+  staging: 'staging',
+  production: 'production',
+  development: 'development',
+}
+
 const getCurrentEnvironment = (): Environment => {
-  // Default to development if not specified
-  return (process.env.NEXT_PUBLIC_ENV as Environment) || 'development'
+  const raw = process.env.NEXT_PUBLIC_ENV
+  return (raw && ENV_ALIASES[raw]) || 'development'
 }
 
 const configurations: Record<Environment, EnvironmentConfig> = {
   development: {
     api: {
-      url: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001',
+      url: process.env.NEXT_PUBLIC_API_URL || site.apiDefaults.development,
       timeout: 30000,
       retries: 3,
     },
@@ -40,7 +51,7 @@ const configurations: Record<Environment, EnvironmentConfig> = {
   },
   staging: {
     api: {
-      url: process.env.NEXT_PUBLIC_API_URL || 'https://api-staging.rallysite.ai',
+      url: process.env.NEXT_PUBLIC_API_URL || site.apiDefaults.staging,
       timeout: 20000,
       retries: 2,
     },
@@ -51,7 +62,7 @@ const configurations: Record<Environment, EnvironmentConfig> = {
   },
   production: {
     api: {
-      url: process.env.NEXT_PUBLIC_API_URL || 'https://apiv2.rallysite.ai',
+      url: process.env.NEXT_PUBLIC_API_URL || site.apiDefaults.production,
       timeout: 10000,
       retries: 1,
     },
@@ -60,7 +71,7 @@ const configurations: Record<Environment, EnvironmentConfig> = {
       debug: false,
     },
     analytics: {
-      measurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || '',
+      measurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || site.apiDefaults.analyticsMeasurementId || '',
     },
   },
 }

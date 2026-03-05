@@ -26,11 +26,21 @@ ARG NEXT_PUBLIC_SERVER_API_URL
 ARG NEXT_PUBLIC_API_URL
 # ENV for app features
 ARG NEXT_PUBLIC_ENV
+ARG NEXT_PUBLIC_SITE
+# Specify possible values and default for NEXT_PUBLIC_SITE
+# Allowed values: rallysite, bttb, local
+# Default value: local
+ARG NEXT_PUBLIC_SITE=local
+RUN case "$NEXT_PUBLIC_SITE" in \
+  rallysite|bttb|local) ;; \
+  *) echo "ERROR: Invalid NEXT_PUBLIC_SITE value '$NEXT_PUBLIC_SITE'. Allowed: rallysite, bttb, local. Default: local" >&2; exit 1 ;; \
+esac
 
 # Set them as environment variables
 ENV NEXT_PUBLIC_SERVER_API_URL=$NEXT_PUBLIC_SERVER_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_ENV=$NEXT_PUBLIC_ENV
+ENV NEXT_PUBLIC_SITE=$NEXT_PUBLIC_SITE
 # Next.js collects completely anonymous telemetry data about general usage.
 # Learn more here: https://nextjs.org/telemetry
 # Uncomment the following line in case you want to disable telemetry during the build.

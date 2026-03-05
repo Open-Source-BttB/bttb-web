@@ -39,7 +39,9 @@ export default function CallToAction({ variant = 'default' }: CallToActionProps)
     if (variant === 'hero') {
       return (
         <div className="text-center">
-          <Button href="/workout">{authenticatedContent.ctaTitle}</Button>
+          <Button color="brand" href="/workout">
+            {authenticatedContent.ctaTitle}
+          </Button>
         </div>
       )
     }
@@ -49,8 +51,10 @@ export default function CallToAction({ variant = 'default' }: CallToActionProps)
           <Heading level={2} className="mb-3 text-xl font-semibold text-blue-900">
             {authenticatedContent.title}
           </Heading>
-          <Text className="mb-4 text-blue-700">{authenticatedContent.description}</Text>
-          <Button href="/workout">{authenticatedContent.ctaTitle}</Button>
+          <Text className="mb-4">{authenticatedContent.description}</Text>
+          <Button color="brand" href="/workout">
+            {authenticatedContent.ctaTitle}
+          </Button>
         </div>
       </Card>
     )
@@ -77,7 +81,7 @@ export default function CallToAction({ variant = 'default' }: CallToActionProps)
 
             {error && <ErrorMessage className="text-left">{error}</ErrorMessage>}
 
-            <Button type="submit" className="mt-3" disabled={isLoading || !email.trim()}>
+            <Button type="submit" color="brand" className="mt-3" disabled={isLoading || !email.trim()}>
               {isLoading ? (
                 <div className="flex items-center gap-2">
                   <Spinner /> Sending...
@@ -118,7 +122,7 @@ export default function CallToAction({ variant = 'default' }: CallToActionProps)
 
             {error && <ErrorMessage className="text-left">{error}</ErrorMessage>}
 
-            <Button type="submit" className="mt-3" disabled={isLoading || !email.trim()}>
+            <Button type="submit" color="brand" className="mt-3" disabled={isLoading || !email.trim()}>
               {isLoading ? (
                 <div className="flex items-center gap-2">
                   <Spinner /> Sending...

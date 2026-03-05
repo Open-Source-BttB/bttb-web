@@ -1,8 +1,8 @@
 'use client'
 
-import { STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS } from '@/config/constants'
 import { Agent } from '@/components/chat/types'
-import { ChevronRight } from 'lucide-react'
+import { site } from '@/config/sites'
+import { ArrowLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { ReactNode, useMemo } from 'react'
 
@@ -13,6 +13,8 @@ interface ChatBreadcrumbsProps {
   conversationName?: string
   /** When false, stock agents show "Your Agents" → /agents/yours instead of "Stock Agents" → /agents/stock. */
   showStockBreadcrumbLink?: boolean
+  /** When set, shows a back button before breadcrumbs that links to this href (e.g. agent page). */
+  backHref?: string
   rightActions?: ReactNode
 }
 
@@ -20,10 +22,11 @@ export default function ChatBreadcrumbs({
   agent,
   conversationName,
   showStockBreadcrumbLink,
+  backHref,
   rightActions,
 }: ChatBreadcrumbsProps) {
   const effectiveShowStock =
-    showStockBreadcrumbLink ?? STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS
+    showStockBreadcrumbLink ?? (site.stockAgentsVisibleToNormalUsers ?? true)
 
   const { typeLabel, typeHref } = useMemo(() => {
     if (agent.is_marketplace) return { typeLabel: 'Marketplace Agents', typeHref: '/agents/marketplace' }
@@ -52,6 +55,15 @@ export default function ChatBreadcrumbs({
       <div
         className="mx-auto flex h-full w-full max-w-4xl items-center justify-between gap-3 px-2"
       >
+        {backHref ? (
+          <Link
+            href={backHref}
+            aria-label="Back to agent"
+            className="mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+        ) : null}
         {/* Mobile: only last two breadcrumbs */}
         <nav className="flex min-w-0 flex-1 items-center gap-2 py-1 sm:hidden">
           {lastTwo.map((item, index) => (

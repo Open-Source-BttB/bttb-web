@@ -153,7 +153,7 @@ export const heroContent: HeroContent = {
     "Daily spiritual workouts designed to strengthen your mind, body, and spirit. Join thousands who have found peace and purpose through guided practice.",
 };
 
-// Authentication content
+// Authentication content (overridden by site.auth when set in config/sites)
 export interface AuthContent {
   id: number;
   title: string;
@@ -163,7 +163,7 @@ export interface AuthContent {
   signUpText: string;
 }
 
-export const authenticatedContent: AuthContent = {
+const defaultAuthenticated: AuthContent = {
   id: 1,
   title: "Ready for Your Daily Workout?",
   description: "Continue your spiritual journey with today's guided session.",
@@ -172,7 +172,7 @@ export const authenticatedContent: AuthContent = {
   signUpText: "Create Account",
 };
 
-export const nonAuthenticatedContent: AuthContent = {
+const defaultNonAuthenticated: AuthContent = {
   id: 2,
   title: "Join Our Spiritual Community",
   description:
@@ -181,3 +181,35 @@ export const nonAuthenticatedContent: AuthContent = {
   signInText: "Sign In",
   signUpText: "Create Account",
 };
+
+function getAuthContent(): { authenticated: AuthContent; nonAuthenticated: AuthContent } {
+  try {
+    const { site } = require('@/config/sites')
+    if (site?.auth) {
+      return {
+        authenticated: {
+          ...defaultAuthenticated,
+          title: site.auth.authenticatedTitle,
+          description: site.auth.authenticatedDescription,
+          ctaTitle: site.auth.authenticatedCtaTitle,
+        },
+        nonAuthenticated: {
+          ...defaultNonAuthenticated,
+          title: site.auth.nonAuthenticatedTitle,
+          description: site.auth.nonAuthenticatedDescription,
+          ctaTitle: site.auth.nonAuthenticatedCtaTitle,
+        },
+      }
+    }
+  } catch {
+    // ignore when config not available
+  }
+  return {
+    authenticated: defaultAuthenticated,
+    nonAuthenticated: defaultNonAuthenticated,
+  }
+}
+
+const authContent = getAuthContent()
+export const authenticatedContent: AuthContent = authContent.authenticated;
+export const nonAuthenticatedContent: AuthContent = authContent.nonAuthenticated;

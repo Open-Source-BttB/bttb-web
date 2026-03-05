@@ -4,7 +4,7 @@ import ConversationList from '@/components/chat/conversation-list'
 import { Agent, ChatConversation, ChatFolder, FolderPathItem } from '@/components/chat/types'
 import { useAgentRightPanelOpen } from '@/hooks'
 import SplitRightPanelLayout from '@/components/layout/split-right-panel-layout'
-import { STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS } from '@/config/constants'
+import { site } from '@/config/sites'
 import { PanelRightOpen } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
@@ -32,7 +32,8 @@ export default function AgentUnifiedView({
   const [currentAgent, setCurrentAgent] = useState(agent)
   const defaultPanel = 'personality' as const
 
-  const effectiveShowStock = showStockBreadcrumbLink ?? STOCK_AGENTS_VISIBLE_TO_NORMAL_USERS
+  const effectiveShowStock =
+    showStockBreadcrumbLink ?? (site.stockAgentsVisibleToNormalUsers ?? true)
 
   const { typeLabel, typeHref } = useMemo(() => {
     if (currentAgent.is_marketplace) {
@@ -92,7 +93,6 @@ export default function AgentUnifiedView({
             agent={currentAgent}
             onClose={() => setPanelState(null)}
             onAgentSaved={setCurrentAgent}
-            showNewThreadButton
             initialSection={panelState ?? defaultPanel}
             onSectionChange={(id) => setPanelState(id)}
           />
