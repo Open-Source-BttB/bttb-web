@@ -26,11 +26,11 @@ interface Props {
 
 export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
   const isNew = !agent?.id
-  const { isOwnerOrHasMinRole } = useAuth()
+  const { isOwnerOrHasMinRole, hasMinRole } = useAuth()
   const [activeTab, setActiveTab] = useState<TabId>('general')
 
   const showAiModelTab = !isNew && isOwnerOrHasMinRole(agent?.creator_id, 'admin')
-  const showSurveyMonkeyTab = !isNew
+  const showSurveyMonkeyTab = !isNew && hasMinRole('admin')
 
   const visibleTabs = SETTINGS_TABS.filter((tab) => {
     if (tab.id === 'general') return true
@@ -41,6 +41,12 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
 
   const nextTabAfterGeneral = showAiModelTab ? 'ai-model' : showSurveyMonkeyTab ? 'survey-monkey' : null
   const wasNewRef = useRef(isNew)
+
+  useEffect(() => {
+    if (activeTab === 'survey-monkey' && !showSurveyMonkeyTab) {
+      setActiveTab('general')
+    }
+  }, [activeTab, showSurveyMonkeyTab])
 
   useEffect(() => {
     const justCreated = wasNewRef.current && !isNew
