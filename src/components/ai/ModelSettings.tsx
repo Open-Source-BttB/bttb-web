@@ -1,5 +1,6 @@
 'use client'
 
+import { PanelSectionLoading } from '@/components/admin/agents/settings/panel-section-loading'
 import { Card } from '@/components/ui'
 import { Switch } from '@/components/ui/catalyst/switch'
 import { AIModelsAPI } from '@/lib/api/ai-models.api'
@@ -283,7 +284,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
   if (loading) {
     return (
       <Card className="p-6">
-        <Text className="text-slate-500 dark:text-slate-400">Loading model settings…</Text>
+        <PanelSectionLoading message="Loading model settings…" />
       </Card>
     )
   }

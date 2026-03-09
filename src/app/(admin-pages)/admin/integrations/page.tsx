@@ -1,18 +1,15 @@
 import { Card } from '@/components/ui'
 import { Heading, Text } from '@/ui-kit'
-import { ChartBarSquareIcon } from '@heroicons/react/24/outline'
 import Link from 'next/link'
 
-const INTEGRATIONS = [
-  {
-    id: 'survey-monkey',
-    name: 'Survey Monkey',
-    description: 'Surveys and questionnaires integration',
-    href: '/admin/integrations/survey-monkey',
-    icon: ChartBarSquareIcon,
-    color: 'bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400',
-  },
-] as const
+const INTEGRATIONS: Array<{
+  id: string
+  name: string
+  description: string
+  href: string
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+  color: string
+}> = []
 
 export default function IntegrationsListPage() {
   return (

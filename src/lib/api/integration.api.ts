@@ -20,15 +20,50 @@ export interface SurveyMonkeySurvey {
   updated_at: string
 }
 
+/** Survey item returned by verify credentials (id + title). Backend may return id as string or number. */
+export interface SurveyMonkeyVerifySurvey {
+  id: string | number
+  title: string
+}
+
+/** Credential returned by verify and by GET agent-survey. */
+export interface SurveyMonkeyCredential {
+  id: string
+  name?: string
+  /** Masked token when returned by GET (e.g. "5-ru***...rnXW"); never the raw secret. */
+  access_token?: string
+  [key: string]: unknown
+}
+
+/** Survey list item returned by GET agent-survey (surveys array). */
+export interface SurveyMonkeySurveyListItem {
+  survey_id: string
+  survey_name: string
+  modified_at?: string
+  created_at?: string
+  updated_at?: string
+}
+
 export interface SurveyMonkeyAgentSurvey {
   agent_id: string
-  survey_id: string
+  survey_id: string | null
+  credential_id: string | null
+  /** True when credential exists and is verified (has last_verified_at, no last_verify_error). */
+  credential_verified: boolean
   meta: {
     note?: string
     button_label?: string
-  }
-  created_at: string
-  updated_at: string
+  } | null
+  /** Full list of surveys from DB (for dropdown). */
+  surveys: SurveyMonkeySurveyListItem[]
+  credential?: SurveyMonkeyCredential | null
+  created_at?: string
+  updated_at?: string
+}
+
+export interface SurveyMonkeyVerifyResponse {
+  credential: SurveyMonkeyCredential
+  surveys: SurveyMonkeyVerifySurvey[]
 }
 
 export const IntegrationAPI = {
@@ -56,12 +91,32 @@ export const IntegrationAPI = {
     }
   },
 
-  /** Get Survey Monkey agent-survey link for an agent. */
-  getSurveyMonkeyAgentSurvey: async (agentId: string): Promise<SurveyMonkeyAgentSurvey | null> => {
+  /**
+   * Verify Survey Monkey access token and get credential + surveys.
+   * Use when user enters token and clicks Verify or Refresh.
+   */
+  verifySurveyMonkeyCredentials: async (params: {
+    agent_id: string
+    access_token: string
+    name?: string
+    api_base_url?: string
+    credential_id?: string
+  }): Promise<SurveyMonkeyVerifyResponse> => {
+    const data = await api.post<SurveyMonkeyVerifyResponse>('/integrations/survey-monkey/credentials/verify', params)
+    return data
+  },
+
+  /**
+   * Get Survey Monkey agent-survey link for an agent.
+   * @param refresh - When true, appends ?refresh=true so the backend refreshes the surveys list from Survey Monkey.
+   */
+  getSurveyMonkeyAgentSurvey: async (
+    agentId: string,
+    options?: { refresh?: boolean }
+  ): Promise<SurveyMonkeyAgentSurvey | null> => {
     try {
-      const data = await api.get<SurveyMonkeyAgentSurvey | null>(
-        `/integrations/survey-monkey/agent-survey/${agentId}`
-      )
+      const url = `/integrations/survey-monkey/agent-survey/${agentId}` + (options?.refresh ? '?refresh=true' : '')
+      const data = await api.get<SurveyMonkeyAgentSurvey | null>(url)
       return data ?? null
     } catch (error) {
       throw error
@@ -71,12 +126,13 @@ export const IntegrationAPI = {
   /** Create or update Survey Monkey agent-survey link. */
   saveSurveyMonkeyAgentSurvey: async (
     agentId: string,
-    payload: { survey_id: string; meta?: { note?: string; button_label?: string } }
+    payload: {
+      credential_id: string
+      survey_id: string
+      meta?: { note?: string; button_label?: string }
+    }
   ): Promise<SurveyMonkeyAgentSurvey> => {
-    const data = await api.post<SurveyMonkeyAgentSurvey>(
-      `/integrations/survey-monkey/agent-survey/${agentId}`,
-      payload
-    )
+    const data = await api.post<SurveyMonkeyAgentSurvey>(`/integrations/survey-monkey/agent-survey/${agentId}`, payload)
     return data
   },
 
