@@ -1,6 +1,19 @@
 import { Agent } from '@/components/chat/types'
 import { api } from './api'
 
+/**
+ * Full payload for PUT /agents/:id. All fields must be present; missing fields
+ * are treated as null by the backend.
+ */
+export type AgentUpdatePayload = {
+  name: string
+  description: string
+  intro: string
+  is_public: boolean
+  is_stock: boolean
+  is_marketplace: boolean
+}
+
 export const AgentAPI = {
   getAgentByAlias: async (alias: string): Promise<Agent> => {
     const path = `/agents/${alias}?is_alias=true`
@@ -29,13 +42,26 @@ export const AgentAPI = {
     return await api.get<Agent>(path)
   },
 
-  updateAgent: async (id: string, data: Partial<Agent>): Promise<Agent> => {
+  /** Full PUT: send all fields; backend treats missing as null. Use for general settings. */
+  updateAgent: async (id: string, data: AgentUpdatePayload): Promise<Agent> => {
+    const path = `/agents/${id}`
+    try {
+      const updated = await api.put<Agent>(path, data)
+      return updated
+    } catch (error) {
+      console.error('Error updating agent:', error)
+      throw error
+    }
+  },
+
+  /** Partial PATCH: send only properties to change. Use for personality / single-field updates. */
+  patchAgent: async (id: string, data: Partial<Agent>): Promise<Agent> => {
     const path = `/agents/${id}`
     try {
       const updated = await api.patch<Agent>(path, data)
       return updated
     } catch (error) {
-      console.error('Error updating agent:', error)
+      console.error('Error patching agent:', error)
       throw error
     }
   },

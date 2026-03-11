@@ -33,7 +33,7 @@ export default function AgentPersonalityPanel({ agent }: Props) {
     if (!canSave) return
     setSaving(true)
     try {
-      await AgentAPI.updateAgent(agent.id, { personality: value })
+      await AgentAPI.patchAgent(agent.id, { personality: value })
       setBaselineValue(value)
       setJustSaved(true)
     } finally {

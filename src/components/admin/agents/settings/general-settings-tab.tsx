@@ -62,7 +62,14 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
     if (isNew) return
     setSaving(true)
     try {
-      const payload = { name, description, intro: intro || undefined, is_public: isPublic, ...typeFlags }
+      const payload = {
+        name,
+        description,
+        intro: intro ?? '',
+        is_public: isPublic,
+        is_stock: typeFlags.is_stock,
+        is_marketplace: typeFlags.is_marketplace,
+      }
       const saved = await AgentAPI.updateAgent(agent!.id, payload)
       setBaseline({ name, description, intro, isPublic, agentType })
       setJustSaved(true)
