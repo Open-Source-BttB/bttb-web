@@ -1,5 +1,6 @@
 import { ChatMessage, RealtimeSessionResponse } from '@/components/chat/types'
 // import { createDummyChatMessage, createDummySpeechToTextResponse, createDummySystemPrompt } from '@/data/chat'
+import { type VideoProgressEvent } from '@/lib/utils/video-progress-utils'
 import { stripYouTubeIdsForSpeech } from '@/lib/utils/youtube-utils'
 import { ChatInput, Item } from '../assistant'
 import { api, SSEData } from './api'
@@ -90,6 +91,24 @@ export const ChatAPI = {
       }))
     } catch (error) {
       console.error('Error getting messages:', error)
+      throw error
+    }
+  },
+
+  postRelatedVideoProgress: async (data: {
+    yt_video_id: string
+    conversation_id: string
+    event: VideoProgressEvent
+  }): Promise<void> => {
+    try {
+      await api.post('/related-video/progress', data)
+    } catch (error) {
+      console.error('Error posting related video progress:', {
+        conversationId: data.conversation_id,
+        ytVideoId: data.yt_video_id,
+        event: data.event,
+        error,
+      })
       throw error
     }
   },

@@ -1,94 +1,39 @@
 'use client'
 
-import { ensureYoutubeScript, YOUTUBE_PLAYER_STATE, type YoutubePlayer } from '@/lib/utils/youtube-utils'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { YOUTUBE_PLAYER_STATE } from '@/lib/utils/youtube-utils'
+import { useCallback, useEffect, useRef } from 'react'
+import { type VideoPlayerEvent } from '../VideoPlayer'
+import { useYouTubePlayerCore } from '../youtube/use-youtube-player-core'
 import { useYoutubePlayer } from './youtube-player-context'
 
 interface InlineYoutubePlayerProps {
   videoId: string
   playerId: string
+  onEvent?: (event: VideoPlayerEvent) => void
   className?: string
 }
 
-export function InlineYoutubePlayer({ videoId, playerId, className }: InlineYoutubePlayerProps) {
+export function InlineYoutubePlayer({ videoId, playerId, onEvent, className }: InlineYoutubePlayerProps) {
   const { activePlayerId, setActivePlayer, registerPlayer } = useYoutubePlayer()
   const containerRef = useRef<HTMLDivElement | null>(null)
   const wrapperRef = useRef<HTMLDivElement | null>(null)
-  const playerRef = useRef<YoutubePlayer | null>(null)
-  const [isReady, setIsReady] = useState(false)
-
-  const pauseVideo = useCallback(() => {
-    if (playerRef.current && typeof playerRef.current.pauseVideo === 'function') {
-      try {
-        const state = playerRef.current.getPlayerState()
-        if (state === YOUTUBE_PLAYER_STATE.PLAYING) {
-          playerRef.current.pauseVideo()
-        }
-      } catch (error) {
-        console.error('Error pausing video:', error)
+  const handleInlineEvent = useCallback(
+    (event: VideoPlayerEvent) => {
+      if (event === 'play' || event === 'start') {
+        setActivePlayer(playerId)
       }
-    }
-  }, [])
+      onEvent?.(event)
+    },
+    [onEvent, playerId, setActivePlayer]
+  )
 
-  const handlePlay = useCallback(() => {
-    setActivePlayer(playerId)
-  }, [playerId, setActivePlayer])
-
-  useEffect(() => {
-    let mounted = true
-
-    const initialize = async () => {
-      await ensureYoutubeScript()
-      if (!mounted || !containerRef.current || !window.YT?.Player) {
-        return
-      }
-
-      if (playerRef.current) {
-        playerRef.current.destroy()
-      }
-
-      const player = new window.YT.Player(containerRef.current, {
-        videoId,
-        playerVars: {
-          playsinline: 1,
-          autoplay: 0,
-          controls: 1,
-          rel: 0,
-          modestbranding: 1,
-        },
-        events: {
-          onReady: (event) => {
-            if (!mounted) return
-            playerRef.current = event.target
-            setIsReady(true)
-          },
-          onStateChange: (event) => {
-            if (!mounted) return
-            const state = event.data
-            if (state === YOUTUBE_PLAYER_STATE.PLAYING) {
-              handlePlay()
-            }
-          },
-        },
-      })
-
-      playerRef.current = player
-    }
-
-    initialize()
-
-    return () => {
-      mounted = false
-      if (playerRef.current) {
-        try {
-          playerRef.current.destroy()
-        } catch (error) {
-          console.error('Error destroying player:', error)
-        }
-        playerRef.current = null
-      }
-    }
-  }, [videoId, handlePlay])
+  const { playerRef, isReady, pauseVideo, clearProgressTimer } = useYouTubePlayerCore({
+    containerRef,
+    videoId,
+    autoPlay: false,
+    muted: false,
+    onEvent: handleInlineEvent,
+  })
 
   // Register pause function with context
   useEffect(() => {
@@ -102,8 +47,9 @@ export function InlineYoutubePlayer({ videoId, playerId, className }: InlineYout
   useEffect(() => {
     if (activePlayerId !== null && activePlayerId !== playerId && isReady) {
       pauseVideo()
+      clearProgressTimer()
     }
-  }, [activePlayerId, playerId, pauseVideo, isReady])
+  }, [activePlayerId, playerId, pauseVideo, isReady, clearProgressTimer])
 
   // Use Intersection Observer to pause video when it scrolls out of view
   useEffect(() => {
@@ -119,6 +65,7 @@ export function InlineYoutubePlayer({ videoId, playerId, className }: InlineYout
               const state = playerRef.current.getPlayerState()
               if (state === YOUTUBE_PLAYER_STATE.PLAYING) {
                 pauseVideo()
+                clearProgressTimer()
               }
             } catch (error) {
               // Ignore errors if player is not ready
@@ -138,7 +85,7 @@ export function InlineYoutubePlayer({ videoId, playerId, className }: InlineYout
     return () => {
       observer.disconnect()
     }
-  }, [isReady, pauseVideo])
+  }, [isReady, pauseVideo, clearProgressTimer])
 
   return (
     <div ref={wrapperRef} className={`relative my-4 h-0 max-w-full overflow-hidden pb-[56.25%] ${className || ''}`}>

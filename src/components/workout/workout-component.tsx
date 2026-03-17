@@ -4,6 +4,11 @@ import { VideoPlayer, VideoPlayerEvent } from '@/components/VideoPlayer'
 import { ConversationAPI } from '@/lib/api/conversation.api'
 import { WorkoutAPI } from '@/lib/api/workout.api'
 import { formatDateTimeInCentralTime, trackVideoInteraction, trackWorkoutProgress } from '@/lib/utils'
+import {
+  mapMilestoneToProgressEvent,
+  markProgressEventSent,
+  shouldSendProgressEvent,
+} from '@/lib/utils/video-progress-utils'
 import { Card } from '@/ui'
 import { Button, Checkbox, CheckboxField, CheckboxGroup, Description, Fieldset, Heading, Label, Text } from '@/ui-kit'
 import { ChatBubbleLeftIcon, CheckIcon, NoSymbolIcon, PlayIcon } from '@heroicons/react/16/solid'
@@ -192,9 +197,6 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
     if (!isStarted) return
     if (!hasCompletedSession) return
 
-    // Track workout completion
-    // trackWorkoutProgress(workout.id, 'complete')
-
     if (!chatWithLibrarian) return
     if (convoCreatedRef.current) return
 
@@ -238,70 +240,46 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
       }
 
       const ytVideoId = currentStep.youtubeId
-      // Avoid duplicate posts for the same milestone per video
-      const sentMilestonesKey = `${ytVideoId}::sent`
-      const sentMilestones: Set<VideoPlayerEvent> = (window as any)[sentMilestonesKey] || new Set()
-
-      const postOnce = async (milestone: VideoPlayerEvent) => {
-        if (milestone && sentMilestones.has(milestone)) return
-        try {
-          const eventMap: Record<Partial<VideoPlayerEvent>, 'start' | 'q_25' | 'q_50' | 'q_75' | 'complete'> = {
-            ready: 'start', // not sent; guard below
-            start: 'start',
-            play: 'start', // treat play as start; guard will dedupe
-            pause: 'start', // not sent; guard below
-            '25': 'q_25',
-            '50': 'q_50',
-            '75': 'q_75',
-            complete: 'complete',
-          }
-
-          // Skip noisy events we don't send
-          if (milestone === 'ready' || milestone === 'pause') return
-
-          await WorkoutAPI.postProgress({
-            workout_id: workout.id,
-            yt_video_id: ytVideoId,
-            event: eventMap[milestone],
-          })
-          if (milestone) {
-            sentMilestones.add(milestone)
-            ;(window as any)[sentMilestonesKey] = sentMilestones
-          }
-        } catch (e) {
-          console.error('Failed to post workout progress', e)
-        }
-      }
-
-      switch (event) {
-        case 'start':
-          await postOnce('start')
-          // trackVideoInteraction(ytVideoId, 'start') // not sent; guard below
-          break
-        case '25':
-          await postOnce('25')
-          // trackVideoInteraction(ytVideoId, 'quarter', 25)
-          break
-        case '50':
-          await postOnce('50')
-          // trackVideoInteraction(ytVideoId, 'quarter', 50)
-          break
-        case '75':
-          await postOnce('75')
-          // trackVideoInteraction(ytVideoId, 'quarter', 75)
-          break
-        case 'complete':
+      const progressEvent = mapMilestoneToProgressEvent(event, {
+        includeReady: false,
+      })
+      if (!progressEvent) {
+        if (event === 'complete') {
           console.log('currentStep :: markComplete', currentStep)
           markComplete(currentStep.id)
-          await postOnce('complete')
-          // trackVideoInteraction(ytVideoId, 'complete', 100)
-          // trackWorkoutProgress(workout.id, 'step_complete', currentStep.id)
-          break
-        default:
-          break
+        }
+        return
+      }
+      if (progressEvent === 'ready') {
+        return
+      }
+
+      const scope = `workout:${workout.id}`
+      if (!shouldSendProgressEvent(scope, ytVideoId, progressEvent)) {
+        if (event === 'complete') {
+          console.log('currentStep :: markComplete', currentStep)
+          markComplete(currentStep.id)
+        }
+        return
+      }
+
+      if (event === 'complete') {
+        console.log('currentStep :: markComplete', currentStep)
+        markComplete(currentStep.id)
+      }
+
+      try {
+        await WorkoutAPI.postProgress({
+          workout_id: workout.id,
+          yt_video_id: ytVideoId,
+          event: progressEvent,
+        })
+        markProgressEventSent(scope, ytVideoId, progressEvent)
+      } catch (e) {
+        console.error('Failed to post workout progress', e)
       }
     },
-    [currentStep, workout.id, preview]
+    [currentStep, workout.id, preview, markComplete]
   )
 
   useEffect(() => {
@@ -428,4 +406,3 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
     </div>
   )
 }
-

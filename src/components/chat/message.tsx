@@ -1,7 +1,9 @@
 'use client'
 
 import { MessageItem } from '@/lib/assistant'
+import { ChatAPI } from '@/lib/api/chat.api'
 import { formatDateTimeInCentralTime } from '@/lib/utils/date-time-utils'
+import { mapMilestoneToProgressEvent, markProgressEventSent, shouldSendProgressEvent } from '@/lib/utils/video-progress-utils'
 import { splitTextByYouTubeIds, type TextSegment } from '@/lib/utils/youtube-utils'
 import useConversationStore from '@/stores/useConversationStore'
 import { AlertTriangle, RotateCcw } from 'lucide-react'
@@ -9,6 +11,7 @@ import React, { useMemo } from 'react'
 import ReactMarkdown from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
+import { type VideoPlayerEvent } from '../VideoPlayer'
 import { InlineYoutubePlayer } from './inline-youtube-player'
 
 interface MessageProps {
@@ -18,7 +21,7 @@ interface MessageProps {
 
 const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
   const { content, role } = message
-  const { isAssistantLoading } = useConversationStore()
+  const { isAssistantLoading, conversationId } = useConversationStore()
 
   const textContent = content[0]?.text || ''
 
@@ -45,20 +48,44 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
     return <div className="mb-1 text-xs text-gray-500 dark:text-gray-400">{formatted}</div>
   }
 
+  const handleRelatedVideoEvent = React.useCallback(
+    async (videoId: string, event: VideoPlayerEvent) => {
+      if (!conversationId) {
+        return
+      }
+
+      const progressEvent = mapMilestoneToProgressEvent(event, {
+        includeReady: true,
+      })
+      if (!progressEvent) {
+        return
+      }
+
+      const scope = `related-video:${conversationId}`
+      if (!shouldSendProgressEvent(scope, videoId, progressEvent)) {
+        return
+      }
+
+      try {
+        await ChatAPI.postRelatedVideoProgress({
+          yt_video_id: videoId,
+          conversation_id: conversationId,
+          event: progressEvent,
+        })
+        markProgressEventSent(scope, videoId, progressEvent)
+      } catch (error) {
+        console.error('Failed to post related video progress', error)
+      }
+    },
+    [conversationId]
+  )
+
   return (
     <div className="flex flex-col overflow-x-auto">
       {/* Timestamp && TTFB */}
 
-
-
-
-
-
-
       {role === 'user' ? (
         <div className="mt-1 flex justify-end">{renderTimestamp()}</div>
-
-
       ) : (
         <div className="mt-1 flex justify-start">
           {renderTtfb()}
@@ -80,15 +107,16 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
             </ReactMarkdown>
           ) : (
             <div className="flex flex-col">
-
               <div className="markdown-body prose prose-sm max-w-none break-words dark:prose-invert">
                 {textSegments.map((segment, index) => {
                   if (segment.type === 'youtube' && segment.videoId) {
+                    const videoId = segment.videoId
                     return (
                       <InlineYoutubePlayer
                         key={`${message.id}-${segment.videoId}-${index}`}
-                        videoId={segment.videoId}
+                        videoId={videoId}
                         playerId={`${message.id}-${segment.videoId}-${index}`}
+                        onEvent={(event) => handleRelatedVideoEvent(videoId, event)}
                       />
                     )
                   }
@@ -136,4 +164,3 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
 }
 
 export default Message
-
