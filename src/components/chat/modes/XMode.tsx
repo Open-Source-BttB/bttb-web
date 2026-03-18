@@ -16,6 +16,7 @@ export default function XMode({ conversationId, agentId, onSendText, onOpenChang
 
   /** Flag to prevent circular updates between manual edits and transcript changes */
   const isManualEditRef = useRef(false)
+  const isClearingRef = useRef(false)
 
   /** STT component ref */
   const sttRef = useRef<SpeechToTextV2Handle | null>(null)
@@ -56,8 +57,12 @@ export default function XMode({ conversationId, agentId, onSendText, onOpenChang
       }
 
       // Clear and send
+      isClearingRef.current = true
       setValue('')
       sttRef.current?.clearTranscript()
+      requestAnimationFrame(() => {
+        isClearingRef.current = false
+      })
       await onSendText(message)
     },
     [value, onSendText]
@@ -94,6 +99,7 @@ export default function XMode({ conversationId, agentId, onSendText, onOpenChang
         ref={sttRef}
         onTranscriptChange={(text, caretPosition) => {
           // Only update value from transcript changes when NOT manually editing
+          if (isClearingRef.current) return
           if (!isManualEditRef.current) {
             setValue(text)
             // Restore caret position after value update

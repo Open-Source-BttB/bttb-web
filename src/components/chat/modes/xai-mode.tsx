@@ -59,6 +59,7 @@ export default function XAiMode({
   const sttRef = useRef<SpeechToTextV2Handle | null>(null)
   const spokenRef = useRef<SpokenResponsePlayerHandle | null>(null)
   const isManualEditRef = useRef(false)
+  const isClearingRef = useRef(false)
 
   const [voiceSessionActive, setVoiceSessionActive] = useState(
     startInConversationMode ?? envConversationDefault ?? false
@@ -140,8 +141,12 @@ export default function XAiMode({
         sttRef.current.stopRecording()
       }
 
+      isClearingRef.current = true
       setValue('')
       sttRef.current?.clearTranscript()
+      requestAnimationFrame(() => {
+        isClearingRef.current = false
+      })
       await onSendText(message)
     },
     [value, onSendText, conversationActive]
@@ -283,6 +288,7 @@ export default function XAiMode({
         onTranscriptChange={(text, caretPosition) => {
           if (conversationActive) return
           if (isManualEditRef.current) return
+          if (isClearingRef.current) return
           setValue(text)
           if (typeof caretPosition === 'number') {
             requestAnimationFrame(() => {

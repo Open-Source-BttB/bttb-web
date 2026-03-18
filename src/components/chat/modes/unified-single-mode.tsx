@@ -40,6 +40,7 @@ export default function UnifiedSingleMode({
   const sttRef = useRef<SpeechToTextV2Handle | null>(null)
   const spokenRef = useRef<SpokenResponsePlayerHandle | null>(null)
   const isManualEditRef = useRef(false)
+  const isClearingRef = useRef(false)
 
   const [voiceSessionActive, setVoiceSessionActive] = useState(
     startInConversationMode ?? envConversationDefault ?? false
@@ -102,8 +103,12 @@ export default function UnifiedSingleMode({
         sttRef.current.stopRecording()
       }
 
+      isClearingRef.current = true
       setValue('')
       sttRef.current?.clearTranscript()
+      requestAnimationFrame(() => {
+        isClearingRef.current = false
+      })
       await onSendText(message)
     },
     [value, onSendText, conversationActive]
@@ -154,6 +159,7 @@ export default function UnifiedSingleMode({
         onTranscriptChange={(text, caretPosition) => {
           if (conversationActive) return
           if (isManualEditRef.current) return
+          if (isClearingRef.current) return
           setValue(text)
           if (typeof caretPosition === 'number') {
             requestAnimationFrame(() => {
