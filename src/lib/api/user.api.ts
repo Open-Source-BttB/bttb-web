@@ -14,7 +14,13 @@ export const UserAPI = {
    */
   updateMyProfile: async (data: UpdateProfileRequest): Promise<User | null> => {
     try {
-      const response = await api.patch<User>(`/user/me`, data)
+      const body: UpdateProfileRequest = {
+        first_name: data.first_name,
+        last_name: data.last_name,
+        age: data.age,
+        sex: data.sex,
+      }
+      const response = await api.patch<User>(`/user/me`, body)
       return response
     } catch (error) {
       console.error('Error updating user profile:', error)

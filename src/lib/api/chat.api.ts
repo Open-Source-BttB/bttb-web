@@ -280,34 +280,14 @@ export const ChatAPI = {
     }
   },
 
-  textToSpeech: async (data: {
-    text: string
-    voice?: string
-    format?: 'wav' | 'mp3'
-    speed?: number
-    accent?: string
-    emotional_range?: string
-    intonation?: string
-    impressions?: string
-    tone?: string
-    whispering?: boolean
-  }): Promise<Blob> => {
+  textToSpeech: async (data: { agent_id: string; text: string }): Promise<Blob> => {
     try {
       const sanitizedText = stripYouTubeIdsForSpeech(data.text)
       const payload = {
-        // voice: 'alloy',
-        format: 'wav',
-        speed: 1.0,
-        accent: 'General American',
-        emotional_range: 'warm and friendly',
-        intonation: 'natural with slight emphasis on key words',
-        impressions: 'confident and helpful',
-        tone: 'conversational',
-        whispering: false,
-        ...data,
+        agent_id: data.agent_id,
         text: sanitizedText,
       }
-      const accept = payload.format === 'mp3' ? 'audio/mpeg' : 'audio/wav'
+      const accept = 'audio/wav'
       const arrayBuffer = await api.post<ArrayBuffer>('/audio/tts/stream', payload, {
         responseType: 'arraybuffer',
         headers: {

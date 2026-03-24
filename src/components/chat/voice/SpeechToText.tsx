@@ -269,7 +269,7 @@ export default function SpeechToText({
 
       setState((prev) => ({ ...prev, isGeneratingAudio: true }))
       try {
-        const audioBlob = await ChatAPI.textToSpeech({ text })
+        const audioBlob = await ChatAPI.textToSpeech({ agent_id: agentId, text })
 
         console.log('Response from TTS:', audioBlob)
 
@@ -349,7 +349,7 @@ export default function SpeechToText({
         }))
       }
     },
-    [setupAudioPlayback, isSoundEnabled]
+    [setupAudioPlayback, isSoundEnabled, agentId]
   )
 
   // Watch for AI response changes

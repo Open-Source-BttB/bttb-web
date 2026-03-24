@@ -218,7 +218,9 @@ export default function XMode({ conversationId, agentId, onSendText, onOpenChang
             </div>
 
             {/* SpokenResponsePlayer - only render when playback is enabled */}
-            {playbackEnabled && <SpokenResponsePlayer ref={spokenRef} onPlayingChange={() => {}} />}
+            {playbackEnabled && (
+              <SpokenResponsePlayer agentId={agentId} ref={spokenRef} onPlayingChange={() => {}} />
+            )}
           </div>
         )}
       </SpeechToTextV2>

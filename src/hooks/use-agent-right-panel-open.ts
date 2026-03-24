@@ -13,7 +13,8 @@ const DEBOUNCE_MS = 400
 
 /**
  * Persisted open state and last-viewed panel for the agent right panel.
- * When closed the preference is removed; when open we store the panel id (personality, general, ai-model, survey-monkey).
+ * When closed the preference is removed; when open we store the panel id (personality, general,
+ * ai-model, voice-vibe, survey-monkey).
  * Saves to API with debounce to avoid rapid requests when opening/closing or switching tabs.
  */
 export function useAgentRightPanelOpen(): [

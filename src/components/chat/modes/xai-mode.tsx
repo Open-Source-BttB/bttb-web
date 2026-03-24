@@ -376,7 +376,9 @@ export default function XAiMode({
               </div>
             </div>
 
-            {readToMeEnabled && <SpokenResponsePlayer ref={spokenRef} onPlayingChange={() => {}} />}
+            {readToMeEnabled && (
+              <SpokenResponsePlayer agentId={agentId} ref={spokenRef} onPlayingChange={() => {}} />
+            )}
 
             {voiceSessionActive && (
               <div className="sr-only">

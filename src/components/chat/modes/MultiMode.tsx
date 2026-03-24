@@ -170,7 +170,9 @@ export default function MultiMode({
                   />
                 )}
               </SpeechToText>
-              {playbackActive && <SpokenResponsePlayer ref={spokenRef} onPlayingChange={() => {}} />}
+              {playbackActive && (
+                <SpokenResponsePlayer agentId={agentId} ref={spokenRef} onPlayingChange={() => {}} />
+              )}
             </div>
           )}
 

@@ -320,6 +320,7 @@ export default function SingleMode({
 
 						{readToMeEnabled && (
 							<SpokenResponsePlayer
+								agentId={agentId}
 								ref={spokenRef}
 								onPlayingChange={() => {}}
 							/>
