@@ -100,7 +100,9 @@ export default function PushToTalk({ conversationId, agentId, onSendText, onOpen
             </div>
           )}
         </SpeechToText>
-        {speakBack && <SpokenResponsePlayer ref={spokenRef} onPlayingChange={setIsVoicePlaying} />}
+        {speakBack && (
+          <SpokenResponsePlayer agentId={agentId} ref={spokenRef} onPlayingChange={setIsVoicePlaying} />
+        )}
       </div>
     </div>
   )

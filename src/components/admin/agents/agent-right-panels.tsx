@@ -4,13 +4,14 @@ import { Agent } from '@/components/chat/types'
 import { Listbox, ListboxLabel, ListboxOption } from '@/components/ui/catalyst/listbox'
 import { useAuth } from '@/hooks'
 import type { AgentRightPanelId } from '@/lib/agent-right-panel'
-import { ChartBarIcon, Cog6ToothIcon, CpuChipIcon, SparklesIcon } from '@heroicons/react/16/solid'
+import { ChartBarIcon, Cog6ToothIcon, CpuChipIcon, SparklesIcon, SpeakerWaveIcon } from '@heroicons/react/16/solid'
 import { X } from 'lucide-react'
 import { ComponentType, useEffect, useMemo, useState } from 'react'
 import AgentPersonalityPanel from './agent-personality-panel'
 import { AiModelSettingsTab } from './settings/ai-model-settings-tab'
 import { GeneralSettingsTab } from './settings/general-settings-tab'
 import { SurveyMonkeySettingsTab } from './settings/survey-monkey-settings-tab'
+import { AgentAudioProfileTab } from '@/components/admin/agent-audio'
 
 type SectionOption = {
   id: AgentRightPanelId
@@ -26,6 +27,7 @@ const sectionOptions: SectionOption[] = [
   { id: 'personality', label: 'Personality', icon: SparklesIcon },
   { id: 'general', label: 'General', icon: Cog6ToothIcon },
   { id: 'ai-model', label: 'AI Model', icon: CpuChipIcon },
+  { id: 'voice-vibe', label: 'Voice & vibe', icon: SpeakerWaveIcon },
   { id: 'survey-monkey', label: 'Survey Monkey', icon: ChartBarIcon },
 ]
 
@@ -54,11 +56,17 @@ export default function AgentRightPanels({
   }, [initialSection])
 
   const canEditAgent = isOwnerOrHasMinRole(agent.creator_id, 'admin')
+  const showVoiceVibeSection = hasMinRole('admin')
   const showSurveyMonkeySection = hasMinRole('admin')
 
   const visibleSectionOptions = useMemo(
-    () => sectionOptions.filter((section) => section.id !== 'survey-monkey' || showSurveyMonkeySection),
-    [showSurveyMonkeySection]
+    () =>
+      sectionOptions.filter((section) => {
+        if (section.id === 'voice-vibe') return showVoiceVibeSection
+        if (section.id === 'survey-monkey') return showSurveyMonkeySection
+        return true
+      }),
+    [showSurveyMonkeySection, showVoiceVibeSection]
   )
 
   useEffect(() => {
@@ -66,6 +74,12 @@ export default function AgentRightPanels({
       setActiveSection('personality')
     }
   }, [activeSection, showSurveyMonkeySection])
+
+  useEffect(() => {
+    if (activeSection === 'voice-vibe' && !showVoiceVibeSection) {
+      setActiveSection('personality')
+    }
+  }, [activeSection, showVoiceVibeSection])
 
   const activeOption = visibleSectionOptions.find((section) => section.id === activeSection) || visibleSectionOptions[0]
 
@@ -88,6 +102,10 @@ export default function AgentRightPanels({
 
     if (activeSection === 'ai-model') {
       return <AiModelSettingsTab agent={agent} onClose={onClose} canEdit={canEditAgent} />
+    }
+
+    if (activeSection === 'voice-vibe') {
+      return <AgentAudioProfileTab agent={agent} canEdit />
     }
 
     return <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} />

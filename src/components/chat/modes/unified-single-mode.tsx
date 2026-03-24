@@ -235,7 +235,9 @@ export default function UnifiedSingleMode({
               </div>
             </div>
 
-            {readToMeEnabled && <SpokenResponsePlayer ref={spokenRef} onPlayingChange={() => {}} />}
+            {readToMeEnabled && (
+              <SpokenResponsePlayer agentId={agentId} ref={spokenRef} onPlayingChange={() => {}} />
+            )}
 
             {voiceSessionActive && (
               <div className="sr-only">

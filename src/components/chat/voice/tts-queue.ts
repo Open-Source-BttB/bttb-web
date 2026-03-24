@@ -1,6 +1,7 @@
 import { ChatAPI } from '@/api/chat.api'
 
 export interface TTSQueueConfig {
+  agentId: string
   bufferTargetSec: number
   bufferMinSec: number
   crossfadeMs: number
@@ -106,7 +107,7 @@ export class TTSQueue {
     const chunk: AudioChunk = { id, text: nextText, status: 'pending' }
     this.queue.push(chunk)
     try {
-      const blob = (await ChatAPI.textToSpeech({ text: nextText })) as Blob
+      const blob = (await ChatAPI.textToSpeech({ agent_id: this.cfg.agentId, text: nextText })) as Blob
       if (this.destroyed) return
       const url = URL.createObjectURL(blob)
       // naive duration estimate: 180 wpm -> 3 wps

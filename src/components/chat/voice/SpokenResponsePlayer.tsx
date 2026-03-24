@@ -5,6 +5,7 @@ import { splitCompleteSentences } from './sentence-splitter'
 import { TTSQueue } from './tts-queue'
 
 interface SpokenResponsePlayerProps {
+  agentId: string
   text?: string | null
   enabled?: boolean
   bufferTargetSec?: number
@@ -37,6 +38,7 @@ const DEFAULTS = {
 
 const SpokenResponsePlayerInner = (
   {
+    agentId,
     text,
     enabled = true,
     bufferTargetSec = DEFAULTS.bufferTargetSec,
@@ -48,6 +50,7 @@ const SpokenResponsePlayerInner = (
 ) => {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const queueRef = useRef<TTSQueue | null>(null)
+  const queueKeyRef = useRef<string>('')
   const pendingRef = useRef<string>('')
   const lastFlushAtRef = useRef<number>(0)
 
@@ -55,11 +58,19 @@ const SpokenResponsePlayerInner = (
     if (!audioRef.current) {
       audioRef.current = new Audio()
     }
-    if (!queueRef.current) {
-      queueRef.current = new TTSQueue(audioRef.current, { bufferTargetSec, bufferMinSec, crossfadeMs })
+    const key = `${agentId}:${bufferTargetSec}:${bufferMinSec}:${crossfadeMs}`
+    if (!queueRef.current || queueKeyRef.current !== key) {
+      queueRef.current?.destroy()
+      queueRef.current = new TTSQueue(audioRef.current, {
+        agentId,
+        bufferTargetSec,
+        bufferMinSec,
+        crossfadeMs,
+      })
+      queueKeyRef.current = key
     }
     return queueRef.current
-  }, [bufferTargetSec, bufferMinSec, crossfadeMs])
+  }, [agentId, bufferTargetSec, bufferMinSec, crossfadeMs])
 
   const addDelta = useCallback(
     (delta: string) => {
@@ -118,7 +129,7 @@ const SpokenResponsePlayerInner = (
       //   }
       // }
     },
-    [ensureQueue, bufferTargetSec]
+    [ensureQueue]
   )
 
   const flush = useCallback(() => {
@@ -215,6 +226,7 @@ const SpokenResponsePlayerInner = (
       try {
         queueRef.current?.destroy()
         queueRef.current = null
+        queueKeyRef.current = ''
         pendingRef.current = ''
         lastFlushAtRef.current = 0
       } catch {}

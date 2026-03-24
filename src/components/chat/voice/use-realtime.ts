@@ -6,7 +6,6 @@ import { BASE_URL } from './consts'
 import { ConversationMode } from '@/components/chat/types'
 import { ChatAPI } from '@/lib/api/chat.api'
 import { YoutubeAPI } from '@/lib/api/youtube.api'
-import { Item, MessageItem } from '@/lib/assistant'
 import { RealtimeTranscriptService } from '@/lib/realtime-transcript'
 import useConversationStore from '@/stores/useConversationStore'
 

@@ -10,7 +10,6 @@ import {
   UserInfoField,
 } from '@/components/survey/types'
 import { useAuth } from '@/hooks'
-import { AuthAPI, UpdateProfileRequest } from '@/lib/api/auth.api'
 import { SurveyAPI } from '@/lib/api/survey.api'
 import { UserAPI } from '@/lib/api/user.api'
 import { Card, Spinner } from '@/ui'
@@ -84,7 +83,21 @@ export function UserInfoForm({ userInfoFields, user, onNext, onSuccess }: UserIn
         userInfo.age = Number(userInfo.age)
         try {
           setIsSubmitting(true)
-          const updated = await UserAPI.updateMyProfile(userInfo as UpdateProfileRequest)
+          // Only send fields the API accepts — never send full User (email, id, role, …)
+          // or the backend may persist empty / stale email.
+          const payload = {
+            first_name:
+              typeof userInfo.first_name === 'string' && userInfo.first_name.trim() !== ''
+                ? userInfo.first_name.trim()
+                : null,
+            last_name:
+              typeof userInfo.last_name === 'string' && userInfo.last_name.trim() !== ''
+                ? userInfo.last_name.trim()
+                : null,
+            age: Number.isFinite(Number(userInfo.age)) ? Number(userInfo.age) : null,
+            sex: userInfo.sex ?? null,
+          }
+          const updated = await UserAPI.updateMyProfile(payload)
           if (updated) {
             onSuccess?.(updated as User)
           }
