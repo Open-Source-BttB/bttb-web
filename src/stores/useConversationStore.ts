@@ -10,6 +10,8 @@ interface ConversationState {
   chatInput: ChatInput
   isAssistantLoading: boolean
   isAssistantStreaming: boolean
+  /** True while reasoning SSE deltas are arriving for the current turn. */
+  isReasoningStreaming: boolean
   conversationId: string
   chatMode: ChatMode
   setConversationId: (id: string) => void
@@ -19,6 +21,7 @@ interface ConversationState {
   addChatMessage: (item: Item) => void
   setAssistantLoading: (loading: boolean) => void
   setAssistantStreaming: (streaming: boolean) => void
+  setReasoningStreaming: (streaming: boolean) => void
   rawSet: (state: any) => void
   upsertStreamingUserMessage: (text: string) => void
   clearStreamingUserMessageIfEmpty: () => void
@@ -48,7 +51,10 @@ const useConversationStore = create<ConversationState>((set, get) => ({
   setChatInput: (input) => set({ chatInput: input }),
   isAssistantLoading: false,
   isAssistantStreaming: false,
+  isReasoningStreaming: false,
   setAssistantStreaming: (streaming: boolean) => set({ isAssistantStreaming: streaming ?? false }),
+  setReasoningStreaming: (streaming: boolean) =>
+    set({ isReasoningStreaming: streaming ?? false }),
   setChatMessages: (items: Item[]) => set({ chatMessages: items }),
   addChatMessage: (item: Item) => set((state) => ({ chatMessages: [...state.chatMessages, item] })),
   setAssistantLoading: (loading: boolean) => set({ isAssistantLoading: loading }),

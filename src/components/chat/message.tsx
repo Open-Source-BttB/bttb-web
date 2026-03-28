@@ -1,9 +1,13 @@
 'use client'
 
-import { MessageItem } from '@/lib/assistant'
 import { ChatAPI } from '@/lib/api/chat.api'
+import { MessageItem } from '@/lib/assistant'
 import { formatDateTimeInCentralTime } from '@/lib/utils/date-time-utils'
-import { mapMilestoneToProgressEvent, markProgressEventSent, shouldSendProgressEvent } from '@/lib/utils/video-progress-utils'
+import {
+  mapMilestoneToProgressEvent,
+  markProgressEventSent,
+  shouldSendProgressEvent,
+} from '@/lib/utils/video-progress-utils'
 import { splitTextByYouTubeIds, type TextSegment } from '@/lib/utils/youtube-utils'
 import useConversationStore from '@/stores/useConversationStore'
 import { AlertTriangle, RotateCcw } from 'lucide-react'
@@ -153,8 +157,9 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
           <div className="flex max-w-full items-start gap-2 rounded-[16px] rounded-bl-[5px] border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900 md:max-w-[80%] dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-100">
             <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
             <div className="text-sm">
-              There was an issue processing the request. Please tap <span className="font-medium">Retry</span> to try
-              again. If the problem persists, contact support.
+              {/* There was an issue processing the request. Please tap <span className="font-medium">Retry</span> to try
+              again. If the problem persists, contact support. */}
+              {message.error}
             </div>
           </div>
         </div>

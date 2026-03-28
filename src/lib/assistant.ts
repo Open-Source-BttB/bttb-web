@@ -63,12 +63,15 @@ export const processMessages = async () => {
     setChatMessages,
     setAssistantLoading,
     setAssistantStreaming,
+    setReasoningStreaming,
     conversationId,
     spokenPlayerRef,
     speakBackEnabled,
   } = useConversationStore.getState()
 
   const player = spokenPlayerRef?.current
+
+  setReasoningStreaming(false)
 
   let assistantMessageContent = ''
   let assistantReasoningSummaryContent = ''
@@ -101,6 +104,9 @@ export const processMessages = async () => {
       case 'response.completed':
         console.log('::::::::::::::: response.completed: ', data)
         setAssistantStreaming(false)
+        if (assistantMessageContent.length > 0) {
+          setReasoningStreaming(false)
+        }
         if (speakBackEnabled && player) {
           player.flush()
         }
@@ -108,6 +114,7 @@ export const processMessages = async () => {
 
       case 'response.output_text.delta':
         {
+          setReasoningStreaming(false)
           let partial = ''
           if (typeof data.delta === 'string') {
             partial = data.delta
@@ -153,6 +160,7 @@ export const processMessages = async () => {
         break
       case 'response.reasoning_summary_text.delta':
         {
+          setReasoningStreaming(true)
           let partial = ''
           if (typeof data.delta === 'string') {
             partial = data.delta
@@ -190,14 +198,25 @@ export const processMessages = async () => {
       case 'error':
         console.log('::::::::::::::: error: ', data)
         const lastItem = chatMessages[chatMessages.length - 1]
-        if (isLastItemAssistantMessage(lastItem)) {
+        {
           const messageText =
             (data && (data.error || data.message)) || (typeof data === 'string' ? data : JSON.stringify(data))
-          ;(lastItem as MessageItem).error = messageText
+
+          if (isLastItemAssistantMessage(lastItem)) {
+            ;(lastItem as MessageItem).error = messageText
+          } else {
+            chatMessages.push({
+              type: 'message',
+              role: 'assistant',
+              content: [{ type: 'output_text', text: '' }],
+              error: messageText,
+            } as MessageItem)
+          }
         }
         setChatMessages([...chatMessages])
         setAssistantLoading(false)
         setAssistantStreaming(false)
+        setReasoningStreaming(false)
         if (player) player.reset()
         break
     }

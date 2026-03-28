@@ -11,6 +11,8 @@ interface VirtualizedChatListProps<T> {
   onReachTop?: () => void
   followOutput?: boolean
   scrollToEndSignal?: any
+  /** Changes when item content (not count) grows. Scrolls to end if user is near bottom. */
+  contentScrollSignal?: unknown
 }
 
 export default function VirtualizedChatList<T>({
@@ -21,6 +23,7 @@ export default function VirtualizedChatList<T>({
   onReachTop,
   followOutput = true,
   scrollToEndSignal,
+  contentScrollSignal,
 }: VirtualizedChatListProps<T>) {
   const parentRef = React.useRef<HTMLDivElement | null>(null)
   const lastCountRef = React.useRef<number>(items.length)
@@ -53,6 +56,20 @@ export default function VirtualizedChatList<T>({
     if (items.length === 0) return
     rowVirtualizer.scrollToIndex(items.length - 1, { align: 'end' })
   }, [scrollToEndSignal, items.length])
+
+  // Follow content growth within items (e.g. reasoning text streaming)
+  React.useEffect(() => {
+    if (contentScrollSignal === undefined) return
+    if (items.length === 0) return
+    const scrollEl = parentRef.current
+    if (!scrollEl) return
+    const distFromBottom = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight
+    if (distFromBottom > 300) return
+    const id = requestAnimationFrame(() => {
+      rowVirtualizer.scrollToIndex(items.length - 1, { align: 'end' })
+    })
+    return () => cancelAnimationFrame(id)
+  }, [contentScrollSignal])
 
   // Lazy load older on reach top
   const onScroll = React.useCallback(() => {

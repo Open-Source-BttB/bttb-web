@@ -99,17 +99,21 @@ export function EmailPreferencesCard({ preferences }: EmailPreferencesCardProps)
         </div>
         <div className="divide-y divide-gray-200 dark:divide-slate-700">
           <Field className="px-6 py-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <Label>Daily & occasional emails</Label>
-                <Description>Turn this off to unsubscribe from receive daily and occasional emails.</Description>
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between gap-4">
+                <Label className="min-w-0 shrink">Daily & occasional emails</Label>
+                <div className="shrink-0">
+                  <Switch
+                    checked={isSubscribedToNotification}
+                    onChange={handleToggleNotification}
+                    disabled={isSaving}
+                    color="indigo"
+                  />
+                </div>
               </div>
-              <Switch
-                checked={isSubscribedToNotification}
-                onChange={handleToggleNotification}
-                disabled={isSaving}
-                color="indigo"
-              />
+              <Description className="max-w-none">
+                Turn this off to unsubscribe from receive daily and occasional emails.
+              </Description>
             </div>
           </Field>
         </div>

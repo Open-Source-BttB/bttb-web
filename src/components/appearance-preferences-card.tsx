@@ -73,22 +73,22 @@ export function AppearancePreferencesCard({ initialTheme }: AppearancePreference
         </div>
         <div className="divide-y divide-gray-200 dark:divide-slate-700">
           <Field className="px-6 py-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <Label>Theme</Label>
-                <Description>Choose how the app theme is applied.</Description>
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between gap-4">
+                <Label className="min-w-0 shrink">Theme</Label>
+                <div className="shrink-0 sm:min-w-[180px]">
+                  <Select
+                    value={selectedTheme}
+                    onChange={(event) => handleThemeChange(event.target.value)}
+                    disabled={!mounted || isSaving}
+                  >
+                    <option value="system">System</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                  </Select>
+                </div>
               </div>
-              <div className="sm:min-w-[180px]">
-                <Select
-                  value={selectedTheme}
-                  onChange={(event) => handleThemeChange(event.target.value)}
-                  disabled={!mounted || isSaving}
-                >
-                  <option value="system">System</option>
-                  <option value="light">Light</option>
-                  <option value="dark">Dark</option>
-                </Select>
-              </div>
+              <Description className="max-w-none">Choose how the app theme is applied.</Description>
             </div>
           </Field>
         </div>

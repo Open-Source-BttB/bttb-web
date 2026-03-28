@@ -75,3 +75,16 @@
       padding-bottom: 2rem;
   }
 }
+
+/* Reasoning: slightly smaller than prose-sm body (~14px) */
+.reasoning-prose.prose-sm {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* Reasoning markdown: prose-sm uses ~2.86em on hr — too tall in the thinking panel */
+.reasoning-prose.prose-sm
+  :where(hr):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  margin-top: 1em;
+  margin-bottom: 1em;
+}

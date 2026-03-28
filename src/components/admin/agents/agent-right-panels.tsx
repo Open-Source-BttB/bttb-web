@@ -1,17 +1,18 @@
 'use client'
 
+import { AgentAudioProfileTab } from '@/components/admin/agent-audio'
 import { Agent } from '@/components/chat/types'
 import { Listbox, ListboxLabel, ListboxOption } from '@/components/ui/catalyst/listbox'
 import { useAuth } from '@/hooks'
 import type { AgentRightPanelId } from '@/lib/agent-right-panel'
 import { ChartBarIcon, Cog6ToothIcon, CpuChipIcon, SparklesIcon, SpeakerWaveIcon } from '@heroicons/react/16/solid'
-import { X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
+import Link from 'next/link'
 import { ComponentType, useEffect, useMemo, useState } from 'react'
 import AgentPersonalityPanel from './agent-personality-panel'
 import { AiModelSettingsTab } from './settings/ai-model-settings-tab'
 import { GeneralSettingsTab } from './settings/general-settings-tab'
 import { SurveyMonkeySettingsTab } from './settings/survey-monkey-settings-tab'
-import { AgentAudioProfileTab } from '@/components/admin/agent-audio'
 
 type SectionOption = {
   id: AgentRightPanelId
@@ -39,6 +40,8 @@ interface AgentRightPanelsProps {
   initialSection?: AgentRightPanelId
   /** Called when user switches tab so parent can persist last-viewed panel. */
   onSectionChange?: (sectionId: AgentRightPanelId) => void
+  /** When true (e.g. chat conversation page), show New Thread in the panel header. */
+  showNewThreadButton?: boolean
 }
 
 export default function AgentRightPanels({
@@ -47,6 +50,7 @@ export default function AgentRightPanels({
   onAgentSaved,
   initialSection = 'personality',
   onSectionChange,
+  showNewThreadButton = false,
 }: AgentRightPanelsProps) {
   const { isOwnerOrHasMinRole, hasMinRole } = useAuth()
   const [activeSection, setActiveSection] = useState<AgentRightPanelId>(initialSection)
@@ -136,11 +140,20 @@ export default function AgentRightPanels({
               ))}
             </Listbox>
           </div>
+          {showNewThreadButton ? (
+            <Link
+              href="#"
+              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline">New Thread</span>
+            </Link>
+          ) : null}
           <button
             type="button"
             onClick={onClose}
             aria-label="Close Panel"
-            className="ml-auto inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="ml-auto inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
             <span className="hidden sm:inline">Close Panel</span>

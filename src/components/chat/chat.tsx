@@ -45,6 +45,7 @@ const ChatContent: React.FC<ChatProps> = ({
   const {
     isAssistantLoading,
     isAssistantStreaming,
+    isReasoningStreaming,
     chatMode,
     chatMessages,
     setChatMessages,
@@ -115,6 +116,13 @@ const ChatContent: React.FC<ChatProps> = ({
     )
   }, [chatMessages])
 
+  // Signal that changes on every chatMessages update while reasoning is streaming,
+  // so VirtualizedChatList scrolls to keep the growing reasoning bubble in view.
+  const contentScrollSignal = useMemo(() => {
+    if (!isReasoningStreaming) return undefined
+    return chatMessages
+  }, [isReasoningStreaming, chatMessages])
+
   const hasScrolledRef = useRef(false)
   const shouldStickToEnd = useMemo(() => {
     const itShould = (!hasScrolledRef.current && chatMessages.length > 0) || chatMode === ChatMode.Conversation
@@ -123,6 +131,19 @@ const ChatContent: React.FC<ChatProps> = ({
     }
     return itShould
   }, [conversationId, chatMessages.length, chatMode])
+
+  const scrollToEndSignal = useMemo(() => {
+    if (!shouldStickToEnd) return undefined
+    const lastItem = chatMessages[chatMessages.length - 1] as any
+    const lastAssistantError =
+      !!lastItem &&
+      lastItem.type === 'message' &&
+      lastItem.role === 'assistant' &&
+      typeof lastItem.error === 'string' &&
+      !!lastItem.error
+
+    return `${chatMessages.length}:${lastAssistantError ? 'err' : 'ok'}:${isAssistantLoading ? 'loading' : 'idle'}`
+  }, [shouldStickToEnd, chatMessages, isAssistantLoading])
 
   useEffect(() => {
     return () => {
@@ -146,7 +167,8 @@ const ChatContent: React.FC<ChatProps> = ({
         <VirtualizedChatList
           items={chatMessages}
           followOutput={true}
-          scrollToEndSignal={shouldStickToEnd ? chatMessages.length : undefined}
+          scrollToEndSignal={scrollToEndSignal}
+          contentScrollSignal={contentScrollSignal}
           className="scrollbar-gutter-stable -mb-8 min-h-0 flex-1 overflow-y-auto pb-6"
           onReachTop={() => {
             /* TODO: wire paging when API available */
@@ -161,19 +183,24 @@ const ChatContent: React.FC<ChatProps> = ({
             >
               <div className="flex flex-col space-y-4">
                 {item.type === 'reasoning' ? (
-                  <Reasoning message={item} />
+                  <Reasoning
+                    message={item}
+                    isActiveReasoningStream={isReasoningStreaming && index === chatMessages.length - 1}
+                  />
                 ) : item.type === 'tool_call' ? (
                   <ToolCall toolCall={item} />
                 ) : item.type === 'message' ? (
                   <Message message={item} onRetry={onRetryMessage} />
                 ) : null}
-                {index === chatMessages.length - 1 && isAssistantLoading && (
-                  <>
-                    <div className="px-6 py-4">
-                      <PulsingDots />
-                    </div>
-                  </>
-                )}
+                {index === chatMessages.length - 1 &&
+                  isAssistantLoading &&
+                  !(item.type === 'reasoning' && isReasoningStreaming) && (
+                    <>
+                      <div className="px-6 py-4">
+                        <PulsingDots />
+                      </div>
+                    </>
+                  )}
 
                 {index === chatMessages.length - 1 && <div ref={itemsEndRef} className="h-4" />}
               </div>
@@ -182,7 +209,7 @@ const ChatContent: React.FC<ChatProps> = ({
         />
 
         {/* Mode area - fixed at bottom */}
-        <div className="mx-auto mb-3 w-full shrink-0 max-w-4xl px-3">
+        <div className="mx-auto mb-3 w-full max-w-4xl shrink-0 px-3">
           {
             <ModeUI
               mode={selectedMode || DEFAULT_MODE}
@@ -222,4 +249,3 @@ const Chat: React.FC<ChatProps> = (props) => {
 }
 
 export default Chat
-

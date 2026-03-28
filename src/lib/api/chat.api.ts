@@ -2,7 +2,7 @@ import { ChatMessage, RealtimeSessionResponse } from '@/components/chat/types'
 // import { createDummyChatMessage, createDummySpeechToTextResponse, createDummySystemPrompt } from '@/data/chat'
 import { type VideoProgressEvent } from '@/lib/utils/video-progress-utils'
 import { stripYouTubeIdsForSpeech } from '@/lib/utils/youtube-utils'
-import { ChatInput, Item } from '../assistant'
+import { ChatInput, Item, MessageItem, ReasoningItem } from '../assistant'
 import { api, SSEData } from './api'
 
 interface SendMessageRequest {
@@ -33,9 +33,37 @@ interface IChatMessage {
   tool_calls: any[]
   metadata: any[]
   error?: string
+  /** Persisted reasoning summary when user has reasoning persistence enabled (backend). */
+  reasoning?: string | null
   created_at: string
   updated_at: string
   summarized: boolean
+}
+
+/**
+ * Normalize API `reasoning` into markdown text for a ReasoningItem.
+ */
+function persistedReasoningToText(value: unknown): string | null {
+  if (value == null) return null
+  if (typeof value === 'string') {
+    const t = value.trim()
+    return t.length > 0 ? t : null
+  }
+  if (typeof value === 'object' && value !== null && 'text' in value) {
+    const text = (value as { text?: unknown }).text
+    if (typeof text === 'string') {
+      const t = text.trim()
+      return t.length > 0 ? t : null
+    }
+  }
+  return null
+}
+
+function reasoningItemFromPersistedText(text: string): ReasoningItem {
+  return {
+    type: 'reasoning',
+    content: [{ type: 'summary_text', text }],
+  }
 }
 
 export interface RealtimeSessionParams {
@@ -81,14 +109,25 @@ export const ChatAPI = {
   getMessages: async (conversationId: string): Promise<Item[]> => {
     try {
       const response = await api.get<IChatMessage[]>(`/conversations/${conversationId}/messages`)
-      return response.map((message) => ({
-        id: message.id,
-        type: 'message',
-        role: message.role,
-        content: [{ type: message.role === 'user' ? 'input_text' : 'output_text', text: message.content }],
-        error: message.error,
-        created_at: message.created_at,
-      }))
+      const items: Item[] = []
+      for (const message of response) {
+        const reasoningText = persistedReasoningToText(message.reasoning)
+        if (message.role === 'assistant' && reasoningText) {
+          items.push(reasoningItemFromPersistedText(reasoningText))
+        }
+        const msg: MessageItem = {
+          id: message.id,
+          type: 'message',
+          role: message.role,
+          content: [
+            { type: message.role === 'user' ? 'input_text' : 'output_text', text: message.content },
+          ],
+          error: message.error,
+          created_at: message.created_at,
+        }
+        items.push(msg)
+      }
+      return items
     } catch (error) {
       console.error('Error getting messages:', error)
       throw error

@@ -1,8 +1,9 @@
 import { AppearancePreferencesCard } from '@/components/appearance-preferences-card'
 import { User } from '@/components/auth/types'
 import { EmailPreferencesCard } from '@/components/email-preferences-card'
+import { ReasoningPersistencePreferencesCard } from '@/components/reasoning-persistence-preferences-card'
 import { AuthAPI } from '@/lib/api/auth.api'
-import { getPreference } from '@/lib/user/preferences'
+import { getBooleanPreference, getPreference } from '@/lib/user/preferences'
 import { USER_PREFERENCE_KEYS } from '@/lib/user/preferences-keys'
 import { Heading, Text } from '@/ui-kit'
 import { redirect } from 'next/navigation'
@@ -22,6 +23,8 @@ export default async function SettingsPage() {
     getPreference(user.preferences, USER_PREFERENCE_KEYS.themePreference, 'system') ?? 'system'
   )
   const initialTheme = storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : 'system'
+  const initialReasoningPersistence =
+    getBooleanPreference(user.preferences, USER_PREFERENCE_KEYS.reasoningPersistence, false) ?? false
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -34,6 +37,7 @@ export default async function SettingsPage() {
 
       <div className="space-y-10">
         <AppearancePreferencesCard initialTheme={initialTheme} />
+        <ReasoningPersistencePreferencesCard initialEnabled={initialReasoningPersistence} />
         <EmailPreferencesCard preferences={user.preferences} />
       </div>
     </div>
