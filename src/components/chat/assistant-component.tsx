@@ -2,7 +2,7 @@
 import { Agent } from '@/components/chat/types'
 import { Item, MessageItem, processMessages } from '@/lib/assistant'
 import useConversationStore from '@/stores/useConversationStore'
-import React, { useEffect } from 'react'
+import React from 'react'
 import Chat from './chat'
 
 interface AssistantProps {
@@ -13,15 +13,7 @@ interface AssistantProps {
 }
 
 export default function Assistant({ conversationId, agentId, chatItems, agent }: AssistantProps) {
-  const {
-    chatMessages,
-    setChatMessages,
-    addChatMessage,
-    setAssistantLoading,
-    setChatInput,
-    setConversationId,
-    introMessageItem,
-  } = useConversationStore()
+  const { addChatMessage, setAssistantLoading, setChatInput } = useConversationStore()
 
   const handleSendMessage = async (message: string, wasAddedToChat: boolean = false) => {
     message = message.trim()
