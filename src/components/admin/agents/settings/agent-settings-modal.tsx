@@ -3,22 +3,15 @@
 import { Agent } from '@/components/chat/types'
 import { useAuth } from '@/hooks'
 import { Dialog, DialogTitle } from '@/ui-kit'
-import { ChartBarIcon, Cog6ToothIcon, CpuChipIcon, SpeakerWaveIcon, XMarkIcon } from '@heroicons/react/16/solid'
+import { XMarkIcon } from '@heroicons/react/16/solid'
 import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { AiModelSettingsTab } from './ai-model-settings-tab'
 import { GeneralSettingsTab } from './general-settings-tab'
+import { IntroSettingsTab } from './intro-settings-tab'
+import { SETTINGS_TAB_OPTIONS, SettingsTabId } from './shared-tabs'
 import { SurveyMonkeySettingsTab } from './survey-monkey-settings-tab'
 import { AgentAudioProfileTab } from '@/components/admin/agent-audio'
-
-const SETTINGS_TABS = [
-  { id: 'general', label: 'General', icon: Cog6ToothIcon },
-  { id: 'ai-model', label: 'AI Model', icon: CpuChipIcon },
-  { id: 'voice-vibe', label: 'Voice & vibe', icon: SpeakerWaveIcon },
-  { id: 'survey-monkey', label: 'Survey Monkey', icon: ChartBarIcon },
-] as const
-
-type TabId = (typeof SETTINGS_TABS)[number]['id']
 
 interface Props {
   agent?: Agent
@@ -29,27 +22,30 @@ interface Props {
 export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
   const isNew = !agent?.id
   const { isOwnerOrHasMinRole, hasMinRole } = useAuth()
-  const [activeTab, setActiveTab] = useState<TabId>('general')
+  const [activeTab, setActiveTab] = useState<SettingsTabId>('general')
 
   const showAiModelTab = !isNew && isOwnerOrHasMinRole(agent?.creator_id, 'admin')
   const showVoiceVibeTab = !isNew && hasMinRole('admin')
   const showSurveyMonkeyTab = !isNew && hasMinRole('admin')
 
-  const visibleTabs = SETTINGS_TABS.filter((tab) => {
+  const visibleTabs = SETTINGS_TAB_OPTIONS.filter((tab) => {
     if (tab.id === 'general') return true
+    if (tab.id === 'intro') return !isNew
     if (tab.id === 'ai-model') return showAiModelTab
     if (tab.id === 'voice-vibe') return showVoiceVibeTab
     if (tab.id === 'survey-monkey') return showSurveyMonkeyTab
     return false
   })
 
-  const nextTabAfterGeneral = showAiModelTab
-    ? 'ai-model'
-    : showVoiceVibeTab
-      ? 'voice-vibe'
-      : showSurveyMonkeyTab
-        ? 'survey-monkey'
-        : null
+  const nextTabAfterGeneral = !isNew
+    ? 'intro'
+    : showAiModelTab
+      ? 'ai-model'
+      : showVoiceVibeTab
+        ? 'voice-vibe'
+        : showSurveyMonkeyTab
+          ? 'survey-monkey'
+          : null
   const wasNewRef = useRef(isNew)
 
   useEffect(() => {
@@ -131,6 +127,7 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
           {activeTab === 'general' && (
             <GeneralSettingsTab agent={agent} isNew={isNew} onClose={onClose} onSaved={onSaved} />
           )}
+          {activeTab === 'intro' && agent && <IntroSettingsTab agent={agent} onSaved={onSaved} />}
           {activeTab === 'ai-model' && showAiModelTab && agent && (
             <AiModelSettingsTab agent={agent} onClose={onClose} />
           )}

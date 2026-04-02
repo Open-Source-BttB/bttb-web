@@ -1,4 +1,5 @@
 'use client'
+import { Agent } from '@/components/chat/types'
 import { Item, MessageItem, processMessages } from '@/lib/assistant'
 import useConversationStore from '@/stores/useConversationStore'
 import React, { useEffect } from 'react'
@@ -8,9 +9,10 @@ interface AssistantProps {
   conversationId: string
   agentId: string
   chatItems: Item[]
+  agent: Agent
 }
 
-export default function Assistant({ conversationId, agentId, chatItems }: AssistantProps) {
+export default function Assistant({ conversationId, agentId, chatItems, agent }: AssistantProps) {
   const {
     chatMessages,
     setChatMessages,
@@ -73,6 +75,7 @@ export default function Assistant({ conversationId, agentId, chatItems }: Assist
       <Chat
         conversationId={conversationId}
         agentId={agentId}
+        agent={agent}
         items={chatItems}
         onSendMessage={handleSendMessage}
         onRetryMessage={handleRetryMessage}

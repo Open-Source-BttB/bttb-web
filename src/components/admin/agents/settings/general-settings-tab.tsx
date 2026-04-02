@@ -1,6 +1,6 @@
 'use client'
 
-import { Agent, AGENT_INTRO_EMPTY_PLACEHOLDER } from '@/components/chat/types'
+import { Agent } from '@/components/chat/types'
 import { AgentAPI } from '@/lib/api/agent.api'
 import clsx from 'clsx'
 import { useId, useMemo, useState } from 'react'
@@ -27,7 +27,6 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
   const agentTypeName = `agent-type-${scopeId}`
   const [name, setName] = useState(agent?.name || '')
   const [description, setDescription] = useState(agent?.description || '')
-  const [intro, setIntro] = useState(agent?.intro ?? '')
   const [isPublic, setIsPublic] = useState<boolean>(agent?.is_public ?? false)
   const [agentType, setAgentType] = useState<AgentTypeValue>(() => getAgentType(agent))
   const [saving, setSaving] = useState(false)
@@ -35,7 +34,6 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
   const [baseline, setBaseline] = useState(() => ({
     name: agent?.name || '',
     description: agent?.description || '',
-    intro: agent?.intro ?? '',
     isPublic: agent?.is_public ?? false,
     agentType: getAgentType(agent),
   }))
@@ -44,10 +42,9 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
     () =>
       name !== baseline.name ||
       description !== baseline.description ||
-      intro !== baseline.intro ||
       isPublic !== baseline.isPublic ||
       agentType !== baseline.agentType,
-    [name, description, intro, isPublic, agentType, baseline]
+    [name, description, isPublic, agentType, baseline]
   )
 
   const typeFlags = useMemo(
@@ -65,13 +62,12 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
       const payload = {
         name,
         description,
-        intro: intro ?? '',
         is_public: isPublic,
         is_stock: typeFlags.is_stock,
         is_marketplace: typeFlags.is_marketplace,
       }
       const saved = await AgentAPI.updateAgent(agent!.id, payload)
-      setBaseline({ name, description, intro, isPublic, agentType })
+      setBaseline({ name, description, isPublic, agentType })
       setJustSaved(true)
       onSaved?.(saved)
     } finally {
@@ -82,7 +78,7 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
   async function handleCreate() {
     setSaving(true)
     try {
-      const payload = { name, description, intro: intro || undefined, is_public: isPublic, ...typeFlags }
+      const payload = { name, description, is_public: isPublic, ...typeFlags }
       const saved = await AgentAPI.create(payload)
       onSaved?.(saved)
     } finally {
@@ -148,25 +144,6 @@ export function GeneralSettingsTab({ agent, isNew, onClose, onSaved, readOnly = 
             placeholder="Short description for this agent"
           />
         </div>
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-            Intro, greeting message that will be displayed in the chat
-          </label>
-          <textarea
-            rows={3}
-            value={intro}
-            readOnly={readOnly}
-            onChange={(e) => {
-              if (!readOnly) {
-                setIntro(e.target.value)
-                setJustSaved(false)
-              }
-            }}
-            className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-slate-900 ring-0 outline-none focus:border-indigo-600 disabled:bg-slate-50 disabled:opacity-90 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800"
-            placeholder={AGENT_INTRO_EMPTY_PLACEHOLDER}
-          />
-        </div>
-
         {!isNew && (
           <div className="grid gap-4 sm:grid-cols-2">
             <div

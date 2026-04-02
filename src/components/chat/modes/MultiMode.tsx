@@ -61,6 +61,7 @@ export default function MultiMode({
   const spokenRef = useRef<SpokenResponsePlayerHandle | null>(null)
   const { upsertStreamingUserMessage, clearStreamingUserMessageIfEmpty, setSpokenPlayerRef, setSpeakBackEnabled } =
     useConversationStore()
+  const { composerPrefillText, composerPrefillToken, clearComposerPrefill } = useConversationStore()
   const userAccumRef = useRef<string>('')
   const [playbackActive, setPlaybackActive] = useState(false)
 
@@ -69,6 +70,15 @@ export default function MultiMode({
     setSpeakBackEnabled(true)
     return () => setSpokenPlayerRef(null)
   }, [setSpokenPlayerRef])
+
+  useEffect(() => {
+    if (!composerPrefillToken || !composerPrefillText) return
+    setValue(composerPrefillText)
+    clearComposerPrefill()
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus()
+    })
+  }, [composerPrefillText, composerPrefillToken, clearComposerPrefill])
 
   const onTranscriptionDelta = useCallback(
     (delta: string) => {

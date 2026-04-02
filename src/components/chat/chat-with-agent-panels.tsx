@@ -62,7 +62,7 @@ export default function ChatWithAgentPanels({
                 }
               />
             ) : null}
-            <Assistant conversationId={conversationId} agentId={agentId} chatItems={chatItems} />
+            <Assistant conversationId={conversationId} agentId={agentId} chatItems={chatItems} agent={currentAgent} />
           </div>
         }
         right={

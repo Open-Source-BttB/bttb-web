@@ -68,6 +68,9 @@ export default function SingleMode({
 	const {
 		setSpokenPlayerRef,
 		setSpeakBackEnabled,
+		composerPrefillText,
+		composerPrefillToken,
+		clearComposerPrefill,
 	} = useConversationStore()
 
 	useEffect(() => {
@@ -84,6 +87,16 @@ export default function SingleMode({
 			spokenRef.current?.stopSpeaking?.()
 		}
 	}, [readToMeEnabled, conversationActive, setSpeakBackEnabled])
+
+	useEffect(() => {
+		if (!composerPrefillToken || !composerPrefillText) return
+		setValue(composerPrefillText)
+		sttRef.current?.setTranscript(composerPrefillText)
+		clearComposerPrefill()
+		requestAnimationFrame(() => {
+			textareaRef.current?.focus()
+		})
+	}, [composerPrefillText, composerPrefillToken, clearComposerPrefill])
 
 	useEffect(() => {
 		const el = textareaRef.current

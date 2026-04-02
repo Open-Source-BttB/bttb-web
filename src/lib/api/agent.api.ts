@@ -8,7 +8,6 @@ import { api } from './api'
 export type AgentUpdatePayload = {
   name: string
   description: string
-  intro: string
   is_public: boolean
   is_stock: boolean
   is_marketplace: boolean
@@ -30,6 +29,8 @@ export const AgentAPI = {
     const path = `/agents/${id}`
     try {
       const data = await api.get<Agent>(path)
+      console.log('data agent by id: ', data)
+
       return data
     } catch (error) {
       console.error('Error getting agent by id:', error)

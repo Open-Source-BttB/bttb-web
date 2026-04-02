@@ -1,11 +1,12 @@
 /**
- * Shared IDs for the agent right panel tabs (personality, general, ai-model, voice-vibe,
+ * Shared IDs for the agent right panel tabs (personality, general, intro, ai-model, voice-vibe,
  * survey-monkey).
  * Stored in user preference agent_right_panel_open when panel is open; removed when closed.
  */
 export const AGENT_RIGHT_PANEL_IDS = [
   'personality',
   'general',
+  'intro',
   'ai-model',
   'voice-vibe',
   'survey-monkey',

@@ -24,7 +24,8 @@ export default function XMode({ conversationId, agentId, onSendText, onOpenChang
   /** Playback state */
   const spokenRef = useRef<SpokenResponsePlayerHandle | null>(null)
   const [playbackEnabled, setPlaybackEnabled] = useState(true)
-  const { setSpokenPlayerRef, setSpeakBackEnabled } = useConversationStore()
+  const { setSpokenPlayerRef, setSpeakBackEnabled, composerPrefillText, composerPrefillToken, clearComposerPrefill } =
+    useConversationStore()
 
   // Connect SpokenResponsePlayer to store
   useEffect(() => {
@@ -42,6 +43,16 @@ export default function XMode({ conversationId, agentId, onSendText, onOpenChang
     el.style.maxHeight = `${viewportMax}px`
     el.style.height = `${Math.min(el.scrollHeight, viewportMax)}px`
   }, [value])
+
+  useEffect(() => {
+    if (!composerPrefillToken || !composerPrefillText) return
+    setValue(composerPrefillText)
+    sttRef.current?.setTranscript(composerPrefillText)
+    clearComposerPrefill()
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus()
+    })
+  }, [composerPrefillText, composerPrefillToken, clearComposerPrefill])
 
   const canSend = value.trim().length > 0
 

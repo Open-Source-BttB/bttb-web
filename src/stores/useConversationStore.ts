@@ -5,7 +5,6 @@ import { create } from 'zustand'
 
 export type ChatCompletionMessageParam = any
 interface ConversationState {
-  introMessageItem: MessageItem
   chatMessages: Item[]
   chatInput: ChatInput
   isAssistantLoading: boolean
@@ -32,16 +31,13 @@ interface ConversationState {
   // UI hint: model is quiet, user can start speaking
   canSpeakHintVisible: boolean
   setCanSpeakHintVisible: (visible: boolean) => void
-}
-
-const introMessageItem: MessageItem = {
-  type: 'message',
-  role: 'assistant',
-  content: [{ type: 'output_text', text: AGENT_INTRO_DEFAULT }],
+  composerPrefillText: string
+  composerPrefillToken: number
+  requestComposerPrefill: (text: string) => void
+  clearComposerPrefill: () => void
 }
 
 const useConversationStore = create<ConversationState>((set, get) => ({
-  introMessageItem,
   chatMessages: [],
   chatInput: { text: '' },
   conversationId: '',
@@ -53,8 +49,7 @@ const useConversationStore = create<ConversationState>((set, get) => ({
   isAssistantStreaming: false,
   isReasoningStreaming: false,
   setAssistantStreaming: (streaming: boolean) => set({ isAssistantStreaming: streaming ?? false }),
-  setReasoningStreaming: (streaming: boolean) =>
-    set({ isReasoningStreaming: streaming ?? false }),
+  setReasoningStreaming: (streaming: boolean) => set({ isReasoningStreaming: streaming ?? false }),
   setChatMessages: (items: Item[]) => set({ chatMessages: items }),
   addChatMessage: (item: Item) => set((state) => ({ chatMessages: [...state.chatMessages, item] })),
   setAssistantLoading: (loading: boolean) => set({ isAssistantLoading: loading }),
@@ -102,6 +97,14 @@ const useConversationStore = create<ConversationState>((set, get) => ({
   setSpeakBackEnabled: (enabled: boolean) => set({ speakBackEnabled: enabled }),
   canSpeakHintVisible: false,
   setCanSpeakHintVisible: (visible: boolean) => set({ canSpeakHintVisible: visible }),
+  composerPrefillText: '',
+  composerPrefillToken: 0,
+  requestComposerPrefill: (text: string) =>
+    set((state) => ({
+      composerPrefillText: text,
+      composerPrefillToken: state.composerPrefillToken + 1,
+    })),
+  clearComposerPrefill: () => set({ composerPrefillText: '' }),
 }))
 
 export default useConversationStore

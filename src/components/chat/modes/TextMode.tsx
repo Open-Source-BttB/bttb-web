@@ -3,12 +3,23 @@
 import { ArrowUp } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BaseModeProps } from '../types'
+import useConversationStore from '@/stores/useConversationStore'
 
 export default function TextMode({ onSendText, onOpenChangeMode }: BaseModeProps) {
   const [value, setValue] = useState('')
   // This state is used to provide better user experience for non-English IMEs such as Japanese
   const [isComposing, setIsComposing] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
+  const { composerPrefillText, composerPrefillToken, clearComposerPrefill } = useConversationStore()
+
+  useEffect(() => {
+    if (!composerPrefillToken || !composerPrefillText) return
+    setValue(composerPrefillText)
+    clearComposerPrefill()
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus()
+    })
+  }, [composerPrefillText, composerPrefillToken, clearComposerPrefill])
 
   // Auto-grow up to a viewport-based max height
   useEffect(() => {

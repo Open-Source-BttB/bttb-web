@@ -13,13 +13,14 @@ import ModeUI from './mode-ui'
 import ModeSelectorModal from './modes/ModeSelectorModal'
 import Reasoning from './reasoning'
 import ToolCall from './tool-call'
-import { ChatMode, ConversationMode } from './types'
+import { Agent, AGENT_INTRO_DEFAULT, ChatMode, ConversationMode } from './types'
 import VirtualizedChatList from './virtualized-chat-list'
 import { YoutubePlayerProvider } from './youtube-player-context'
 
 interface ChatProps {
   conversationId: string
   agentId: string
+  agent: Agent
   items: Item[]
   onSendMessage: (message: string) => void
   onRetryMessage: (messageItem: MessageItem) => void
@@ -27,10 +28,12 @@ interface ChatProps {
 }
 
 const DEFAULT_MODE = ChatMode.XAiMode
+const SEND_INTRO_OPTION_DIRECTLY = true
 
 const ChatContent: React.FC<ChatProps> = ({
   conversationId,
   agentId,
+  agent,
   items: itemFromProps,
   onSendMessage,
   onRetryMessage,
@@ -50,8 +53,8 @@ const ChatContent: React.FC<ChatProps> = ({
     chatMessages,
     setChatMessages,
     setConversationId,
-    introMessageItem,
     canSpeakHintVisible,
+    requestComposerPrefill,
   } = useConversationStore()
 
   // const [selectedMode, setSelectedMode] = useState<ChatMode | null>(() => {
@@ -102,11 +105,29 @@ const ChatContent: React.FC<ChatProps> = ({
   useEffect(() => {
     setConversationId(conversationId)
     if (itemFromProps.length === 0) {
-      setChatMessages([introMessageItem])
+      setChatMessages([
+        {
+          type: 'message',
+          role: 'assistant',
+          content: [{ type: 'output_text', text: agent.intro?.trim() || AGENT_INTRO_DEFAULT }],
+        },
+      ])
     } else {
       setChatMessages(itemFromProps)
     }
-  }, [conversationId, itemFromProps])
+  }, [conversationId, itemFromProps, agent.intro, setChatMessages, setConversationId])
+
+  const introOptions = useMemo(() => {
+    return (agent.intro_options ?? []).filter((option) => option?.prompt?.trim())
+  }, [agent.intro_options])
+
+  const hasUserMessages = useMemo(() => {
+    return chatMessages.some((item) => item.type === 'message' && item.role === 'user')
+  }, [chatMessages])
+
+  const shouldShowIntroOptions = useMemo(() => {
+    return introOptions.length > 0 && !hasUserMessages && chatMessages.length > 0
+  }, [introOptions.length, hasUserMessages, chatMessages.length])
 
   const isLastItemAssistant = useMemo(() => {
     return (
@@ -192,6 +213,39 @@ const ChatContent: React.FC<ChatProps> = ({
                 ) : item.type === 'message' ? (
                   <Message message={item} onRetry={onRetryMessage} />
                 ) : null}
+
+                {item.type === 'message' && item.role === 'assistant' && index === 0 && shouldShowIntroOptions && (
+                  <div className="ml-2 flex max-w-full flex-wrap gap-2 md:max-w-[80%]">
+                    {introOptions.map((option, optionIndex) => (
+                      <div
+                        key={`${option.text}-${option.label}-${optionIndex}`}
+                        className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-slate-50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800"
+                      >
+                        <span className="text-xs text-slate-700 dark:text-slate-200">{option.text || 'Option'}</span>
+                        <button
+                          type="button"
+                          disabled={
+                            !option.prompt?.trim() ||
+                            (SEND_INTRO_OPTION_DIRECTLY && (isAssistantLoading || isAssistantStreaming))
+                          }
+                          onClick={() => {
+                            const prompt = option.prompt?.trim()
+                            if (!prompt) return
+                            if (SEND_INTRO_OPTION_DIRECTLY) {
+                              onSendMessage(prompt)
+                              return
+                            }
+                            requestComposerPrefill(prompt)
+                          }}
+                          className="inline-flex items-center rounded-full bg-[var(--color-brand)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-brand-foreground)] transition hover:bg-[var(--color-brand-600)] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {option.label?.trim() || 'Use'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {index === chatMessages.length - 1 &&
                   isAssistantLoading &&
                   !(item.type === 'reasoning' && isReasoningStreaming) && (

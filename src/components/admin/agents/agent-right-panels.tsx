@@ -5,13 +5,15 @@ import { Agent } from '@/components/chat/types'
 import { Listbox, ListboxLabel, ListboxOption } from '@/components/ui/catalyst/listbox'
 import { useAuth } from '@/hooks'
 import type { AgentRightPanelId } from '@/lib/agent-right-panel'
-import { ChartBarIcon, Cog6ToothIcon, CpuChipIcon, SparklesIcon, SpeakerWaveIcon } from '@heroicons/react/16/solid'
+import { SparklesIcon } from '@heroicons/react/16/solid'
 import { Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import { ComponentType, useEffect, useMemo, useState } from 'react'
 import AgentPersonalityPanel from './agent-personality-panel'
 import { AiModelSettingsTab } from './settings/ai-model-settings-tab'
 import { GeneralSettingsTab } from './settings/general-settings-tab'
+import { IntroSettingsTab } from './settings/intro-settings-tab'
+import { SETTINGS_TAB_OPTIONS } from './settings/shared-tabs'
 import { SurveyMonkeySettingsTab } from './settings/survey-monkey-settings-tab'
 
 type SectionOption = {
@@ -26,10 +28,11 @@ type SectionOption = {
 
 const sectionOptions: SectionOption[] = [
   { id: 'personality', label: 'Personality', icon: SparklesIcon },
-  { id: 'general', label: 'General', icon: Cog6ToothIcon },
-  { id: 'ai-model', label: 'AI Model', icon: CpuChipIcon },
-  { id: 'voice-vibe', label: 'Voice & vibe', icon: SpeakerWaveIcon },
-  { id: 'survey-monkey', label: 'Survey Monkey', icon: ChartBarIcon },
+  ...SETTINGS_TAB_OPTIONS.map((tab) => ({
+    id: tab.id as AgentRightPanelId,
+    label: tab.label,
+    icon: tab.icon,
+  })),
 ]
 
 interface AgentRightPanelsProps {
@@ -104,6 +107,12 @@ export default function AgentRightPanels({
       )
     }
 
+    if (activeSection === 'intro') {
+      return (
+        <IntroSettingsTab agent={agent} onSaved={(savedAgent) => onAgentSaved?.(savedAgent)} readOnly={!canEditAgent} />
+      )
+    }
+
     if (activeSection === 'ai-model') {
       return <AiModelSettingsTab agent={agent} onClose={onClose} canEdit={canEditAgent} />
     }
@@ -140,7 +149,7 @@ export default function AgentRightPanels({
               ))}
             </Listbox>
           </div>
-          {showNewThreadButton ? (
+          {showNewThreadButton && (
             <Link
               href="#"
               className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -148,7 +157,7 @@ export default function AgentRightPanels({
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">New Thread</span>
             </Link>
-          ) : null}
+          )}
           <button
             type="button"
             onClick={onClose}

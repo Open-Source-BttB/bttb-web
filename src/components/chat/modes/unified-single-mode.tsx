@@ -50,7 +50,8 @@ export default function UnifiedSingleMode({
   const [micStatus, setMicStatus] = useState<STTConnectionStatus>('idle')
   const [micError, setMicError] = useState<string | null>(null)
 
-  const { setSpokenPlayerRef, setSpeakBackEnabled } = useConversationStore()
+  const { setSpokenPlayerRef, setSpeakBackEnabled, composerPrefillText, composerPrefillToken, clearComposerPrefill } =
+    useConversationStore()
 
   useEffect(() => {
     setSpokenPlayerRef(spokenRef as unknown as React.RefObject<SpokenResponsePlayerHandle>)
@@ -68,6 +69,16 @@ export default function UnifiedSingleMode({
       spokenRef.current?.stopSpeaking?.()
     }
   }, [readToMeEnabled, conversationActive, setSpeakBackEnabled])
+
+  useEffect(() => {
+    if (!composerPrefillToken || !composerPrefillText) return
+    setValue(composerPrefillText)
+    sttRef.current?.setTranscript(composerPrefillText)
+    clearComposerPrefill()
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus()
+    })
+  }, [composerPrefillText, composerPrefillToken, clearComposerPrefill])
 
   useEffect(() => {
     const el = textareaRef.current
