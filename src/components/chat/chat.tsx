@@ -215,35 +215,41 @@ const ChatContent: React.FC<ChatProps> = ({
                 ) : null}
 
                 {item.type === 'message' && item.role === 'assistant' && index === 0 && shouldShowIntroOptions && (
-                  <div className="ml-2 flex max-w-full flex-wrap gap-2 md:max-w-[80%]">
-                    {introOptions.map((option, optionIndex) => (
-                      <div
-                        key={`${option.text}-${option.label}-${optionIndex}`}
-                        className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-slate-50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800"
-                      >
-                        <span className="text-xs text-slate-700 dark:text-slate-200">{option.text || 'Option'}</span>
-                        <button
-                          type="button"
-                          disabled={
-                            !option.prompt?.trim() ||
-                            (SEND_INTRO_OPTION_DIRECTLY && (isAssistantLoading || isAssistantStreaming))
-                          }
-                          onClick={() => {
-                            const prompt = option.prompt?.trim()
-                            if (!prompt) return
-                            if (SEND_INTRO_OPTION_DIRECTLY) {
-                              onSendMessage(prompt)
-                              return
-                            }
-                            requestComposerPrefill(prompt)
-                          }}
-                          className="inline-flex items-center rounded-full bg-[var(--color-brand)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-brand-foreground)] transition hover:bg-[var(--color-brand-600)] disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          {option.label?.trim() || 'Use'}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+                  <ul className="ml-2 flex max-w-full list-none flex-col gap-2 md:max-w-[80%]" role="list">
+                    {introOptions.map((option, optionIndex) => {
+                      const introDisabled =
+                        !option.prompt?.trim() ||
+                        (SEND_INTRO_OPTION_DIRECTLY && (isAssistantLoading || isAssistantStreaming))
+                      function handleIntroOptionActivate() {
+                        const prompt = option.prompt?.trim()
+                        if (!prompt) return
+                        if (SEND_INTRO_OPTION_DIRECTLY) {
+                          onSendMessage(prompt)
+                          return
+                        }
+                        requestComposerPrefill(prompt)
+                      }
+                      return (
+                        <li key={`${option.text}-${option.label}-${optionIndex}`} className="list-none">
+                          <button
+                            type="button"
+                            disabled={introDisabled}
+                            onClick={handleIntroOptionActivate}
+                            className="flex w-full flex-col gap-1.5 rounded-lg border border-gray-200 bg-slate-50 px-3 py-2 text-left transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700/80"
+                          >
+                            <p className="text-xs leading-snug text-slate-700 dark:text-slate-200">
+                              {option.text || 'Option'}
+                            </p>
+                            <div className="flex w-full justify-end">
+                              <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--color-brand)] px-2.5 py-1 text-[11px] font-medium text-[var(--color-brand-foreground)]">
+                                {option.label?.trim() || 'Use'}
+                              </span>
+                            </div>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
                 )}
 
                 {index === chatMessages.length - 1 &&
