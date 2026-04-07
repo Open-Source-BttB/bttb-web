@@ -2,7 +2,8 @@
 import { Agent } from '@/components/chat/types'
 import { Item, MessageItem, processMessages } from '@/lib/assistant'
 import useConversationStore from '@/stores/useConversationStore'
-import React from 'react'
+import useIntroPreviewStore from '@/stores/useIntroPreviewStore'
+import React, { useCallback, useEffect } from 'react'
 import Chat from './chat'
 
 interface AssistantProps {
@@ -15,27 +16,40 @@ interface AssistantProps {
 export default function Assistant({ conversationId, agentId, chatItems, agent }: AssistantProps) {
   const { addChatMessage, setAssistantLoading, setChatInput } = useConversationStore()
 
-  const handleSendMessage = async (message: string, wasAddedToChat: boolean = false) => {
-    message = message.trim()
-    if (!message) return
+  const handleSendMessage = useCallback(
+    async (message: string, wasAddedToChat: boolean = false) => {
+      message = message.trim()
+      if (!message) return
 
-    const userItem: Item = {
-      type: 'message',
-      role: 'user',
-      content: [{ type: 'input_text', text: message }],
-    }
-
-    try {
-      setAssistantLoading(true)
-      if (!wasAddedToChat) {
-        addChatMessage(userItem)
+      const userItem: Item = {
+        type: 'message',
+        role: 'user',
+        content: [{ type: 'input_text', text: message }],
       }
-      setChatInput({ text: message })
-      await processMessages()
-    } catch (error) {
-      console.error('Error processing message:', error)
+
+      try {
+        setAssistantLoading(true)
+        if (!wasAddedToChat) {
+          addChatMessage(userItem)
+        }
+        setChatInput({ text: message })
+        await processMessages()
+      } catch (error) {
+        console.error('Error processing message:', error)
+      }
+    },
+    [addChatMessage, setAssistantLoading, setChatInput]
+  )
+
+  useEffect(() => {
+    const send = (text: string) => {
+      void handleSendMessage(text)
     }
-  }
+    useIntroPreviewStore.getState().setSendFromIntroPreview(send)
+    return () => {
+      useIntroPreviewStore.getState().setSendFromIntroPreview(null)
+    }
+  }, [handleSendMessage])
 
   const handleRetryMessage = async (messageItem: MessageItem) => {
     try {

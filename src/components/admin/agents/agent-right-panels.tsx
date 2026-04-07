@@ -5,7 +5,6 @@ import { Agent } from '@/components/chat/types'
 import { Listbox, ListboxLabel, ListboxOption } from '@/components/ui/catalyst/listbox'
 import { useAuth } from '@/hooks'
 import type { AgentRightPanelId } from '@/lib/agent-right-panel'
-import { SparklesIcon } from '@heroicons/react/16/solid'
 import { Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import { ComponentType, useEffect, useMemo, useState } from 'react'
@@ -26,15 +25,6 @@ type SectionOption = {
   }>
 }
 
-const sectionOptions: SectionOption[] = [
-  { id: 'personality', label: 'Personality', icon: SparklesIcon },
-  ...SETTINGS_TAB_OPTIONS.map((tab) => ({
-    id: tab.id as AgentRightPanelId,
-    label: tab.label,
-    icon: tab.icon,
-  })),
-]
-
 interface AgentRightPanelsProps {
   agent: Agent
   onClose: () => void
@@ -45,6 +35,11 @@ interface AgentRightPanelsProps {
   onSectionChange?: (sectionId: AgentRightPanelId) => void
   /** When true (e.g. chat conversation page), show New Thread in the panel header. */
   showNewThreadButton?: boolean
+  /**
+   * When true, Intro settings preview can send option prompts to the open chat
+   * (`/c/[conversationId]`). False on agent hub (`/agents/[id]`) and modals.
+   */
+  introPreviewChatAttached?: boolean
 }
 
 export default function AgentRightPanels({
@@ -54,6 +49,7 @@ export default function AgentRightPanels({
   initialSection = 'personality',
   onSectionChange,
   showNewThreadButton = false,
+  introPreviewChatAttached = false,
 }: AgentRightPanelsProps) {
   const { isOwnerOrHasMinRole, hasMinRole } = useAuth()
   const [activeSection, setActiveSection] = useState<AgentRightPanelId>(initialSection)
@@ -66,15 +62,17 @@ export default function AgentRightPanels({
   const showVoiceVibeSection = hasMinRole('admin')
   const showSurveyMonkeySection = hasMinRole('admin')
 
-  const visibleSectionOptions = useMemo(
-    () =>
-      sectionOptions.filter((section) => {
-        if (section.id === 'voice-vibe') return showVoiceVibeSection
-        if (section.id === 'survey-monkey') return showSurveyMonkeySection
-        return true
-      }),
-    [showSurveyMonkeySection, showVoiceVibeSection]
-  )
+  const visibleSectionOptions = useMemo((): SectionOption[] => {
+    return SETTINGS_TAB_OPTIONS.map((tab) => ({
+      id: tab.id as AgentRightPanelId,
+      label: tab.label,
+      icon: tab.icon,
+    })).filter((section) => {
+      if (section.id === 'voice-vibe') return showVoiceVibeSection
+      if (section.id === 'survey-monkey') return showSurveyMonkeySection
+      return true
+    })
+  }, [showSurveyMonkeySection, showVoiceVibeSection])
 
   useEffect(() => {
     if (activeSection === 'survey-monkey' && !showSurveyMonkeySection) {
@@ -109,7 +107,12 @@ export default function AgentRightPanels({
 
     if (activeSection === 'intro') {
       return (
-        <IntroSettingsTab agent={agent} onSaved={(savedAgent) => onAgentSaved?.(savedAgent)} readOnly={!canEditAgent} />
+        <IntroSettingsTab
+          agent={agent}
+          onSaved={(savedAgent) => onAgentSaved?.(savedAgent)}
+          readOnly={!canEditAgent}
+          introPreviewChatAttached={introPreviewChatAttached}
+        />
       )
     }
 

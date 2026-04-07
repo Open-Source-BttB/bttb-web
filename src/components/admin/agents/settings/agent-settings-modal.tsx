@@ -1,5 +1,7 @@
 'use client'
 
+import { AgentAudioProfileTab } from '@/components/admin/agent-audio'
+import AgentPersonalityPanel from '@/components/admin/agents/agent-personality-panel'
 import { Agent } from '@/components/chat/types'
 import { useAuth } from '@/hooks'
 import { Dialog, DialogTitle } from '@/ui-kit'
@@ -11,7 +13,6 @@ import { GeneralSettingsTab } from './general-settings-tab'
 import { IntroSettingsTab } from './intro-settings-tab'
 import { SETTINGS_TAB_OPTIONS, SettingsTabId } from './shared-tabs'
 import { SurveyMonkeySettingsTab } from './survey-monkey-settings-tab'
-import { AgentAudioProfileTab } from '@/components/admin/agent-audio'
 
 interface Props {
   agent?: Agent
@@ -29,8 +30,9 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
   const showSurveyMonkeyTab = !isNew && hasMinRole('admin')
 
   const visibleTabs = SETTINGS_TAB_OPTIONS.filter((tab) => {
-    if (tab.id === 'general') return true
     if (tab.id === 'intro') return !isNew
+    if (tab.id === 'personality') return !isNew
+    if (tab.id === 'general') return true
     if (tab.id === 'ai-model') return showAiModelTab
     if (tab.id === 'voice-vibe') return showVoiceVibeTab
     if (tab.id === 'survey-monkey') return showSurveyMonkeyTab
@@ -59,6 +61,12 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
       setActiveTab('general')
     }
   }, [activeTab, showVoiceVibeTab])
+
+  useEffect(() => {
+    if (isNew && (activeTab === 'intro' || activeTab === 'personality')) {
+      setActiveTab('general')
+    }
+  }, [activeTab, isNew])
 
   useEffect(() => {
     const justCreated = wasNewRef.current && !isNew
@@ -115,7 +123,7 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
           </div>
         </nav>
 
-        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-white dark:bg-slate-900">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-900">
           <button
             type="button"
             onClick={onClose}
@@ -124,24 +132,29 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
           >
             <XMarkIcon className="h-5 w-5" aria-hidden />
           </button>
-          {activeTab === 'general' && (
-            <GeneralSettingsTab agent={agent} isNew={isNew} onClose={onClose} onSaved={onSaved} />
-          )}
-          {activeTab === 'intro' && agent && <IntroSettingsTab agent={agent} onSaved={onSaved} />}
-          {activeTab === 'ai-model' && showAiModelTab && agent && (
-            <AiModelSettingsTab agent={agent} onClose={onClose} />
-          )}
-          {activeTab === 'voice-vibe' && showVoiceVibeTab && agent && (
-            <AgentAudioProfileTab agent={agent} canEdit />
-          )}
-          {activeTab === 'survey-monkey' &&
-            (agent?.id ? (
-              <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} />
-            ) : (
-              <div className="flex flex-1 flex-col p-4 sm:p-6">
-                <p className="text-sm text-slate-500 dark:text-slate-400">Save the agent first to link a survey.</p>
-              </div>
-            ))}
+          <div className="min-h-0 flex-1 overflow-y-auto pt-7 pr-3 sm:pr-4">
+            {activeTab === 'general' && (
+              <GeneralSettingsTab agent={agent} isNew={isNew} onClose={onClose} onSaved={onSaved} />
+            )}
+            {activeTab === 'intro' && agent && <IntroSettingsTab agent={agent} onSaved={onSaved} />}
+            {activeTab === 'personality' && agent && <AgentPersonalityPanel agent={agent} />}
+            {activeTab === 'ai-model' && showAiModelTab && agent && (
+              <AiModelSettingsTab agent={agent} onClose={onClose} />
+            )}
+            {activeTab === 'voice-vibe' && showVoiceVibeTab && agent && (
+              <AgentAudioProfileTab agent={agent} canEdit />
+            )}
+            {activeTab === 'survey-monkey' &&
+              (agent?.id ? (
+                <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} />
+              ) : (
+                <div className="flex flex-1 flex-col p-4 sm:p-6">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    Save the agent first to link a survey.
+                  </p>
+                </div>
+              ))}
+          </div>
         </div>
       </div>
     </Dialog>

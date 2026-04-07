@@ -73,6 +73,7 @@ export default function ChatWithAgentPanels({
             initialSection={panelState ?? DEFAULT_PANEL}
             onSectionChange={(id) => setPanelState(id)}
             showNewThreadButton
+            introPreviewChatAttached
           />
         }
       />
