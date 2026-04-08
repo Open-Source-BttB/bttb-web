@@ -1,0 +1,110 @@
+export type EmailStatus = 'draft' | 'scheduled' | 'sent' | 'active'
+export type RecipientMode = 'manual' | 'all'
+export type ScheduleType = 'now' | 'test' | 'one-time' | 'recurring'
+export type EmailBlockType = 'text' | 'link' | 'image' | 'predefined'
+
+export interface EmailRecipients {
+	mode: RecipientMode
+	emails: string[]
+}
+
+export interface TextBlock {
+	type: 'text'
+	id: string
+	content: string
+}
+
+export interface LinkBlock {
+	type: 'link'
+	id: string
+	url: string
+	label: string
+}
+
+export interface ImageBlock {
+	type: 'image'
+	id: string
+	src: string
+	alt?: string
+	linkUrl?: string
+}
+
+export interface PredefinedBlock {
+	type: 'predefined'
+	id: string
+	templateKey: string
+}
+
+export type EmailBlock = TextBlock | LinkBlock | ImageBlock | PredefinedBlock
+
+export interface EmailSchedule {
+	type: ScheduleType
+	scheduledDate?: string
+	scheduledTime?: string
+	scheduledTimezone?: string
+	recurringDays?: number[]
+	recurringTime?: string
+	recurringTimezone?: string
+}
+
+export interface ImageUploadResult {
+	url: string
+	filename: string
+}
+
+export interface EmailItem {
+	id: string
+	name: string
+	description?: string
+	recipients: EmailRecipients
+	blocks: EmailBlock[]
+	schedule: EmailSchedule
+	isDailyEmail: boolean
+	status: EmailStatus
+	createdAt: string
+	updatedAt: string
+	createdBy: string
+}
+
+export interface EmailItemPayload {
+	name: string
+	description?: string
+	recipients: EmailRecipients
+	blocks: EmailBlock[]
+	schedule: EmailSchedule
+	isDailyEmail: boolean
+}
+
+export interface PredefinedBlockTemplate {
+	templateKey: string
+	label: string
+	description: string
+}
+
+export const PREDEFINED_BLOCK_TEMPLATES: PredefinedBlockTemplate[] = [
+	{
+		templateKey: 'ai-personalized-greeting',
+		label: 'AI Personalized Greeting',
+		description: 'AI-generated greeting from user memories',
+	},
+	{
+		templateKey: 'user-progress-summary',
+		label: 'User Progress Summary',
+		description: 'Recent activity and milestones',
+	},
+	{
+		templateKey: 'recommended-content',
+		label: 'Recommended Content',
+		description: 'AI-curated content suggestions',
+	},
+	{
+		templateKey: 'daily-inspiration',
+		label: 'Daily Inspiration',
+		description: 'Personalized motivational message',
+	},
+	{
+		templateKey: 'workout-reminder',
+		label: 'Workout Reminder',
+		description: 'Personalized workout suggestion',
+	},
+]

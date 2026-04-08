@@ -1,0 +1,202 @@
+'use client'
+
+import { EmailAPI } from '@/lib/api/email.api'
+import type { ImageBlock } from '@/lib/api/email-types'
+import { Dialog, DialogActions, DialogBody, DialogTitle } from '@/ui-kit'
+import { PhotoIcon } from '@heroicons/react/24/outline'
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+interface ImageBlockEditorProps {
+	block: ImageBlock
+	onChange: (block: ImageBlock) => void
+}
+
+const ACCEPT = 'image/jpeg,image/png,image/gif,image/webp,image/svg+xml'
+
+export function ImageBlockEditor({ block, onChange }: ImageBlockEditorProps) {
+	const [uploadOpen, setUploadOpen] = useState(false)
+	const [file, setFile] = useState<File | null>(null)
+	const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+	const [uploading, setUploading] = useState(false)
+	const [uploadError, setUploadError] = useState<string | null>(null)
+	const inputRef = useRef<HTMLInputElement>(null)
+
+	const revokePreview = useCallback(() => {
+		if (previewUrl) {
+			URL.revokeObjectURL(previewUrl)
+			setPreviewUrl(null)
+		}
+	}, [previewUrl])
+
+	useEffect(() => {
+		return () => {
+			if (previewUrl) URL.revokeObjectURL(previewUrl)
+		}
+	}, [previewUrl])
+
+	function openUploadModal() {
+		setUploadError(null)
+		setFile(null)
+		revokePreview()
+		setUploadOpen(true)
+	}
+
+	function closeUploadModal() {
+		setUploadOpen(false)
+		setFile(null)
+		setUploadError(null)
+		revokePreview()
+	}
+
+	function handleFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
+		const f = e.target.files?.[0]
+		setUploadError(null)
+		revokePreview()
+		setFile(null)
+		e.target.value = ''
+		if (!f) return
+		if (!f.type.startsWith('image/')) {
+			setUploadError('Please choose an image file.')
+			return
+		}
+		setFile(f)
+		setPreviewUrl(URL.createObjectURL(f))
+	}
+
+	async function handleConfirmUpload() {
+		if (!file) return
+		setUploading(true)
+		setUploadError(null)
+		try {
+			const result = await EmailAPI.uploadEmailImage(file)
+			onChange({ ...block, src: result.url })
+			closeUploadModal()
+		} catch (err) {
+			console.error(err)
+			setUploadError('Upload failed. Try again.')
+		} finally {
+			setUploading(false)
+		}
+	}
+
+	return (
+		<div className="space-y-2">
+			<div>
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+						Image URL
+					</label>
+					<button
+						type="button"
+						onClick={openUploadModal}
+						className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+					>
+						<PhotoIcon className="h-3.5 w-3.5" aria-hidden />
+						Upload from computer
+					</button>
+				</div>
+				<input
+					value={block.src}
+					onChange={(e) => onChange({ ...block, src: e.target.value })}
+					placeholder="https://… or /images/…"
+					type="url"
+					className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+				/>
+				<p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+					Paste a URL or upload; uploads are stored on the server (e.g. S3) and the URL is filled in
+					automatically.
+				</p>
+			</div>
+			<div className="grid grid-cols-2 gap-2">
+				<div>
+					<label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+						Alt text <span className="font-normal text-slate-400">(optional)</span>
+					</label>
+					<input
+						value={block.alt ?? ''}
+						onChange={(e) => onChange({ ...block, alt: e.target.value || undefined })}
+						placeholder="Describe the image"
+						className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+					/>
+				</div>
+				<div>
+					<label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+						Link-through URL <span className="font-normal text-slate-400">(optional)</span>
+					</label>
+					<input
+						value={block.linkUrl ?? ''}
+						onChange={(e) => onChange({ ...block, linkUrl: e.target.value || undefined })}
+						placeholder="https://…"
+						type="url"
+						className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+					/>
+				</div>
+			</div>
+			{block.src && (
+				<div className="mt-2 overflow-hidden rounded-md border border-gray-200 dark:border-slate-700">
+					{/* eslint-disable-next-line @next/next/no-img-element */}
+					<img
+						src={block.src}
+						alt={block.alt ?? ''}
+						className="max-h-40 w-full object-cover"
+						onError={(e) => {
+							(e.target as HTMLImageElement).style.display = 'none'
+						}}
+					/>
+				</div>
+			)}
+
+			<Dialog open={uploadOpen} onClose={closeUploadModal} size="lg">
+				<DialogTitle>Upload image</DialogTitle>
+				<DialogBody className="space-y-4">
+					<p className="text-sm text-slate-600 dark:text-slate-400">
+						Choose an image from your device. It will be uploaded to storage and the image URL will be set
+						on this block.
+					</p>
+					<input
+						ref={inputRef}
+						type="file"
+						accept={ACCEPT}
+						className="hidden"
+						onChange={handleFilePicked}
+					/>
+					<button
+						type="button"
+						onClick={() => inputRef.current?.click()}
+						className="w-full rounded-md border border-dashed border-gray-300 bg-slate-50 px-4 py-8 text-sm text-slate-600 transition hover:border-indigo-400 hover:bg-indigo-50/50 dark:border-slate-600 dark:bg-slate-800/50 dark:text-slate-400 dark:hover:border-indigo-500"
+					>
+						{file ? file.name : 'Click to select an image'}
+					</button>
+					{previewUrl && (
+						<div className="overflow-hidden rounded-md border border-gray-200 dark:border-slate-700">
+							{/* eslint-disable-next-line @next/next/no-img-element */}
+							<img src={previewUrl} alt="" className="max-h-48 w-full object-contain" />
+						</div>
+					)}
+					{uploadError && (
+						<p className="text-sm text-red-600 dark:text-red-400" role="alert">
+							{uploadError}
+						</p>
+					)}
+				</DialogBody>
+				<DialogActions>
+					<button
+						type="button"
+						onClick={closeUploadModal}
+						className="rounded-md px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+					>
+						Cancel
+					</button>
+					<button
+						type="button"
+						disabled={!file || uploading}
+						onClick={() => void handleConfirmUpload()}
+						className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+					>
+						{uploading ? 'Uploading…' : 'Upload'}
+					</button>
+				</DialogActions>
+			</Dialog>
+		</div>
+	)
+}
