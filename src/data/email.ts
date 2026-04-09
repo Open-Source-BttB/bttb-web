@@ -61,7 +61,7 @@ export const MOCK_EMAIL_ITEMS: EmailItem[] = [
 			{ type: 'image', id: 'b10', src: 'https://placehold.co/600x300', alt: 'New feature', linkUrl: 'https://example.com/features' },
 			{ type: 'predefined', id: 'b11', templateKey: 'recommended-content' },
 		],
-		schedule: { type: 'now' },
+		schedule: { type: 'none' },
 		isDailyEmail: false,
 		status: 'draft',
 		createdAt: '2026-04-06T16:00:00Z',
@@ -114,12 +114,23 @@ export function updateMockEmail(id: string, payload: Partial<EmailItemPayload>):
 	const idx = mockStore.findIndex((e) => e.id === id)
 	if (idx === -1) return undefined
 
+	const now = new Date().toISOString()
 	const updated: EmailItem = {
 		...mockStore[idx],
 		...payload,
-		updatedAt: new Date().toISOString(),
+		updatedAt: now,
 	}
-	mockStore = mockStore.map((e) => (e.id === id ? updated : e))
+
+	if (payload.isDailyEmail) {
+		mockStore = mockStore.map((e) => {
+			if (e.id === id) return updated
+			if (e.isDailyEmail) return { ...e, isDailyEmail: false, status: 'draft' as const, updatedAt: now }
+			return e
+		})
+	} else {
+		mockStore = mockStore.map((e) => (e.id === id ? updated : e))
+	}
+
 	return updated
 }
 

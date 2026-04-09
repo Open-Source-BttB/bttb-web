@@ -98,6 +98,42 @@ export default async function AdminDashboard() {
 
         {showSuperAdminSections && (
           <>
+            <Link href="/admin/emails" className="block">
+              <Card className="cursor-pointer p-6 transition-shadow hover:shadow-lg">
+                <div className="flex items-center space-x-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-rose-100 dark:bg-rose-900/30">
+                    <svg
+                      className="h-6 w-6 text-rose-600 dark:text-rose-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M21 12.79V8a2 2 0 00-2-2h-4.79a2 2 0 01-1.41-.59l-1.42-1.42A2 2 0 009.97 3H5a2 2 0 00-2 2v14a2 2 0 002 2h7.5"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M16 19h6m-3-3v6"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <Heading level={3} className="font-semibold text-slate-900 dark:text-slate-100">
+                      Emails Management
+                    </Heading>
+                    <Text className="text-sm text-slate-500 dark:text-slate-400">
+                      Build, preview, and send email campaigns
+                    </Text>
+                  </div>
+                </div>
+              </Card>
+            </Link>
             <Link href="/admin/agent-vibes" className="block">
               <Card className="cursor-pointer p-6 transition-shadow hover:shadow-lg">
                 <div className="flex items-center space-x-4">

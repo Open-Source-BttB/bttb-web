@@ -62,35 +62,39 @@ export function EmailBodyBuilder({ blocks, onChange }: EmailBodyBuilderProps) {
 				>
 					{/* Block header */}
 					<div className="flex items-center justify-between border-b border-gray-200 px-3 py-2 dark:border-slate-700">
-						<span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-							{BLOCK_TYPE_LABELS[block.type]}
-						</span>
-						<div className="flex items-center gap-1">
-							<button
-								type="button"
-								onClick={() => moveBlock(index, -1)}
-								disabled={index === 0}
-								className="flex h-6 w-6 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-600 disabled:opacity-30 dark:hover:bg-slate-700 dark:hover:text-slate-300"
-								title="Move up"
-							>
-								<ArrowUpIcon className="h-3 w-3" />
-							</button>
-							<button
-								type="button"
-								onClick={() => moveBlock(index, 1)}
-								disabled={index === blocks.length - 1}
-								className="flex h-6 w-6 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-600 disabled:opacity-30 dark:hover:bg-slate-700 dark:hover:text-slate-300"
-								title="Move down"
-							>
-								<ArrowDownIcon className="h-3 w-3" />
-							</button>
+						<div className="flex items-center gap-1.5">
+							<div className="flex items-center gap-0.5">
+								<button
+									type="button"
+									onClick={() => moveBlock(index, -1)}
+									disabled={index === 0}
+									className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-600 disabled:opacity-30 dark:hover:bg-slate-700 dark:hover:text-slate-300"
+									title="Move up"
+								>
+									<ArrowUpIcon className="h-3 w-3" />
+								</button>
+								<button
+									type="button"
+									onClick={() => moveBlock(index, 1)}
+									disabled={index === blocks.length - 1}
+									className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-600 disabled:opacity-30 dark:hover:bg-slate-700 dark:hover:text-slate-300"
+									title="Move down"
+								>
+									<ArrowDownIcon className="h-3 w-3" />
+								</button>
+							</div>
+							<span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+								{BLOCK_TYPE_LABELS[block.type]}
+							</span>
+						</div>
+						<div className="flex items-center gap-2">
 							<button
 								type="button"
 								onClick={() => removeBlock(index)}
-								className="flex h-6 w-6 items-center justify-center rounded text-slate-400 transition-colors hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400"
+								className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400"
 								title="Remove"
 							>
-								<TrashIcon className="h-3 w-3" />
+								<TrashIcon className="h-3.5 w-3.5" />
 							</button>
 						</div>
 					</div>

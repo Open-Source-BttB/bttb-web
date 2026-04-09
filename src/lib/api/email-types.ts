@@ -1,6 +1,6 @@
 export type EmailStatus = 'draft' | 'scheduled' | 'sent' | 'active'
 export type RecipientMode = 'manual' | 'all'
-export type ScheduleType = 'now' | 'test' | 'one-time' | 'recurring'
+export type ScheduleType = 'none' | 'one-time' | 'recurring'
 export type EmailBlockType = 'text' | 'link' | 'image' | 'predefined'
 
 export interface EmailRecipients {

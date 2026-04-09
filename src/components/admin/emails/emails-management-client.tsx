@@ -15,7 +15,7 @@ function createEmptyPayload(): EmailItemPayload {
 		description: '',
 		recipients: { mode: 'manual', emails: [] },
 		blocks: [],
-		schedule: { type: 'now' },
+		schedule: { type: 'none' },
 		isDailyEmail: false,
 	}
 }
@@ -30,6 +30,9 @@ export function EmailsManagementClient() {
 	const [draft, setDraft] = useState<EmailItemPayload>(createEmptyPayload)
 	const [saving, setSaving] = useState(false)
 	const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
+
+	const [previewHtml, setPreviewHtml] = useState<string | null>(null)
+	const [previewLoading, setPreviewLoading] = useState(false)
 
 	const selectedItem = items.find((i) => i.id === selectedId) ?? null
 
@@ -54,6 +57,7 @@ export function EmailsManagementClient() {
 	function handleSelect(id: string) {
 		setIsCreating(false)
 		setSelectedId(id)
+		setPreviewHtml(null)
 		const item = items.find((i) => i.id === id)
 		if (item) {
 			setDraft({
@@ -62,13 +66,13 @@ export function EmailsManagementClient() {
 				recipients: { ...item.recipients, emails: [...item.recipients.emails] },
 				blocks: item.blocks.map((b) => ({ ...b })),
 				schedule: {
-				...item.schedule,
-				scheduledTime: item.schedule.scheduledTime,
-				scheduledTimezone: item.schedule.scheduledTimezone,
-				recurringDays: item.schedule.recurringDays ? [...item.schedule.recurringDays] : undefined,
-				recurringTime: item.schedule.recurringTime,
-				recurringTimezone: item.schedule.recurringTimezone,
-			},
+					...item.schedule,
+					scheduledTime: item.schedule.scheduledTime,
+					scheduledTimezone: item.schedule.scheduledTimezone,
+					recurringDays: item.schedule.recurringDays ? [...item.schedule.recurringDays] : undefined,
+					recurringTime: item.schedule.recurringTime,
+					recurringTimezone: item.schedule.recurringTimezone,
+				},
 				isDailyEmail: item.isDailyEmail,
 			})
 		}
@@ -77,6 +81,7 @@ export function EmailsManagementClient() {
 	function handleCreate() {
 		setIsCreating(true)
 		setSelectedId(null)
+		setPreviewHtml(null)
 		setDraft(createEmptyPayload())
 	}
 
@@ -105,7 +110,12 @@ export function EmailsManagementClient() {
 			} else if (selectedId) {
 				const updated = await EmailAPI.update(selectedId, draft)
 				if (updated) {
-					setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)))
+					if (draft.isDailyEmail) {
+						const refreshed = await EmailAPI.list()
+						setItems(refreshed)
+					} else {
+						setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)))
+					}
 				}
 			}
 		} catch (e) {
@@ -161,21 +171,17 @@ export function EmailsManagementClient() {
 		}
 	}
 
-	async function handleSetAsDaily() {
-		if (!selectedId) return
-		setSaving(true)
+	async function handleRequestPreview() {
+		setPreviewLoading(true)
+		setPreviewHtml(null)
 		try {
-			const updated = await EmailAPI.setAsDaily(selectedId)
-			if (updated) {
-				const refreshed = await EmailAPI.list()
-				setItems(refreshed)
-				setDraft((prev) => ({ ...prev, isDailyEmail: true }))
-			}
+			const html = await EmailAPI.preview(draft)
+			setPreviewHtml(html)
 		} catch (e) {
 			console.error(e)
-			setError('Set as daily failed.')
+			setError('Failed to generate preview.')
 		} finally {
-			setSaving(false)
+			setPreviewLoading(false)
 		}
 	}
 
@@ -233,6 +239,8 @@ export function EmailsManagementClient() {
 							isNew={isCreating}
 							saving={saving}
 							existingItem={selectedItem}
+							previewHtml={previewHtml}
+							previewLoading={previewLoading}
 							onChange={handleDraftChange}
 							onBlocksChange={handleBlocksChange}
 							onScheduleChange={handleScheduleChange}
@@ -240,7 +248,7 @@ export function EmailsManagementClient() {
 							onDelete={selectedId ? () => setDeleteTarget(selectedId) : undefined}
 							onSendTest={selectedId ? () => void handleSendTest() : undefined}
 							onSendNow={selectedId ? () => void handleSendNow() : undefined}
-							onSetAsDaily={selectedId ? () => void handleSetAsDaily() : undefined}
+							onRequestPreview={() => void handleRequestPreview()}
 						/>
 					) : (
 						<div className="flex h-full items-center justify-center text-sm text-slate-500 dark:text-slate-400">

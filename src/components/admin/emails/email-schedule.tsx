@@ -9,11 +9,10 @@ interface EmailScheduleSectionProps {
 	onChange: (schedule: EmailSchedule) => void
 }
 
-const SCHEDULE_TYPES: { value: ScheduleType; label: string }[] = [
-	{ value: 'now', label: 'Send Now' },
-	{ value: 'test', label: 'Test' },
-	{ value: 'one-time', label: 'One-time' },
-	{ value: 'recurring', label: 'Recurring' },
+const SCHEDULE_TYPES: { value: ScheduleType; label: string; description: string }[] = [
+	{ value: 'none', label: 'No Schedule', description: 'Send manually via the Send Now button' },
+	{ value: 'one-time', label: 'One-time', description: 'Send once at a specific date and time' },
+	{ value: 'recurring', label: 'Recurring', description: 'Send on selected days every week' },
 ]
 
 const WEEKDAYS = [
@@ -158,20 +157,14 @@ export function EmailScheduleSection({ schedule, onChange }: EmailScheduleSectio
 				))}
 			</div>
 
+			{/* Type description */}
+			{SCHEDULE_TYPES.find((st) => st.value === schedule.type) && (
+				<p className="text-xs text-slate-500 dark:text-slate-400">
+					{SCHEDULE_TYPES.find((st) => st.value === schedule.type)!.description}
+				</p>
+			)}
+
 			{/* Type-specific UI */}
-			{schedule.type === 'now' && (
-				<div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-300">
-					This email will be sent immediately to all selected recipients when you click
-					&quot;Send Now&quot;.
-				</div>
-			)}
-
-			{schedule.type === 'test' && (
-				<div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-700 dark:border-blue-900/50 dark:bg-blue-900/20 dark:text-blue-300">
-					A test email will be sent only to your logged-in email address.
-				</div>
-			)}
-
 			{schedule.type === 'one-time' && (
 				<div className="space-y-4">
 					<div>
