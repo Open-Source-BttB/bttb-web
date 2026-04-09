@@ -56,6 +56,7 @@ export interface EmailItem {
 	id: string
 	name: string
 	description?: string
+	subject: string
 	recipients: EmailRecipients
 	blocks: EmailBlock[]
 	schedule: EmailSchedule
@@ -69,6 +70,7 @@ export interface EmailItem {
 export interface EmailItemPayload {
 	name: string
 	description?: string
+	subject: string
 	recipients: EmailRecipients
 	blocks: EmailBlock[]
 	schedule: EmailSchedule

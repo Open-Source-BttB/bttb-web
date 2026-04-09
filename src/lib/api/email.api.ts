@@ -44,10 +44,8 @@ function generateMockPreviewHtml(payload: EmailItemPayload): string {
 <html>
 <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head>
 <body style="margin:0;padding:0;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-<div style="max-width:600px;margin:0 auto;padding:32px 24px;">
-  <div style="background:white;border-radius:12px;padding:32px;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-    <h1 style="margin:0 0 24px;font-size:22px;color:#0f172a;">${payload.name}</h1>
-    ${payload.description ? `<p style="margin:0 0 24px;font-size:14px;color:#64748b;">${payload.description}</p>` : ''}
+<div style="max-width:600px;margin:0 auto;padding:24px 18px;">
+  <div style="background:white;border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
     ${blocksHtml || '<p style="color:#94a3b8;font-style:italic;">No content blocks yet.</p>'}
   </div>
   <p style="text-align:center;margin-top:24px;font-size:12px;color:#94a3b8;">This is a preview. Predefined blocks will be personalized per recipient.</p>

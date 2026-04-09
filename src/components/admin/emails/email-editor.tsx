@@ -7,7 +7,13 @@ import type {
   EmailRecipients as EmailRecipientsType,
   EmailSchedule,
 } from '@/lib/api/email-types'
-import { EyeIcon, PencilSquareIcon } from '@heroicons/react/24/outline'
+import {
+  ArrowLeftIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  EyeIcon,
+  PencilSquareIcon,
+} from '@heroicons/react/24/outline'
 import clsx from 'clsx'
 import { useState } from 'react'
 import { EmailBodyBuilder } from './email-body-builder'
@@ -29,6 +35,7 @@ interface EmailEditorProps {
   onSendTest?: () => void
   onSendNow?: () => void
   onRequestPreview: () => void
+  onBack?: () => void
 }
 
 export function EmailEditor({
@@ -46,8 +53,16 @@ export function EmailEditor({
   onSendTest,
   onSendNow,
   onRequestPreview,
+  onBack,
 }: EmailEditorProps) {
   const [mode, setMode] = useState<'edit' | 'preview'>('edit')
+  const [expandedSections, setExpandedSections] = useState({
+    name: true,
+    recipients: true,
+    body: true,
+    schedule: true,
+    daily: true,
+  })
 
   const isPreview = mode === 'preview'
 
@@ -67,14 +82,32 @@ export function EmailEditor({
   const hasDailyElsewhere = existingItem ? !existingItem.isDailyEmail : true
 
   const showSendNow = draft.schedule.type === 'none'
+  const canSave = Boolean(draft.name.trim() && draft.subject.trim())
+
+  function toggleSection(key: keyof typeof expandedSections) {
+    setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }))
+  }
 
   return (
     <div className="flex h-full flex-col">
       {/* Mode toggle header */}
       <div className="flex items-center justify-between border-b border-gray-200 px-6 py-3 dark:border-slate-700">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-          {isNew ? 'New Email' : draft.name || 'Edit Email'}
-        </h2>
+        <div className="flex min-w-0 items-center gap-2">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-300 md:hidden"
+              aria-label="Back to emails list"
+              title="Back"
+            >
+              <ArrowLeftIcon className="h-4 w-4" />
+            </button>
+          )}
+          <h2 className="truncate text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {isNew ? 'New Email' : draft.name || 'Edit Email'}
+          </h2>
+        </div>
         <div className="inline-flex rounded-lg border border-gray-200 p-0.5 dark:border-slate-600">
           <button
             type="button"
@@ -109,12 +142,28 @@ export function EmailEditor({
       {/* Content area */}
       <div className="min-h-0 flex-1 overflow-hidden">
         {isPreview ? (
-          <EmailPreview html={previewHtml} loading={previewLoading} />
+          <EmailPreview html={previewHtml} loading={previewLoading} subject={draft.subject} />
         ) : (
-          <div className="h-full space-y-6 overflow-y-auto p-6">
+          <div className="h-full space-y-10 overflow-y-auto p-6">
             {/* Name & description */}
-            <section>
-              <div className="space-y-3">
+            <section aria-label="Name and description" className="space-y-4">
+              <button
+                type="button"
+                onClick={() => toggleSection('name')}
+                aria-expanded={expandedSections.name}
+                className="-mx-6 flex w-[calc(100%+3rem)] items-center justify-between border-y border-l-4 border-gray-200 border-l-indigo-500 bg-gradient-to-r from-slate-100 to-white px-6 py-2.5 text-left transition-colors hover:from-slate-200 hover:to-white dark:border-slate-700 dark:border-l-indigo-400 dark:from-slate-800 dark:to-slate-900 dark:hover:from-slate-700 dark:hover:to-slate-900"
+              >
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Name &amp; description
+                </h3>
+                {expandedSections.name ? (
+                  <ChevronUpIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden />
+                ) : (
+                  <ChevronDownIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden />
+                )}
+              </button>
+              {expandedSections.name && (
+                <div className="space-y-3">
                 <div>
                   <label className="block text-sm font-medium text-slate-900 dark:text-slate-100">
                     Name <span className="text-red-500">*</span>
@@ -140,42 +189,115 @@ export function EmailEditor({
                   />
                 </div>
               </div>
+              )}
             </section>
 
-            <hr className="border-gray-200 dark:border-slate-700" />
-
-            {/* Recipients */}
-            <section>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Recipients</h3>
-              <div className="mt-3">
-                <EmailRecipients recipients={draft.recipients} onChange={handleRecipientsChange} />
-              </div>
+            {/* Subject & Recipients */}
+            <section aria-label="Subject and recipients" className="space-y-4">
+              <button
+                type="button"
+                onClick={() => toggleSection('recipients')}
+                aria-expanded={expandedSections.recipients}
+                className="-mx-6 flex w-[calc(100%+3rem)] items-center justify-between border-y border-l-4 border-gray-200 border-l-indigo-500 bg-gradient-to-r from-slate-100 to-white px-6 py-2.5 text-left transition-colors hover:from-slate-200 hover:to-white dark:border-slate-700 dark:border-l-indigo-400 dark:from-slate-800 dark:to-slate-900 dark:hover:from-slate-700 dark:hover:to-slate-900"
+              >
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Subject &amp; recipients
+                </h3>
+                {expandedSections.recipients ? (
+                  <ChevronUpIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden />
+                ) : (
+                  <ChevronDownIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden />
+                )}
+              </button>
+              {expandedSections.recipients && (
+                <div className="mt-3">
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-slate-900 dark:text-slate-100">
+                      Email subject <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      value={draft.subject}
+                      onChange={(e) => onChange({ subject: e.target.value })}
+                      placeholder="e.g. Your daily inspiration is here"
+                      autoComplete="off"
+                      className="mt-1.5 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                    />
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      This is what recipients see as the email subject.
+                    </p>
+                  </div>
+                  <EmailRecipients recipients={draft.recipients} onChange={handleRecipientsChange} />
+                </div>
+              )}
             </section>
-
-            <hr className="border-gray-200 dark:border-slate-700" />
 
             {/* Body builder */}
-            <section>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Email Body</h3>
-              <div className="mt-3">
-                <EmailBodyBuilder blocks={draft.blocks} onChange={onBlocksChange} />
-              </div>
+            <section aria-label="Email body" className="space-y-4">
+              <button
+                type="button"
+                onClick={() => toggleSection('body')}
+                aria-expanded={expandedSections.body}
+                className="-mx-6 flex w-[calc(100%+3rem)] items-center justify-between border-y border-l-4 border-gray-200 border-l-indigo-500 bg-gradient-to-r from-slate-100 to-white px-6 py-2.5 text-left transition-colors hover:from-slate-200 hover:to-white dark:border-slate-700 dark:border-l-indigo-400 dark:from-slate-800 dark:to-slate-900 dark:hover:from-slate-700 dark:hover:to-slate-900"
+              >
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Email body
+                </h3>
+                {expandedSections.body ? (
+                  <ChevronUpIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden />
+                ) : (
+                  <ChevronDownIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden />
+                )}
+              </button>
+              {expandedSections.body && (
+                <div className="mt-3">
+                  <EmailBodyBuilder blocks={draft.blocks} onChange={onBlocksChange} />
+                </div>
+              )}
             </section>
-
-            <hr className="border-gray-200 dark:border-slate-700" />
 
             {/* Schedule */}
-            <section>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Schedule</h3>
-              <div className="mt-3">
-                <EmailScheduleSection schedule={draft.schedule} onChange={onScheduleChange} />
-              </div>
+            <section aria-label="Schedule" className="space-y-4">
+              <button
+                type="button"
+                onClick={() => toggleSection('schedule')}
+                aria-expanded={expandedSections.schedule}
+                className="-mx-6 flex w-[calc(100%+3rem)] items-center justify-between border-y border-l-4 border-gray-200 border-l-indigo-500 bg-gradient-to-r from-slate-100 to-white px-6 py-2.5 text-left transition-colors hover:from-slate-200 hover:to-white dark:border-slate-700 dark:border-l-indigo-400 dark:from-slate-800 dark:to-slate-900 dark:hover:from-slate-700 dark:hover:to-slate-900"
+              >
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Schedule
+                </h3>
+                {expandedSections.schedule ? (
+                  <ChevronUpIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden />
+                ) : (
+                  <ChevronDownIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden />
+                )}
+              </button>
+              {expandedSections.schedule && (
+                <div className="mt-3">
+                  <EmailScheduleSection schedule={draft.schedule} onChange={onScheduleChange} />
+                </div>
+              )}
             </section>
 
-            <hr className="border-gray-200 dark:border-slate-700" />
-
             {/* Daily toggle */}
-            <section>
+            <section aria-label="Daily email" className="space-y-4">
+              <button
+                type="button"
+                onClick={() => toggleSection('daily')}
+                aria-expanded={expandedSections.daily}
+                className="-mx-6 flex w-[calc(100%+3rem)] items-center justify-between border-y border-l-4 border-gray-200 border-l-indigo-500 bg-gradient-to-r from-slate-100 to-white px-6 py-2.5 text-left transition-colors hover:from-slate-200 hover:to-white dark:border-slate-700 dark:border-l-indigo-400 dark:from-slate-800 dark:to-slate-900 dark:hover:from-slate-700 dark:hover:to-slate-900"
+              >
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Daily email
+                </h3>
+                {expandedSections.daily ? (
+                  <ChevronUpIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden />
+                ) : (
+                  <ChevronDownIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden />
+                )}
+              </button>
+              {expandedSections.daily && (
+                <>
               <label className="flex items-center gap-3">
                 <input
                   type="checkbox"
@@ -196,6 +318,8 @@ export function EmailEditor({
                   Saving will set this email as the daily email and remove the daily flag from any other email.
                 </div>
               )}
+                </>
+              )}
             </section>
           </div>
         )}
@@ -205,7 +329,7 @@ export function EmailEditor({
       <div className="shrink-0 border-t border-gray-200 bg-slate-50 px-6 py-3 dark:border-slate-700 dark:bg-slate-800">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-						{!isPreview && onDelete && (
+            {!isPreview && onDelete && (
               <button
                 type="button"
                 onClick={onDelete}
@@ -243,7 +367,7 @@ export function EmailEditor({
               <button
                 type="button"
                 onClick={onSave}
-                disabled={saving || !draft.name.trim()}
+                disabled={saving || !canSave}
                 className="rounded-md bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
               >
                 {saving ? 'Saving…' : isNew ? 'Create' : 'Save'}
@@ -256,7 +380,7 @@ export function EmailEditor({
   )
 }
 
-function EmailPreview({ html, loading }: { html: string | null; loading: boolean }) {
+function EmailPreview({ html, loading, subject }: { html: string | null; loading: boolean; subject: string }) {
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center p-12">
@@ -279,7 +403,15 @@ function EmailPreview({ html, loading }: { html: string | null; loading: boolean
   }
 
   return (
-    <div className="h-full w-full bg-white dark:bg-slate-900">
+    <div className="flex h-full w-full flex-col bg-white dark:bg-slate-900">
+      <div className="shrink-0 border-b border-gray-200 bg-slate-50 px-4 py-2 dark:border-slate-700 dark:bg-slate-800">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Subject
+        </p>
+        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+          {subject || '(no subject)'}
+        </p>
+      </div>
       <iframe srcDoc={html} title="Email preview" className="h-full w-full border-0" sandbox="allow-same-origin" />
     </div>
   )

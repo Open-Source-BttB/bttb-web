@@ -23,6 +23,9 @@ const STATIC_BLOCKS = [
 export function BlockPicker({ onAdd }: BlockPickerProps) {
 	const [open, setOpen] = useState(false)
 	const ref = useRef<HTMLDivElement>(null)
+	const buttonRef = useRef<HTMLButtonElement>(null)
+	const [menuPlacement, setMenuPlacement] = useState<'above' | 'below'>('below')
+	const [menuOffset, setMenuOffset] = useState<number>(0)
 
 	useEffect(() => {
 		function handleClickOutside(e: MouseEvent) {
@@ -34,6 +37,28 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
 			document.addEventListener('mousedown', handleClickOutside)
 		}
 		return () => document.removeEventListener('mousedown', handleClickOutside)
+	}, [open])
+
+	useEffect(() => {
+		if (!open) return
+		const btn = buttonRef.current
+		if (!btn) return
+
+		const rect = btn.getBoundingClientRect()
+		const viewportH = window.innerHeight
+		const margin = 12
+		const estimatedMenuH = Math.min(22 * 16, Math.floor(viewportH * 0.55)) + 56
+
+		const spaceBelow = viewportH - rect.bottom - margin
+		const spaceAbove = rect.top - margin
+
+		if (spaceBelow < estimatedMenuH && spaceAbove > spaceBelow) {
+			setMenuPlacement('above')
+			setMenuOffset(viewportH - rect.top + margin)
+		} else {
+			setMenuPlacement('below')
+			setMenuOffset(rect.bottom + margin)
+		}
 	}, [open])
 
 	function addStaticBlock(type: 'text' | 'link' | 'image') {
@@ -62,6 +87,7 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
 	return (
 		<div className="relative z-0" ref={ref}>
 			<button
+				ref={buttonRef}
 				type="button"
 				onClick={() => setOpen(!open)}
 				aria-expanded={open}
@@ -79,9 +105,10 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
 						aria-hidden
 					/>
 					<div
-						className="absolute left-1/2 top-full z-[100] mt-3 w-[min(calc(100vw-2rem),22rem)] -translate-x-1/2 overflow-hidden rounded-xl border-2 border-indigo-200/90 bg-white shadow-2xl shadow-indigo-950/20 ring-1 ring-black/5 backdrop-blur-sm dark:border-indigo-500/40 dark:bg-slate-800 dark:shadow-black/50 dark:ring-white/10"
+						className="fixed left-1/2 z-[100] w-[min(calc(100vw-2rem),22rem)] -translate-x-1/2 overflow-hidden rounded-xl border-2 border-indigo-200/90 bg-white shadow-2xl shadow-indigo-950/20 ring-1 ring-black/5 backdrop-blur-sm dark:border-indigo-500/40 dark:bg-slate-800 dark:shadow-black/50 dark:ring-white/10"
 						role="listbox"
 						aria-label="Choose block type"
+						style={menuPlacement === 'above' ? { bottom: menuOffset } : { top: menuOffset }}
 					>
 						<div className="border-b border-indigo-100 bg-gradient-to-r from-indigo-50 to-white px-3 py-2.5 dark:border-indigo-900/50 dark:from-indigo-950/60 dark:to-slate-800">
 							<p className="text-xs font-semibold text-indigo-800 dark:text-indigo-200">

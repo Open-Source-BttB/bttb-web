@@ -10,6 +10,7 @@ interface EmailListProps {
 	loading: boolean
 	onSelect: (id: string) => void
 	onCreate: () => void
+	showHeader?: boolean
 }
 
 const STATUS_STYLES: Record<EmailStatus, { label: string; className: string }> = {
@@ -42,25 +43,34 @@ function formatDate(iso: string): string {
 	}
 }
 
-export function EmailList({ items, selectedId, loading, onSelect, onCreate }: EmailListProps) {
+export function EmailList({
+	items,
+	selectedId,
+	loading,
+	onSelect,
+	onCreate,
+	showHeader = true,
+}: EmailListProps) {
 	const sorted = [...items].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
 	return (
 		<div className="flex h-full flex-col">
 			{/* Header */}
-			<div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-slate-700">
-				<span className="text-sm font-medium text-slate-900 dark:text-slate-100">
-					Emails ({items.length})
-				</span>
-				<button
-					type="button"
-					onClick={onCreate}
-					className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-2.5 py-1.5 text-xs font-medium text-white shadow-sm transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
-				>
-					<PlusIcon className="h-3.5 w-3.5" />
-					New
-				</button>
-			</div>
+			{showHeader && (
+				<div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-slate-700">
+					<span className="text-sm font-medium text-slate-900 dark:text-slate-100">
+						Emails ({items.length})
+					</span>
+					<button
+						type="button"
+						onClick={onCreate}
+						className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-2.5 py-1.5 text-xs font-medium text-white shadow-sm transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+					>
+						<PlusIcon className="h-3.5 w-3.5" />
+						New
+					</button>
+				</div>
+			)}
 
 			{/* List */}
 			<div className="flex-1 overflow-y-auto">
@@ -80,11 +90,11 @@ export function EmailList({ items, selectedId, loading, onSelect, onCreate }: Em
 				) : (
 					<ul>
 						{selectedId === '__new__' && (
-							<li className="border-b border-gray-200 bg-indigo-50 px-4 py-3 dark:border-slate-700 dark:bg-indigo-900/20">
-								<span className="text-sm font-medium text-indigo-700 dark:text-indigo-300">
+							<li className="border-b border-emerald-200 bg-emerald-50 px-4 py-3 dark:border-slate-700 dark:bg-emerald-900/15">
+								<span className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
 									New email
 								</span>
-								<p className="mt-0.5 text-xs text-indigo-500 dark:text-indigo-400">Unsaved</p>
+								<p className="mt-0.5 text-xs text-emerald-700 dark:text-emerald-300">Unsaved</p>
 							</li>
 						)}
 						{sorted.map((item) => {

@@ -11,6 +11,7 @@ export const MOCK_EMAIL_ITEMS: EmailItem[] = [
 		id: '1',
 		name: 'Welcome Series - Day 1',
 		description: 'First welcome email sent to new users after signup',
+		subject: 'Welcome to BTTB',
 		recipients: { mode: 'all', emails: [] },
 		blocks: [
 			{ type: 'text', id: 'b1', content: 'Welcome to our community!' },
@@ -34,6 +35,7 @@ export const MOCK_EMAIL_ITEMS: EmailItem[] = [
 		id: '2',
 		name: 'Daily Digest',
 		description: 'Daily email with personalized content and workout reminders',
+		subject: 'Your daily inspiration + recap',
 		recipients: { mode: 'all', emails: [] },
 		blocks: [
 			{ type: 'predefined', id: 'b5', templateKey: 'daily-inspiration' },
@@ -52,6 +54,7 @@ export const MOCK_EMAIL_ITEMS: EmailItem[] = [
 		id: '3',
 		name: 'Feature Announcement',
 		description: undefined,
+		subject: 'New feature is live',
 		recipients: {
 			mode: 'manual',
 			emails: ['beta@example.com', 'tester@example.com', 'vip@example.com'],
@@ -71,6 +74,7 @@ export const MOCK_EMAIL_ITEMS: EmailItem[] = [
 	{
 		id: '4',
 		name: 'Weekly Recap',
+		subject: 'Your weekly recap',
 		recipients: { mode: 'all', emails: [] },
 		blocks: [
 			{ type: 'predefined', id: 'b12', templateKey: 'user-progress-summary' },
