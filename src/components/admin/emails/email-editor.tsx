@@ -16,6 +16,7 @@ import {
 } from '@heroicons/react/24/outline'
 import clsx from 'clsx'
 import { useState } from 'react'
+import { Button, Checkbox, CheckboxField, Description, Field, Input, Label, Textarea } from '@/ui-kit'
 import { EmailBodyBuilder } from './email-body-builder'
 import { EmailRecipients } from './email-recipients'
 import { EmailScheduleSection } from './email-schedule'
@@ -164,30 +165,26 @@ export function EmailEditor({
               </button>
               {expandedSections.name && (
                 <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-slate-900 dark:text-slate-100">
-                    Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    value={draft.name}
-                    onChange={(e) => onChange({ name: e.target.value })}
-                    placeholder="e.g. Welcome Series - Day 1"
-                    autoComplete="off"
-                    className="mt-1.5 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-900 dark:text-slate-100">
-                    Description <span className="text-xs font-normal text-slate-400">(optional)</span>
-                  </label>
-                  <textarea
-                    value={draft.description ?? ''}
-                    onChange={(e) => onChange({ description: e.target.value })}
-                    rows={2}
-                    placeholder="Brief description of this email"
-                    className="mt-1.5 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
-                  />
-                </div>
+                  <Field>
+                    <Label>
+                      Name <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      value={draft.name}
+                      onChange={(e) => onChange({ name: e.target.value })}
+                      placeholder="e.g. Welcome Series - Day 1"
+                      autoComplete="off"
+                    />
+                  </Field>
+                  <Field>
+                    <Label>Description</Label>
+                    <Textarea
+                      value={draft.description ?? ''}
+                      onChange={(e) => onChange({ description: e.target.value })}
+                      rows={2}
+                      placeholder="Brief description of this email"
+                    />
+                  </Field>
               </div>
               )}
             </section>
@@ -212,19 +209,18 @@ export function EmailEditor({
               {expandedSections.recipients && (
                 <div className="mt-3">
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-slate-900 dark:text-slate-100">
-                      Email subject <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      value={draft.subject}
-                      onChange={(e) => onChange({ subject: e.target.value })}
-                      placeholder="e.g. Your daily inspiration is here"
-                      autoComplete="off"
-                      className="mt-1.5 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
-                    />
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                      This is what recipients see as the email subject.
-                    </p>
+                    <Field>
+                      <Label>
+                        Email subject <span className="text-red-500">*</span>
+                      </Label>
+                      <Input
+                        value={draft.subject}
+                        onChange={(e) => onChange({ subject: e.target.value })}
+                        placeholder="e.g. Your daily inspiration is here"
+                        autoComplete="off"
+                      />
+                      <Description>This is what recipients see as the email subject.</Description>
+                    </Field>
                   </div>
                   <EmailRecipients recipients={draft.recipients} onChange={handleRecipientsChange} />
                 </div>
@@ -298,21 +294,18 @@ export function EmailEditor({
               </button>
               {expandedSections.daily && (
                 <>
-              <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={draft.isDailyEmail}
-                  onChange={(e) => onChange({ isDailyEmail: e.target.checked })}
-                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600"
-                />
-                <div>
-                  <span className="text-sm font-medium text-slate-900 dark:text-slate-100">Set as daily email</span>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Replaces the default daily email sent to all eligible users. Only one email can be set as daily at a
-                    time.
-                  </p>
-                </div>
-              </label>
+                  <CheckboxField>
+                    <Checkbox
+                      checked={draft.isDailyEmail}
+                      onChange={(checked: boolean) => onChange({ isDailyEmail: checked })}
+                      color="indigo"
+                    />
+                    <Label className="text-slate-900 dark:text-slate-100">Set as daily email</Label>
+                    <Description>
+                      Replaces the default daily email sent to all eligible users. Only one email can be set as daily at
+                      a time.
+                    </Description>
+                  </CheckboxField>
               {draft.isDailyEmail && hasDailyElsewhere && !isNew && (
                 <div className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-300">
                   Saving will set this email as the daily email and remove the daily flag from any other email.
@@ -330,48 +323,29 @@ export function EmailEditor({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {!isPreview && onDelete && (
-              <button
-                type="button"
-                onClick={onDelete}
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
-              >
+              <Button plain onClick={onDelete} className="text-red-600 dark:text-red-400">
                 Delete
-              </button>
+              </Button>
             )}
           </div>
           <div className="flex items-center gap-2">
             {isPreview ? (
               <>
                 {onSendTest && (
-                  <button
-                    type="button"
-                    onClick={onSendTest}
-                    disabled={saving}
-                    className="rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100 disabled:opacity-60 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-300 dark:hover:bg-blue-900/40"
-                  >
+                  <Button color="blue" onClick={onSendTest} disabled={saving}>
                     Send Test
-                  </button>
+                  </Button>
                 )}
                 {onSendNow && showSendNow && (
-                  <button
-                    type="button"
-                    onClick={onSendNow}
-                    disabled={saving}
-                    className="rounded-md bg-amber-600 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-amber-700 disabled:opacity-60 dark:bg-amber-500 dark:hover:bg-amber-400"
-                  >
+                  <Button color="amber" onClick={onSendNow} disabled={saving}>
                     Send Now
-                  </button>
+                  </Button>
                 )}
               </>
             ) : (
-              <button
-                type="button"
-                onClick={onSave}
-                disabled={saving || !canSave}
-                className="rounded-md bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
-              >
+              <Button color="indigo" onClick={onSave} disabled={saving || !canSave}>
                 {saving ? 'Saving…' : isNew ? 'Create' : 'Save'}
-              </button>
+              </Button>
             )}
           </div>
         </div>

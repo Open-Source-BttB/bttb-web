@@ -3,6 +3,7 @@
 import type { EmailSchedule, ScheduleType } from '@/lib/api/email-types'
 import clsx from 'clsx'
 import { useMemo, useRef } from 'react'
+import { Field, Input, Label, Select, Text } from '@/ui-kit'
 
 interface EmailScheduleSectionProps {
   schedule: EmailSchedule
@@ -167,51 +168,45 @@ export function EmailScheduleSection({ schedule, onChange }: EmailScheduleSectio
 
       {/* Type description */}
       {SCHEDULE_TYPES.find((st) => st.value === schedule.type) && (
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <Text className="text-xs text-slate-500 dark:text-slate-400">
           {SCHEDULE_TYPES.find((st) => st.value === schedule.type)!.description}
-        </p>
+        </Text>
       )}
 
       {/* Type-specific UI */}
       {schedule.type === 'one-time' && (
         <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">Scheduled date</label>
-            <input
+          <Field>
+            <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">Scheduled date</Label>
+            <Input
               ref={oneTimeDateRef}
               type="date"
               value={schedule.scheduledDate ?? ''}
               onChange={(e) => handleDateChange(e.target.value)}
               onPointerDown={() => openNativePicker(oneTimeDateRef)}
-              className="mt-1.5 w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
-          </div>
+          </Field>
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">Send at time</label>
-              <input
+            <Field>
+              <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">Send at time</Label>
+              <Input
                 ref={oneTimeTimeRef}
                 type="time"
                 value={schedule.scheduledTime ?? '09:00'}
                 onChange={(e) => handleOneTimeTimeChange(e.target.value)}
                 onPointerDown={() => openNativePicker(oneTimeTimeRef)}
-                className="mt-1.5 w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
               />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">Timezone</label>
-              <select
-                value={schedule.scheduledTimezone ?? defaultTz}
-                onChange={(e) => handleOneTimeTimezoneChange(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
-              >
+            </Field>
+            <Field>
+              <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">Timezone</Label>
+              <Select value={schedule.scheduledTimezone ?? defaultTz} onChange={(e) => handleOneTimeTimezoneChange(e.target.value)}>
                 {timezoneOptions.map((tz) => (
                   <option key={tz.value} value={tz.value}>
                     {tz.label}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
           </div>
         </div>
       )}
@@ -248,31 +243,26 @@ export function EmailScheduleSection({ schedule, onChange }: EmailScheduleSectio
 
           {/* Time & timezone */}
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">Send at time</label>
-              <input
+            <Field>
+              <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">Send at time</Label>
+              <Input
                 ref={recurringTimeRef}
                 type="time"
                 value={schedule.recurringTime ?? '09:00'}
                 onChange={(e) => handleTimeChange(e.target.value)}
                 onPointerDown={() => openNativePicker(recurringTimeRef)}
-                className="mt-1.5 w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
               />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">Timezone</label>
-              <select
-                value={schedule.recurringTimezone ?? defaultTz}
-                onChange={(e) => handleTimezoneChange(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
-              >
+            </Field>
+            <Field>
+              <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">Timezone</Label>
+              <Select value={schedule.recurringTimezone ?? defaultTz} onChange={(e) => handleTimezoneChange(e.target.value)}>
                 {timezoneOptions.map((tz) => (
                   <option key={tz.value} value={tz.value}>
                     {tz.label}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
           </div>
         </div>
       )}

@@ -231,9 +231,9 @@ export function EmailsManagementClient() {
   const isEditing = isCreating || selectedId !== null
 
   return (
-    <div className="mx-auto h-[calc(100vh-4rem)] max-w-7xl px-4 py-6">
+    <div className="mx-auto box-border flex h-[calc(100dvh-60px)] min-h-0 max-w-7xl flex-col px-4 py-6">
       {error && (
-        <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400">
+        <div className="mb-4 shrink-0 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400">
           {error}
           <button type="button" onClick={() => setError(null)} className="ml-2 font-medium underline">
             Dismiss
@@ -241,14 +241,14 @@ export function EmailsManagementClient() {
         </div>
       )}
 
-      {/* Split view */}
-      <div className="flex h-[calc(100%-5rem)] gap-4">
+      {/* Split view — flex-1 fills all space below optional error banner */}
+      <div className="flex min-h-0 flex-1 gap-4">
         {/* Left panel */}
         <div
           className={
             hasDetailRoute
-              ? 'hidden w-80 shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800 md:flex'
-              : 'flex w-full shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800 md:w-80'
+              ? 'hidden min-h-0 w-80 shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800 md:flex'
+              : 'flex min-h-0 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800 md:w-80'
           }
         >
           <div className="border-b border-gray-200 bg-indigo-50 px-4 py-4 dark:border-slate-700 dark:bg-slate-900/60">
@@ -280,22 +280,24 @@ export function EmailsManagementClient() {
               </p>
             </div>
           </div>
-          <EmailList
-            items={items}
-            selectedId={isCreating ? '__new__' : selectedId}
-            loading={loading}
-            onSelect={handleSelect}
-            onCreate={handleCreate}
-            showHeader={false}
-          />
+          <div className="min-h-0 flex-1">
+            <EmailList
+              items={items}
+              selectedId={isCreating ? '__new__' : selectedId}
+              loading={loading}
+              onSelect={handleSelect}
+              onCreate={handleCreate}
+              showHeader={false}
+            />
+          </div>
         </div>
 
         {/* Right panel */}
         <div
           className={
             hasDetailRoute
-              ? 'flex-1 overflow-y-auto rounded-lg border border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900'
-              : 'hidden flex-1 overflow-y-auto rounded-lg border border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900 md:block'
+              ? 'min-h-0 flex-1 overflow-y-auto rounded-lg border border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900'
+              : 'hidden min-h-0 flex-1 overflow-y-auto rounded-lg border border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900 md:block'
           }
         >
           {loading ? (
