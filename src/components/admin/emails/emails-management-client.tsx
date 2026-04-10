@@ -39,6 +39,7 @@ export function EmailsManagementClient() {
   const [draft, setDraft] = useState<EmailItemPayload>(createEmptyPayload)
   const [saving, setSaving] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
+  const [pendingSelectionId, setPendingSelectionId] = useState<string | null>(null)
 
   const [previewHtml, setPreviewHtml] = useState<string | null>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
@@ -69,6 +70,7 @@ export function EmailsManagementClient() {
     setPreviewHtml(null)
     hydratedIdRef.current = null
     setHydratedId(null)
+    setPendingSelectionId(null)
 
     if (!routeEmailId) {
       setIsCreating(false)
@@ -116,17 +118,26 @@ export function EmailsManagementClient() {
   }, [isCreating, items, selectedId])
 
   const isHydratingSelection = Boolean(
-    hasDetailRoute &&
-      !isRouteCreating &&
-      selectedId &&
-      hydratedId !== selectedId
+    (pendingSelectionId && hydratedId !== pendingSelectionId) ||
+      (hasDetailRoute &&
+        !isRouteCreating &&
+        selectedId &&
+        hydratedId !== selectedId)
   )
 
   function handleSelect(id: string) {
+    setPendingSelectionId(id)
+    hydratedIdRef.current = null
+    setHydratedId(null)
+    setPreviewHtml(null)
     router.push(`/admin/emails/${id}`)
   }
 
   function handleCreate() {
+    setPendingSelectionId(null)
+    hydratedIdRef.current = null
+    setHydratedId(null)
+    setPreviewHtml(null)
     router.push('/admin/emails/new')
   }
 

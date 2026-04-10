@@ -2,7 +2,7 @@
 
 import { UserAPI } from '@/lib/api/user.api'
 import { USER_PREFERENCE_KEYS } from '@/lib/user/preferences-keys'
-import { Description, ErrorBanner, Field, Heading, Label, Select, Text } from '@/ui-kit'
+import { Description, ErrorBanner, Field, Heading, Label, Listbox, ListboxLabel, ListboxOption, Text } from '@/ui-kit'
 import { useTheme } from 'next-themes'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -13,7 +13,7 @@ interface AppearancePreferencesCardProps {
 }
 
 export function AppearancePreferencesCard({ initialTheme }: AppearancePreferencesCardProps) {
-  const { resolvedTheme, setTheme } = useTheme()
+  const { setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -77,15 +77,25 @@ export function AppearancePreferencesCard({ initialTheme }: AppearancePreference
               <div className="flex items-center justify-between gap-4">
                 <Label className="min-w-0 shrink">Theme</Label>
                 <div className="shrink-0 sm:min-w-[180px]">
-                  <Select
+                  <Listbox<ThemePreference>
                     value={selectedTheme}
-                    onChange={(event) => handleThemeChange(event.target.value)}
+                    onChange={(next) => {
+                      if (next != null) void handleThemeChange(next)
+                    }}
                     disabled={!mounted || isSaving}
+                    placeholder="Select theme"
+                    className="w-full [&>span]:min-h-9 [&>span]:py-[calc(--spacing(1.5)-1px)]"
                   >
-                    <option value="system">System</option>
-                    <option value="light">Light</option>
-                    <option value="dark">Dark</option>
-                  </Select>
+                    <ListboxOption value="system">
+                      <ListboxLabel className="text-sm">System</ListboxLabel>
+                    </ListboxOption>
+                    <ListboxOption value="light">
+                      <ListboxLabel className="text-sm">Light</ListboxLabel>
+                    </ListboxOption>
+                    <ListboxOption value="dark">
+                      <ListboxLabel className="text-sm">Dark</ListboxLabel>
+                    </ListboxOption>
+                  </Listbox>
                 </div>
               </div>
               <Description className="max-w-none">Choose how the app theme is applied.</Description>

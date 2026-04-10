@@ -1,3 +1,4 @@
+import { AdminEmailsDemoBanner } from '@/components/admin/emails/admin-emails-demo-banner'
 import { EmailsManagementClient } from '@/components/admin/emails/emails-management-client'
 import { ProtectedRouteNotice } from '@/components/auth'
 import { SessionRestore } from '@/components/auth/SessionRestore'
@@ -13,21 +14,21 @@ import type { ReactNode } from 'react'
  * reload/remount flicker.
  */
 export default async function AdminEmailsLayout({ children }: { children: ReactNode }) {
-	const authState = await AuthAPI.getAuthState()
+  const authState = await AuthAPI.getAuthState()
 
-	if (!authState.isAuthenticated) {
-		return <SessionRestore />
-	}
+  if (!authState.isAuthenticated) {
+    return <SessionRestore />
+  }
 
-	if (!hasMinRole(authState.user?.role, 'super-admin')) {
-		return <ProtectedRouteNotice requiredRole="super-admin" currentUserRole={authState.user?.role} />
-	}
+  if (!hasMinRole(authState.user?.role, 'super-admin')) {
+    return <ProtectedRouteNotice requiredRole="super-admin" currentUserRole={authState.user?.role} />
+  }
 
-	return (
-		<>
-			<EmailsManagementClient />
-			{children}
-		</>
-	)
+  return (
+    <>
+      <AdminEmailsDemoBanner />
+      <EmailsManagementClient />
+      {children}
+    </>
+  )
 }
-

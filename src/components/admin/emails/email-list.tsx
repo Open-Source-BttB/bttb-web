@@ -130,19 +130,16 @@ function EmailRow({
         onClick={() => onSelect(item.id)}
         className={clsx(
           'w-full border-b border-gray-200 px-4 py-3 text-left transition-colors dark:border-slate-700',
-          variant === 'dailyPinned' && 'bg-amber-50/50 dark:bg-amber-900/10',
           isSelected
             ? 'bg-white dark:bg-slate-900'
-            : variant === 'dailyPinned'
-              ? 'hover:bg-amber-50 dark:hover:bg-amber-900/15'
-              : 'hover:bg-white/60 dark:hover:bg-slate-900/40'
+            : 'hover:bg-white/60 dark:hover:bg-slate-900/40'
         )}
       >
         <div className="flex items-start justify-between gap-2">
           <span className="min-w-0 truncate text-sm font-medium text-slate-900 dark:text-slate-100">
             {item.name}
             {variant === 'dailyPinned' && (
-              <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 align-middle text-[10px] font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+              <span className="ml-2 inline-flex items-center rounded-full bg-(--color-brand) px-2 py-0.5 align-middle text-[10px] font-semibold text-white">
                 Daily
               </span>
             )}
