@@ -119,10 +119,7 @@ export function EmailsManagementClient() {
 
   const isHydratingSelection = Boolean(
     (pendingSelectionId && hydratedId !== pendingSelectionId) ||
-      (hasDetailRoute &&
-        !isRouteCreating &&
-        selectedId &&
-        hydratedId !== selectedId)
+      (hasDetailRoute && !isRouteCreating && selectedId && hydratedId !== selectedId)
   )
 
   function handleSelect(id: string) {
@@ -258,8 +255,8 @@ export function EmailsManagementClient() {
         <div
           className={
             hasDetailRoute
-              ? 'hidden min-h-0 w-80 shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800 md:flex'
-              : 'flex min-h-0 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800 md:w-80'
+              ? 'hidden min-h-0 w-80 shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-slate-50 md:flex dark:border-slate-700 dark:bg-slate-800'
+              : 'flex min-h-0 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-slate-50 md:w-80 dark:border-slate-700 dark:bg-slate-800'
           }
         >
           <div className="border-b border-gray-200 bg-indigo-50 px-4 py-4 dark:border-slate-700 dark:bg-slate-900/60">
@@ -286,9 +283,7 @@ export function EmailsManagementClient() {
                   New
                 </button>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Create, edit and schedule email campaigns
-              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Create, edit and schedule email campaigns</p>
             </div>
           </div>
           <div className="min-h-0 flex-1">
@@ -308,7 +303,7 @@ export function EmailsManagementClient() {
           className={
             hasDetailRoute
               ? 'min-h-0 flex-1 overflow-y-auto rounded-lg border border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900'
-              : 'hidden min-h-0 flex-1 overflow-y-auto rounded-lg border border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900 md:block'
+              : 'hidden min-h-0 flex-1 overflow-y-auto rounded-lg border border-gray-200 bg-white md:block dark:border-slate-700 dark:bg-slate-900'
           }
         >
           {loading ? (
@@ -346,9 +341,7 @@ export function EmailsManagementClient() {
           ) : (
             <div className="flex h-full items-center justify-center px-6">
               <div className="text-center">
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  Select an email or create a new one
-                </p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Select an email or create a new one</p>
                 <button
                   type="button"
                   onClick={handleCreate}

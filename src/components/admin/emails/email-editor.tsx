@@ -7,16 +7,10 @@ import type {
   EmailRecipients as EmailRecipientsType,
   EmailSchedule,
 } from '@/lib/api/email-types'
-import {
-  ArrowLeftIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-  EyeIcon,
-  PencilSquareIcon,
-} from '@heroicons/react/24/outline'
+import { Button, Checkbox, CheckboxField, Description, Field, Input, Label, Textarea } from '@/ui-kit'
+import { ArrowLeftIcon, ChevronDownIcon, ChevronUpIcon, EyeIcon, PencilSquareIcon } from '@heroicons/react/24/outline'
 import clsx from 'clsx'
 import { useState } from 'react'
-import { Button, Checkbox, CheckboxField, Description, Field, Input, Label, Textarea } from '@/ui-kit'
 import { EmailBodyBuilder } from './email-body-builder'
 import { EmailRecipients } from './email-recipients'
 import { EmailScheduleSection } from './email-schedule'
@@ -98,7 +92,7 @@ export function EmailEditor({
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-300 md:hidden"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 md:hidden dark:hover:bg-slate-800 dark:hover:text-slate-300"
               aria-label="Back to emails list"
               title="Back"
             >
@@ -154,7 +148,7 @@ export function EmailEditor({
                 aria-expanded={expandedSections.name}
                 className="-mx-6 flex w-[calc(100%+3rem)] items-center justify-between border-y border-l-4 border-gray-200 border-l-indigo-500 bg-gradient-to-r from-slate-100 to-white px-6 py-2.5 text-left transition-colors hover:from-slate-200 hover:to-white dark:border-slate-700 dark:border-l-indigo-400 dark:from-slate-800 dark:to-slate-900 dark:hover:from-slate-700 dark:hover:to-slate-900"
               >
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                <h3 className="text-xs font-semibold tracking-wider text-slate-600 uppercase dark:text-slate-300">
                   Name &amp; description
                 </h3>
                 {expandedSections.name ? (
@@ -185,7 +179,7 @@ export function EmailEditor({
                       placeholder="Brief description of this email"
                     />
                   </Field>
-              </div>
+                </div>
               )}
             </section>
 
@@ -197,7 +191,7 @@ export function EmailEditor({
                 aria-expanded={expandedSections.recipients}
                 className="-mx-6 flex w-[calc(100%+3rem)] items-center justify-between border-y border-l-4 border-gray-200 border-l-indigo-500 bg-gradient-to-r from-slate-100 to-white px-6 py-2.5 text-left transition-colors hover:from-slate-200 hover:to-white dark:border-slate-700 dark:border-l-indigo-400 dark:from-slate-800 dark:to-slate-900 dark:hover:from-slate-700 dark:hover:to-slate-900"
               >
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                <h3 className="text-xs font-semibold tracking-wider text-slate-600 uppercase dark:text-slate-300">
                   Subject &amp; recipients
                 </h3>
                 {expandedSections.recipients ? (
@@ -235,7 +229,7 @@ export function EmailEditor({
                 aria-expanded={expandedSections.body}
                 className="-mx-6 flex w-[calc(100%+3rem)] items-center justify-between border-y border-l-4 border-gray-200 border-l-indigo-500 bg-gradient-to-r from-slate-100 to-white px-6 py-2.5 text-left transition-colors hover:from-slate-200 hover:to-white dark:border-slate-700 dark:border-l-indigo-400 dark:from-slate-800 dark:to-slate-900 dark:hover:from-slate-700 dark:hover:to-slate-900"
               >
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                <h3 className="text-xs font-semibold tracking-wider text-slate-600 uppercase dark:text-slate-300">
                   Email body
                 </h3>
                 {expandedSections.body ? (
@@ -259,7 +253,7 @@ export function EmailEditor({
                 aria-expanded={expandedSections.schedule}
                 className="-mx-6 flex w-[calc(100%+3rem)] items-center justify-between border-y border-l-4 border-gray-200 border-l-indigo-500 bg-gradient-to-r from-slate-100 to-white px-6 py-2.5 text-left transition-colors hover:from-slate-200 hover:to-white dark:border-slate-700 dark:border-l-indigo-400 dark:from-slate-800 dark:to-slate-900 dark:hover:from-slate-700 dark:hover:to-slate-900"
               >
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                <h3 className="text-xs font-semibold tracking-wider text-slate-600 uppercase dark:text-slate-300">
                   Schedule
                 </h3>
                 {expandedSections.schedule ? (
@@ -283,7 +277,7 @@ export function EmailEditor({
                 aria-expanded={expandedSections.daily}
                 className="-mx-6 flex w-[calc(100%+3rem)] items-center justify-between border-y border-l-4 border-gray-200 border-l-indigo-500 bg-gradient-to-r from-slate-100 to-white px-6 py-2.5 text-left transition-colors hover:from-slate-200 hover:to-white dark:border-slate-700 dark:border-l-indigo-400 dark:from-slate-800 dark:to-slate-900 dark:hover:from-slate-700 dark:hover:to-slate-900"
               >
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                <h3 className="text-xs font-semibold tracking-wider text-slate-600 uppercase dark:text-slate-300">
                   Daily email
                 </h3>
                 {expandedSections.daily ? (
@@ -306,11 +300,11 @@ export function EmailEditor({
                       a time.
                     </Description>
                   </CheckboxField>
-              {draft.isDailyEmail && hasDailyElsewhere && !isNew && (
-                <div className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-300">
-                  Saving will set this email as the daily email and remove the daily flag from any other email.
-                </div>
-              )}
+                  {draft.isDailyEmail && hasDailyElsewhere && !isNew && (
+                    <div className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-300">
+                      Saving will set this email as the daily email and remove the daily flag from any other email.
+                    </div>
+                  )}
                 </>
               )}
             </section>
@@ -319,7 +313,7 @@ export function EmailEditor({
       </div>
 
       {/* Sticky footer — changes based on mode */}
-      <div className="shrink-0 border-t border-gray-200 bg-slate-50 px-6 py-3 dark:border-slate-700 dark:bg-slate-800">
+      <div className="relative z-0 shrink-0 border-t border-gray-200 bg-slate-50 px-6 py-2 dark:border-slate-700 dark:bg-slate-800">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {!isPreview && onDelete && (
@@ -379,12 +373,8 @@ function EmailPreview({ html, loading, subject }: { html: string | null; loading
   return (
     <div className="flex h-full w-full flex-col bg-white dark:bg-slate-900">
       <div className="shrink-0 border-b border-gray-200 bg-slate-50 px-4 py-2 dark:border-slate-700 dark:bg-slate-800">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Subject
-        </p>
-        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
-          {subject || '(no subject)'}
-        </p>
+        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">Subject</p>
+        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">{subject || '(no subject)'}</p>
       </div>
       <iframe srcDoc={html} title="Email preview" className="h-full w-full border-0" sandbox="allow-same-origin" />
     </div>
