@@ -28,6 +28,7 @@ import {
   ChatBubbleBottomCenterTextIcon,
   ChevronRightIcon,
   CodeBracketIcon,
+  EnvelopeIcon,
   Cog6ToothIcon,
   CogIcon,
   CursorArrowRaysIcon,
@@ -100,6 +101,7 @@ const HEADER_MENU_ICONS: Record<HeaderMenuIconKey, ComponentType<SVGProps<SVGSVG
   shieldCheck: ShieldCheckIcon,
   lightBulb: LightBulbIcon,
   chatBubbleBottomCenterText: ChatBubbleBottomCenterTextIcon,
+  envelope: EnvelopeIcon,
 }
 
 export function Header() {

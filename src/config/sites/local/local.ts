@@ -65,6 +65,7 @@ export const local: SiteConfig = {
       { id: 'settings', label: 'Preferences', href: '/settings', icon: 'cursorArrowRays' },
       { type: 'divider' },
       { id: 'platform-model', label: 'Platform Model Settings', href: '/platform-agent-model', icon: 'cog', requiredRole: 'super-admin' },
+      { id: 'admin-emails', label: 'Emails', href: '/admin/emails', icon: 'envelope', requiredRole: 'super-admin' },
       { type: 'divider' },
       { type: 'sign-out', id: 'sign-out', label: 'Sign out', icon: 'arrowRightEndOnRectangle' },
     ],

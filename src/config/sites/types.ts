@@ -54,6 +54,7 @@ export type HeaderMenuIconKey =
   | 'shieldCheck'
   | 'lightBulb'
   | 'chatBubbleBottomCenterText'
+  | 'envelope'
 
 export interface HeaderMenuDivider {
   type: 'divider'
