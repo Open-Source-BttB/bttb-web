@@ -26,6 +26,8 @@ interface Props {
   agent: Agent
   onSaved?: (agent: Agent) => void
   readOnly?: boolean
+  /** Forces read-only preview mode even if user could otherwise edit. */
+  forceReadOnlyPreview?: boolean
   /**
    * True when the right panel is shown next to an open conversation chat
    * (`/c/[conversationId]`). Intro preview can send option prompts to that chat.
@@ -148,7 +150,13 @@ function IntroOptionCard({ option, index, readOnly, onRemove, onChange }: IntroO
   )
 }
 
-export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPreviewChatAttached = false }: Props) {
+export function IntroSettingsTab({
+  agent,
+  onSaved,
+  readOnly = false,
+  forceReadOnlyPreview = false,
+  introPreviewChatAttached = false,
+}: Props) {
   const initialOptions = useMemo<IntroOptionDraft[]>(() => {
     const fromAgent = (agent.intro_options ?? []).map(toDraft)
     return fromAgent.length > 0 ? fromAgent : [createEmptyOption()]
@@ -160,17 +168,14 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
   const [baselineOptions, setBaselineOptions] = useState<AgentIntroOption[]>(() => sanitizeOptions(initialOptions))
   const [saving, setSaving] = useState(false)
   const [justSaved, setJustSaved] = useState(false)
-  const [viewMode, setViewMode] = useState<ViewMode>('edit')
+  const [viewMode, setViewMode] = useState<ViewMode>('preview')
 
   const sendFromIntroPreview = useIntroPreviewStore((s) => s.sendFromIntroPreview)
   const isAssistantLoading = useConversationStore((s) => s.isAssistantLoading)
   const isAssistantStreaming = useConversationStore((s) => s.isAssistantStreaming)
 
-  useEffect(() => {
-    if (!introPreviewChatAttached && viewMode === 'preview') {
-      setViewMode('edit')
-    }
-  }, [introPreviewChatAttached, viewMode])
+  const effectiveReadOnly = readOnly || forceReadOnlyPreview
+  const isPreviewReadOnly = effectiveReadOnly || !introPreviewChatAttached
 
   const normalizedOptions = useMemo(() => sanitizeOptions(options), [options])
   const hasChanges = useMemo(() => {
@@ -196,7 +201,7 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
   )
 
   async function handleSave() {
-    if (saving || readOnly) return
+    if (saving || effectiveReadOnly) return
     setSaving(true)
     try {
       const payload = {
@@ -215,7 +220,7 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
 
   function handlePreviewOptionActivate(prompt: string) {
     const trimmed = prompt.trim()
-    if (!trimmed || !introPreviewChatAttached) return
+    if (!trimmed || isPreviewReadOnly) return
     const fn = useIntroPreviewStore.getState().sendFromIntroPreview
     if (!fn) return
     fn(trimmed)
@@ -227,7 +232,7 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
     !(SEND_INTRO_OPTION_DIRECTLY && (isAssistantLoading || isAssistantStreaming))
 
   const footer =
-    readOnly || viewMode === 'preview' ? null : (
+    effectiveReadOnly || viewMode === 'preview' ? null : (
       <div className="flex items-center justify-end gap-2">
         {justSaved ? (
           <span className="text-sm font-medium text-green-600 dark:text-green-400">Saved</span>
@@ -247,7 +252,9 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
     >
       <button
         type="button"
-        onClick={() => setViewMode('edit')}
+        onClick={() => {
+          setViewMode('edit')
+        }}
         className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
           viewMode === 'edit'
             ? 'bg-indigo-600 text-white dark:bg-indigo-500'
@@ -260,14 +267,10 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
       <FloatingTooltipTrigger content={PREVIEW_UNAVAILABLE_TOOLTIP} enabled={!introPreviewChatAttached}>
         <button
           type="button"
-          aria-disabled={!introPreviewChatAttached}
           onClick={() => {
-            if (!introPreviewChatAttached) return
             setViewMode('preview')
           }}
           className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
-            !introPreviewChatAttached ? 'cursor-not-allowed opacity-50' : ''
-          } ${
             viewMode === 'preview'
               ? 'bg-indigo-600 text-white dark:bg-indigo-500'
               : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -289,7 +292,9 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {viewMode === 'edit'
                 ? 'Greeting and quick-start options for new conversations.'
-                : 'Matches the start of a new chat. Clicks send the option prompt to the open chat.'}
+                : isPreviewReadOnly
+                  ? 'Matches the start of a new chat. Preview is read-only here.'
+                  : 'Matches the start of a new chat. Clicks send the option prompt to the open chat.'}
             </p>
           </div>
           {modeToggle}
@@ -304,9 +309,9 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
               <Textarea
                 rows={3}
                 value={intro}
-                disabled={readOnly}
+                disabled={effectiveReadOnly}
                 onChange={(event) => {
-                  if (readOnly) return
+                  if (effectiveReadOnly) return
                   setIntro(event.target.value)
                   setJustSaved(false)
                 }}
@@ -327,7 +332,7 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
                 axis="y"
                 values={options}
                 onReorder={(next) => {
-                  if (readOnly) return
+                  if (effectiveReadOnly) return
                   setOptions(next)
                   setJustSaved(false)
                 }}
@@ -338,7 +343,7 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
                     key={option.id}
                     option={option}
                     index={index}
-                    readOnly={readOnly}
+                    readOnly={effectiveReadOnly}
                     onRemove={(id) => {
                       setOptions((current) => current.filter((item) => item.id !== id))
                       setJustSaved(false)
@@ -351,7 +356,7 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
                 ))}
               </Reorder.Group>
 
-              {!readOnly && (
+              {!effectiveReadOnly && (
                 <Button
                   plain
                   onClick={() => {
@@ -373,13 +378,23 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
                 Loading chat… preview actions will be available shortly.
               </p>
             )}
+            {!introPreviewChatAttached && (
+              <div
+                role="status"
+                className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-100"
+              >
+                <span className="font-medium">Warning:</span> Preview actions are disabled
+                outside an attached chat.
+              </div>
+            )}
             <div className="container mx-auto max-w-4xl px-0">
               <div className="flex flex-col space-y-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm ring-1 ring-black/5 dark:border-slate-600 dark:bg-slate-900 dark:shadow-md dark:ring-white/10">
                 <Message message={previewIntroMessage} onRetry={() => {}} />
                 {introOptionsForPreview.length > 0 ? (
                   <ul className="ml-2 flex max-w-full list-none flex-col gap-2 md:max-w-[80%]" role="list">
                     {introOptionsForPreview.map((option, optionIndex) => {
-                      const introDisabled = !option.prompt?.trim() || !canSendPreview
+                      const introDisabled =
+                        !option.prompt?.trim() || isPreviewReadOnly || !canSendPreview
                       return (
                         <li key={`${option.text}-${option.label}-${optionIndex}`} className="list-none">
                           <button
@@ -402,10 +417,10 @@ export function IntroSettingsTab({ agent, onSaved, readOnly = false, introPrevie
                     })}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
-                    No options with prompts yet. Switch to Edit to add prompts, or save options with non-empty prompt
-                    fields.
-                  </p>
+                  <div className="rounded-lg border border-gray-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                    <span className="font-medium">Info:</span> No options with prompts yet.
+                    Switch to Edit to add prompts, or save options with non-empty prompt fields.
+                  </div>
                 )}
               </div>
             </div>

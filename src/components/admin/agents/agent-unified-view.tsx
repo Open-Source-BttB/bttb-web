@@ -5,10 +5,12 @@ import { Agent, ChatConversation, ChatFolder, FolderPathItem } from '@/component
 import { useAgentRightPanelOpen } from '@/hooks'
 import SplitRightPanelLayout from '@/components/layout/split-right-panel-layout'
 import { site } from '@/config/sites'
+import { DEFAULT_AGENT_RIGHT_PANEL_ID } from '@/lib/agent-right-panel'
 import { PanelRightOpen } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import AgentRightPanels from './agent-right-panels'
+import { setNextChatAgentRightPanel } from '@/lib/agent-right-panel-session'
 
 interface Props {
   agent: Agent
@@ -30,7 +32,6 @@ export default function AgentUnifiedView({
   const [panelState, setPanelState] = useAgentRightPanelOpen()
   const isSettingsOpen = panelState !== null
   const [currentAgent, setCurrentAgent] = useState(agent)
-  const defaultPanel = 'personality' as const
 
   const effectiveShowStock =
     showStockBreadcrumbLink ?? (site.stockAgentsVisibleToNormalUsers ?? true)
@@ -77,7 +78,11 @@ export default function AgentUnifiedView({
               !isSettingsOpen ? (
                 <button
                   type="button"
-                  onClick={() => setPanelState(panelState ?? defaultPanel)}
+                  onClick={() => {
+                    const next = panelState ?? DEFAULT_AGENT_RIGHT_PANEL_ID
+                    setPanelState(next)
+                    setNextChatAgentRightPanel(next)
+                  }}
                   aria-label="Open Panels"
                   className="inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
@@ -91,10 +96,16 @@ export default function AgentUnifiedView({
         right={
           <AgentRightPanels
             agent={currentAgent}
-            onClose={() => setPanelState(null)}
+            onClose={() => {
+              setPanelState(null)
+              setNextChatAgentRightPanel(null)
+            }}
             onAgentSaved={setCurrentAgent}
-            initialSection={panelState ?? defaultPanel}
-            onSectionChange={(id) => setPanelState(id)}
+            initialSection={panelState ?? DEFAULT_AGENT_RIGHT_PANEL_ID}
+            onSectionChange={(id) => {
+              setPanelState(id)
+              setNextChatAgentRightPanel(id)
+            }}
           />
         }
       />

@@ -52,8 +52,8 @@ export default function AgentPersonalityPanel({ agent }: Props) {
           {copied ? <Check className="h-4 w-4" /> : <Clipboard className="h-4 w-4" />}
           {copied ? 'Copied' : 'Copy'}
         </button>
-        {isOwnerOrHasMinRole(agent?.creator_id, 'super-admin') && (
-          justSaved ? (
+        {isOwnerOrHasMinRole(agent?.creator_id, 'super-admin') &&
+          (justSaved ? (
             <span className="text-sm font-medium text-green-600 dark:text-green-400">Saved</span>
           ) : (
             <button
@@ -64,8 +64,7 @@ export default function AgentPersonalityPanel({ agent }: Props) {
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Save
             </button>
-          )
-        )}
+          ))}
       </div>
     </div>
   )
