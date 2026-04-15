@@ -129,11 +129,6 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
     return currentStepRef.current
   }, [steps])
 
-  const hasCompletedSession = useMemo(
-    () => steps.length > 0 && steps.every((step) => step.isCompleted || !step.isSelected),
-    [steps]
-  )
-
   const startChat = useCallback(async () => {
     if (!librarianAgentId) {
       convoCreatedRef.current = true
@@ -192,17 +187,6 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
     [preview, currentStep]
   )
 
-  useEffect(() => {
-    if (preview) return
-    if (!isStarted) return
-    if (!hasCompletedSession) return
-
-    if (!chatWithLibrarian) return
-    if (convoCreatedRef.current) return
-
-    startChat()
-  }, [isStarted, hasCompletedSession, chatWithLibrarian, startChat, preview, workout.id])
-
   const descriptionState = useDescription(currentStep?.videoDescription)
 
   const handleSetupSubmit = useCallback(
@@ -240,6 +224,11 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
       }
 
       const ytVideoId = currentStep.youtubeId
+      const currentIndex = steps.findIndex((s) => s.id === currentStep.id)
+      const nextForward =
+        currentIndex >= 0
+          ? steps.slice(currentIndex + 1).find((s) => s.isSelected && !s.isCompleted)
+          : undefined
       const progressEvent = mapMilestoneToProgressEvent(event, {
         includeReady: false,
       })
@@ -247,6 +236,9 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
         if (event === 'complete') {
           console.log('currentStep :: markComplete', currentStep)
           markComplete(currentStep.id)
+          if (!nextForward && chatWithLibrarian && !convoCreatedRef.current) {
+            startChat()
+          }
         }
         return
       }
@@ -259,6 +251,9 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
         if (event === 'complete') {
           console.log('currentStep :: markComplete', currentStep)
           markComplete(currentStep.id)
+          if (!nextForward && chatWithLibrarian && !convoCreatedRef.current) {
+            startChat()
+          }
         }
         return
       }
@@ -266,6 +261,9 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
       if (event === 'complete') {
         console.log('currentStep :: markComplete', currentStep)
         markComplete(currentStep.id)
+        if (!nextForward && chatWithLibrarian && !convoCreatedRef.current) {
+          startChat()
+        }
       }
 
       try {
@@ -279,7 +277,7 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
         console.error('Failed to post workout progress', e)
       }
     },
-    [currentStep, workout.id, preview, markComplete]
+    [currentStep, workout.id, preview, markComplete, steps, chatWithLibrarian, startChat]
   )
 
   useEffect(() => {
@@ -396,11 +394,6 @@ export default function WorkoutComponent({ plan, preview = false, allowStepClick
             )}
           </div>
 
-          {!preview && hasCompletedSession && !chatWithLibrarian && (
-            <Card className="mt-6 border border-green-200 bg-green-50 p-5 text-center dark:border-green-700 dark:bg-green-900/30">
-              <Text className="text-lg font-semibold text-green-700">Beautiful work! You completed this session.</Text>
-            </Card>
-          )}
         </section>
       </div>
     </div>
