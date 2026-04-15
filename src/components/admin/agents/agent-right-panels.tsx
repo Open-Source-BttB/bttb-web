@@ -96,6 +96,10 @@ export default function AgentRightPanels({
           readOnly={!canEditIntro}
           forceReadOnlyPreview={false}
           introPreviewChatAttached={introPreviewChatAttached}
+          onPreviewActionCommitted={() => {
+            if (!introPreviewChatAttached) return
+            onClose()
+          }}
         />
       )
     }

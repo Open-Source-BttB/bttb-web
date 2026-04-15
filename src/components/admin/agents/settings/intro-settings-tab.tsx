@@ -29,6 +29,11 @@ interface Props {
   /** Forces read-only preview mode even if user could otherwise edit. */
   forceReadOnlyPreview?: boolean
   /**
+   * Called after a preview option successfully triggers a chat action.
+   * Used to close panels on small screens so the user can focus on the chat response.
+   */
+  onPreviewActionCommitted?: () => void
+  /**
    * True when the right panel is shown next to an open conversation chat
    * (`/c/[conversationId]`). Intro preview can send option prompts to that chat.
    */
@@ -155,6 +160,7 @@ export function IntroSettingsTab({
   onSaved,
   readOnly = false,
   forceReadOnlyPreview = false,
+  onPreviewActionCommitted,
   introPreviewChatAttached = false,
 }: Props) {
   const initialOptions = useMemo<IntroOptionDraft[]>(() => {
@@ -223,7 +229,9 @@ export function IntroSettingsTab({
     if (!trimmed || isPreviewReadOnly) return
     const fn = useIntroPreviewStore.getState().sendFromIntroPreview
     if (!fn) return
+    if (!canSendPreview) return
     fn(trimmed)
+    onPreviewActionCommitted?.()
   }
 
   const canSendPreview =
