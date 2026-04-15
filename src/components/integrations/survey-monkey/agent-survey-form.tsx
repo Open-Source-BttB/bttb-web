@@ -51,7 +51,10 @@ function toSurveyOptions(
   return fromGet.map((s) => ({ id: s.survey_id, title: s.survey_name || s.survey_id }))
 }
 
-export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
+export function useAgentSurveyForm(
+  agentId: string,
+  { readOnly = false }: { readOnly?: boolean } = {}
+): UseAgentSurveyFormResult {
   const [accessToken, setAccessToken] = useState('')
   const [verifyStatus, setVerifyStatus] = useState<VerifyStatus>('idle')
   const [verifyError, setVerifyError] = useState<string | null>(null)
@@ -166,6 +169,7 @@ export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
   const hasAssociation = initialSurveyId != null && initialSurveyId !== ''
 
   const handleVerify = useCallback(async () => {
+    if (readOnly) return
     const token = (accessToken || '').trim()
     if (!token) {
       setVerifyError('Enter your Survey Monkey App key')
@@ -199,9 +203,10 @@ export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
       setVerifyError(err instanceof Error ? err.message : 'Verification failed')
       setVerifyStatus('error')
     }
-  }, [agentId, accessToken, initialCredentialId, initialSurveyId])
+  }, [agentId, accessToken, initialCredentialId, initialSurveyId, readOnly])
 
   const handleRefreshSurveys = useCallback(async () => {
+    if (readOnly) return
     if (!agentId) return
     setRefreshingSurveys(true)
     try {
@@ -220,9 +225,10 @@ export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
     } finally {
       setRefreshingSurveys(false)
     }
-  }, [agentId, selectedSurvey?.id])
+  }, [agentId, selectedSurvey?.id, readOnly])
 
   const handleSave = useCallback(async () => {
+    if (readOnly) return
     const surveyId = selectedSurvey?.id ?? initialSurveyId
     if (!agentId || saving || !hasChanges || !credential?.id || !surveyId) return
     setSaving(true)
@@ -247,9 +253,20 @@ export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
     } finally {
       setSaving(false)
     }
-  }, [agentId, saving, hasChanges, credential?.id, selectedSurvey?.id, initialSurveyId, buttonLabel, note])
+  }, [
+    agentId,
+    saving,
+    hasChanges,
+    credential?.id,
+    selectedSurvey?.id,
+    initialSurveyId,
+    buttonLabel,
+    note,
+    readOnly,
+  ])
 
   const handleRemove = useCallback(async () => {
+    if (readOnly) return
     if (!agentId || saving || !hasAssociation) return
     setSaving(true)
     setError(null)
@@ -269,7 +286,7 @@ export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
     } finally {
       setSaving(false)
     }
-  }, [agentId, saving, hasAssociation, load])
+  }, [agentId, saving, hasAssociation, load, readOnly])
 
   const content = (
     <div className="space-y-6" onFocusCapture={() => setJustSaved(false)}>
@@ -289,7 +306,9 @@ export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
               <Input
                 type="text"
                 value={accessToken}
+                disabled={readOnly}
                 onChange={(e) => {
+                  if (readOnly) return
                   setAccessToken(e.target.value)
                   if (verifyStatus === 'error') {
                     setVerifyStatus('idle')
@@ -305,7 +324,7 @@ export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
                 <button
                   type="button"
                   onClick={() => void handleVerify()}
-                  disabled={verifyStatus === 'verifying'}
+                  disabled={readOnly || verifyStatus === 'verifying'}
                   className="shrink-0 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
                 >
                   {verifyStatus === 'verifying' ? 'Verifying…' : 'Verify'}
@@ -341,7 +360,7 @@ export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
                 <button
                   type="button"
                   onClick={() => void handleRefreshSurveys()}
-                  disabled={refreshingSurveys}
+                  disabled={readOnly || refreshingSurveys}
                   className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   aria-label="Refresh survey list"
                 >
@@ -359,7 +378,10 @@ export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
                     placeholder={PLACEHOLDER}
                     options={surveys}
                     value={selectedSurvey ?? EMPTY_SURVEY_OPTION}
-                    onChange={(v) => setSelectedSurvey(v && v.id !== '' ? v : null)}
+                    onChange={(v) => {
+                      if (readOnly) return
+                      setSelectedSurvey(v && v.id !== '' ? v : null)
+                    }}
                     displayValue={(s: SurveyOption | null) => (s && s.id ? s.title : '')}
                     filter={(s: SurveyOption, q: string) => {
                       const ql = q.toLowerCase()
@@ -407,7 +429,11 @@ export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
                 <Input
                   type="text"
                   value={buttonLabel}
-                  onChange={(e) => setButtonLabel(e.target.value)}
+                  disabled={readOnly}
+                  onChange={(e) => {
+                    if (readOnly) return
+                    setButtonLabel(e.target.value)
+                  }}
                   placeholder="e.g. View Results"
                   className="mt-1"
                 />
@@ -420,7 +446,11 @@ export function useAgentSurveyForm(agentId: string): UseAgentSurveyFormResult {
                 <Label>Notes</Label>
                 <Textarea
                   value={note}
-                  onChange={(e) => setNote(e.target.value)}
+                  disabled={readOnly}
+                  onChange={(e) => {
+                    if (readOnly) return
+                    setNote(e.target.value)
+                  }}
                   placeholder="Optional admin notes"
                   rows={3}
                   className="mt-1"

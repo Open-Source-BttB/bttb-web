@@ -11,8 +11,8 @@ import { useEffect, useRef, useState } from 'react'
 import { AiModelSettingsTab } from './ai-model-settings-tab'
 import { GeneralSettingsTab } from './general-settings-tab'
 import { IntroSettingsTab } from './intro-settings-tab'
-import { SETTINGS_TAB_OPTIONS, SettingsTabId } from './shared-tabs'
 import { SurveyMonkeySettingsTab } from './survey-monkey-settings-tab'
+import { AGENT_SETTINGS_TAB_OPTIONS, AgentSettingsTabId } from '@/lib/agent-settings-tabs'
 
 interface Props {
   agent?: Agent
@@ -22,45 +22,25 @@ interface Props {
 
 export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
   const isNew = !agent?.id
-  const { isOwnerOrHasMinRole, hasMinRole } = useAuth()
-  const [activeTab, setActiveTab] = useState<SettingsTabId>('general')
+  const { isOwnerOrHasMinRole } = useAuth()
+  const [activeTab, setActiveTab] = useState<AgentSettingsTabId>(() => (isNew ? 'general' : 'intro'))
 
-  const showAiModelTab = !isNew && isOwnerOrHasMinRole(agent?.creator_id, 'admin')
-  const showVoiceVibeTab = !isNew && hasMinRole('admin')
-  const showSurveyMonkeyTab = !isNew && hasMinRole('admin')
+  const canEditAgent = !isNew && isOwnerOrHasMinRole(agent?.creator_id, 'admin')
+  const canEditIntro = !isNew && isOwnerOrHasMinRole(agent?.creator_id, 'super-admin')
+  const showAiModelTab = !isNew
+  const showVoiceVibeTab = !isNew
+  const showSurveyMonkeyTab = !isNew
 
-  const visibleTabs = SETTINGS_TAB_OPTIONS.filter((tab) => {
-    if (tab.id === 'intro') return !isNew
-    if (tab.id === 'personality') return !isNew
-    if (tab.id === 'general') return true
+  const visibleTabs = AGENT_SETTINGS_TAB_OPTIONS.filter((tab) => {
+    if (isNew) return tab.id === 'general'
     if (tab.id === 'ai-model') return showAiModelTab
     if (tab.id === 'voice-vibe') return showVoiceVibeTab
     if (tab.id === 'survey-monkey') return showSurveyMonkeyTab
-    return false
+    return true
   })
 
-  const nextTabAfterGeneral = !isNew
-    ? 'intro'
-    : showAiModelTab
-      ? 'ai-model'
-      : showVoiceVibeTab
-        ? 'voice-vibe'
-        : showSurveyMonkeyTab
-          ? 'survey-monkey'
-          : null
+  const nextTabAfterGeneral = !isNew ? 'intro' : null
   const wasNewRef = useRef(isNew)
-
-  useEffect(() => {
-    if (activeTab === 'survey-monkey' && !showSurveyMonkeyTab) {
-      setActiveTab('general')
-    }
-  }, [activeTab, showSurveyMonkeyTab])
-
-  useEffect(() => {
-    if (activeTab === 'voice-vibe' && !showVoiceVibeTab) {
-      setActiveTab('general')
-    }
-  }, [activeTab, showVoiceVibeTab])
 
   useEffect(() => {
     if (isNew && (activeTab === 'intro' || activeTab === 'personality')) {
@@ -136,17 +116,25 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
             {activeTab === 'general' && (
               <GeneralSettingsTab agent={agent} isNew={isNew} onClose={onClose} onSaved={onSaved} />
             )}
-            {activeTab === 'intro' && agent && <IntroSettingsTab agent={agent} onSaved={onSaved} />}
+            {activeTab === 'intro' && agent && (
+              <IntroSettingsTab
+                agent={agent}
+                onSaved={onSaved}
+                readOnly={!canEditIntro}
+                forceReadOnlyPreview={false}
+                introPreviewChatAttached={false}
+              />
+            )}
             {activeTab === 'personality' && agent && <AgentPersonalityPanel agent={agent} />}
             {activeTab === 'ai-model' && showAiModelTab && agent && (
-              <AiModelSettingsTab agent={agent} onClose={onClose} />
+              <AiModelSettingsTab agent={agent} onClose={onClose} canEdit={canEditAgent} />
             )}
             {activeTab === 'voice-vibe' && showVoiceVibeTab && agent && (
-              <AgentAudioProfileTab agent={agent} canEdit />
+              <AgentAudioProfileTab agent={agent} canEdit={canEditAgent} />
             )}
             {activeTab === 'survey-monkey' &&
               (agent?.id ? (
-                <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} />
+                <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} readOnly={!canEditAgent} />
               ) : (
                 <div className="flex flex-1 flex-col p-4 sm:p-6">
                   <p className="text-sm text-slate-500 dark:text-slate-400">

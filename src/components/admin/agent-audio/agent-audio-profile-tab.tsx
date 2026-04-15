@@ -54,22 +54,36 @@ export function AgentAudioProfileTab({ agent, canEdit = true }: Props) {
     setLoading(true)
     setLoadError(null)
     try {
-      const [vList, vbList, audio] = await Promise.all([
-        AgentAudioAPI.listVoices({ provider_name: DEFAULT_VOICE_PROVIDER }),
-        AgentAudioAPI.listVibes(),
-        AgentAudioAPI.getAudioProfile(agent.id),
-      ])
-      setVoices(vList.filter((v) => v.is_active))
-      setVibeTemplates(Array.isArray(vbList) ? vbList : [])
+      const audio = await AgentAudioAPI.getAudioProfile(agent.id)
       setProfileWrap(audio)
 
-      const code = audio.profile?.response_voice?.code ?? audio.resolved_response.resolved_voice_code ?? 'ash'
+      const code =
+        audio.profile?.response_voice?.code ??
+        audio.resolved_response.resolved_voice_code ??
+        'ash'
       const storedVibe = audio.profile?.vibe_text ?? ''
 
       setVoiceCode(code)
       setVibeText(storedVibe)
       setSavedVoiceCode(code)
       setSavedVibeText(storedVibe)
+
+      const [voicesRes, vibesRes] = await Promise.allSettled([
+        AgentAudioAPI.listVoices({ provider_name: DEFAULT_VOICE_PROVIDER }),
+        AgentAudioAPI.listVibes(),
+      ])
+
+      if (voicesRes.status === 'fulfilled') {
+        setVoices(voicesRes.value.filter((v) => v.is_active))
+      } else {
+        setVoices([])
+      }
+
+      if (vibesRes.status === 'fulfilled') {
+        setVibeTemplates(Array.isArray(vibesRes.value) ? vibesRes.value : [])
+      } else {
+        setVibeTemplates([])
+      }
     } catch (e) {
       console.error(e)
       setLoadError('Could not load voice settings.')

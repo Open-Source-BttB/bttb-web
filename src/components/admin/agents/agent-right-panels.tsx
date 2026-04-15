@@ -12,8 +12,8 @@ import AgentPersonalityPanel from './agent-personality-panel'
 import { AiModelSettingsTab } from './settings/ai-model-settings-tab'
 import { GeneralSettingsTab } from './settings/general-settings-tab'
 import { IntroSettingsTab } from './settings/intro-settings-tab'
-import { SETTINGS_TAB_OPTIONS } from './settings/shared-tabs'
 import { SurveyMonkeySettingsTab } from './settings/survey-monkey-settings-tab'
+import { AGENT_SETTINGS_TAB_OPTIONS } from '@/lib/agent-settings-tabs'
 
 type SectionOption = {
   id: AgentRightPanelId
@@ -46,12 +46,12 @@ export default function AgentRightPanels({
   agent,
   onClose,
   onAgentSaved,
-  initialSection = 'personality',
+  initialSection = 'intro',
   onSectionChange,
   showNewThreadButton = false,
   introPreviewChatAttached = false,
 }: AgentRightPanelsProps) {
-  const { isOwnerOrHasMinRole, hasMinRole } = useAuth()
+  const { isOwnerOrHasMinRole } = useAuth()
   const [activeSection, setActiveSection] = useState<AgentRightPanelId>(initialSection)
 
   useEffect(() => {
@@ -59,32 +59,15 @@ export default function AgentRightPanels({
   }, [initialSection])
 
   const canEditAgent = isOwnerOrHasMinRole(agent.creator_id, 'admin')
-  const showVoiceVibeSection = hasMinRole('admin')
-  const showSurveyMonkeySection = hasMinRole('admin')
+  const canEditIntro = isOwnerOrHasMinRole(agent.creator_id, 'super-admin')
 
   const visibleSectionOptions = useMemo((): SectionOption[] => {
-    return SETTINGS_TAB_OPTIONS.map((tab) => ({
+    return AGENT_SETTINGS_TAB_OPTIONS.map((tab) => ({
       id: tab.id as AgentRightPanelId,
       label: tab.label,
       icon: tab.icon,
-    })).filter((section) => {
-      if (section.id === 'voice-vibe') return showVoiceVibeSection
-      if (section.id === 'survey-monkey') return showSurveyMonkeySection
-      return true
-    })
-  }, [showSurveyMonkeySection, showVoiceVibeSection])
-
-  useEffect(() => {
-    if (activeSection === 'survey-monkey' && !showSurveyMonkeySection) {
-      setActiveSection('personality')
-    }
-  }, [activeSection, showSurveyMonkeySection])
-
-  useEffect(() => {
-    if (activeSection === 'voice-vibe' && !showVoiceVibeSection) {
-      setActiveSection('personality')
-    }
-  }, [activeSection, showVoiceVibeSection])
+    }))
+  }, [])
 
   const activeOption = visibleSectionOptions.find((section) => section.id === activeSection) || visibleSectionOptions[0]
 
@@ -110,8 +93,13 @@ export default function AgentRightPanels({
         <IntroSettingsTab
           agent={agent}
           onSaved={(savedAgent) => onAgentSaved?.(savedAgent)}
-          readOnly={!canEditAgent}
+          readOnly={!canEditIntro}
+          forceReadOnlyPreview={false}
           introPreviewChatAttached={introPreviewChatAttached}
+          onPreviewActionCommitted={() => {
+            if (!introPreviewChatAttached) return
+            onClose()
+          }}
         />
       )
     }
@@ -121,10 +109,10 @@ export default function AgentRightPanels({
     }
 
     if (activeSection === 'voice-vibe') {
-      return <AgentAudioProfileTab agent={agent} canEdit />
+      return <AgentAudioProfileTab agent={agent} canEdit={canEditAgent} />
     }
 
-    return <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} />
+    return <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} readOnly={!canEditAgent} />
   }
 
   return (

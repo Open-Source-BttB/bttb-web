@@ -6,9 +6,10 @@ import { SettingsSectionLayout } from './settings-section-layout'
 interface Props {
   agentId: string
   onClose: () => void
+  readOnly?: boolean
 }
 
-export function SurveyMonkeySettingsTab({ agentId, onClose }: Props) {
+export function SurveyMonkeySettingsTab({ agentId, onClose, readOnly = false }: Props) {
   const {
     content,
     hasChanges,
@@ -17,9 +18,9 @@ export function SurveyMonkeySettingsTab({ agentId, onClose }: Props) {
     hasAssociation,
     handleSave,
     handleRemove,
-  } = useAgentSurveyForm(agentId)
+  } = useAgentSurveyForm(agentId, { readOnly })
 
-  const footer = (
+  const footer = readOnly ? null : (
     <div className="flex flex-wrap items-center justify-end gap-2">
       {hasAssociation && (
         <button
