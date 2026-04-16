@@ -181,7 +181,9 @@ export function IntroSettingsTab({
   const isAssistantStreaming = useConversationStore((s) => s.isAssistantStreaming)
 
   const effectiveReadOnly = readOnly || forceReadOnlyPreview
-  const isPreviewReadOnly = effectiveReadOnly || !introPreviewChatAttached
+  // Preview actions should be available to all users when an attached chat is present (chat page).
+  // Edit mode remains gated by `effectiveReadOnly`.
+  const isPreviewReadOnly = !introPreviewChatAttached
 
   const normalizedOptions = useMemo(() => sanitizeOptions(options), [options])
   const hasChanges = useMemo(() => {
@@ -239,6 +241,11 @@ export function IntroSettingsTab({
     !!sendFromIntroPreview &&
     !(SEND_INTRO_OPTION_DIRECTLY && (isAssistantLoading || isAssistantStreaming))
 
+  useEffect(() => {
+    if (!effectiveReadOnly) return
+    setViewMode('preview')
+  }, [effectiveReadOnly])
+
   const footer =
     effectiveReadOnly || viewMode === 'preview' ? null : (
       <div className="flex items-center justify-end gap-2">
@@ -260,10 +267,12 @@ export function IntroSettingsTab({
     >
       <button
         type="button"
+        disabled={effectiveReadOnly}
         onClick={() => {
+          if (effectiveReadOnly) return
           setViewMode('edit')
         }}
-        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
           viewMode === 'edit'
             ? 'bg-indigo-600 text-white dark:bg-indigo-500'
             : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
