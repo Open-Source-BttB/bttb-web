@@ -74,14 +74,15 @@ export default function AgentUnifiedView({
             initialPath={initialPath}
             initialFolders={initialFolders}
             initialConversations={initialConversations}
+            onConversationNavigate={() => {
+              setNextChatAgentRightPanel(isSettingsOpen ? panelState : null)
+            }}
             toolbarRightActions={
               !isSettingsOpen ? (
                 <button
                   type="button"
                   onClick={() => {
-                    const next = panelState ?? DEFAULT_AGENT_RIGHT_PANEL_ID
-                    setPanelState(next)
-                    setNextChatAgentRightPanel(next)
+                    setPanelState(DEFAULT_AGENT_RIGHT_PANEL_ID)
                   }}
                   aria-label="Open Panels"
                   className="inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -104,7 +105,6 @@ export default function AgentUnifiedView({
             initialSection={panelState ?? DEFAULT_AGENT_RIGHT_PANEL_ID}
             onSectionChange={(id) => {
               setPanelState(id)
-              setNextChatAgentRightPanel(id)
             }}
           />
         }
