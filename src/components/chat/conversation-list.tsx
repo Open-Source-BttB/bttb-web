@@ -34,6 +34,7 @@ interface ConversationListProps {
   initialFolders: ChatFolder[]
   initialConversations: ChatConversation[]
   toolbarRightActions?: ReactNode
+  onConversationNavigate?: () => void
 }
 
 enum SortOption {
@@ -81,6 +82,7 @@ export default function ConversationList({
   initialFolders,
   initialConversations,
   toolbarRightActions,
+  onConversationNavigate,
 }: ConversationListProps) {
   const { user } = useAuth()
   const [path, setPath] = useState<FolderPathItem[]>(initialPath)
@@ -228,6 +230,7 @@ export default function ConversationList({
       const convo = await ConversationAPI.createConversationInFolder(agentId || '', name.trim(), currentId)
       setConversations((prev) => [...prev, convo].sort((a, b) => a.name.localeCompare(b.name)))
       setCreating(false)
+      onConversationNavigate?.()
       router.push(`/c/${convo.id}`)
       await new Promise((resolve) =>
         setTimeout(() => {
@@ -376,6 +379,7 @@ export default function ConversationList({
               <div key={conversation.id} className="relative">
                 <Link
                   href={`/c/${conversation.id}`}
+                  onClick={() => onConversationNavigate?.()}
                   className="flex w-full items-center gap-3 rounded-md border border-gray-200 bg-white px-3 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
                 >
                   <MessageSquare className="h-4 w-4 text-indigo-500" />

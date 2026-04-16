@@ -30,7 +30,9 @@ export default function ChatWithAgentPanels({
   conversationName,
   showStockBreadcrumbLink,
 }: ChatWithAgentPanelsProps) {
-  const [panelState, setPanelState] = useAgentRightPanelOpen()
+  const [panelState, setPanelState] = useAgentRightPanelOpen({
+    consumeNextChatPanel: true,
+  })
   const isPanelsOpen = panelState !== null
   const [currentAgent, setCurrentAgent] = useState(agent)
 

@@ -53,10 +53,31 @@ export default function AgentRightPanels({
 }: AgentRightPanelsProps) {
   const { isOwnerOrHasMinRole } = useAuth()
   const [activeSection, setActiveSection] = useState<AgentRightPanelId>(initialSection)
+  const [isBelowLg, setIsBelowLg] = useState(false)
 
   useEffect(() => {
     setActiveSection(initialSection)
   }, [initialSection])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    // Keep in sync with `SplitRightPanelLayout` which shows one panel at a time below `lg`.
+    // Tailwind `lg` starts at 1024px by default.
+    const mq = window.matchMedia('(max-width: 1023px)')
+
+    const handleChange = () => setIsBelowLg(mq.matches)
+    handleChange()
+
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', handleChange)
+      return () => mq.removeEventListener('change', handleChange)
+    }
+
+    // Safari fallback
+    mq.addListener(handleChange)
+    return () => mq.removeListener(handleChange)
+  }, [])
 
   const canEditAgent = isOwnerOrHasMinRole(agent.creator_id, 'admin')
   const canEditIntro = isOwnerOrHasMinRole(agent.creator_id, 'super-admin')
@@ -98,7 +119,7 @@ export default function AgentRightPanels({
           introPreviewChatAttached={introPreviewChatAttached}
           onPreviewActionCommitted={() => {
             if (!introPreviewChatAttached) return
-            onClose()
+            if (isBelowLg) onClose()
           }}
         />
       )
