@@ -417,6 +417,18 @@ class ApiClient {
     return res.data
   }
 
+  /**
+   * POST expecting a plain-text or HTML body (e.g. email preview), not JSON.
+   */
+  async postText(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<string> {
+    const finalConfig = await this.injectCookies({
+      ...config,
+      responseType: 'text',
+    })
+    const res = await this.api.post<string>(url, data, finalConfig)
+    return typeof res.data === 'string' ? res.data : String(res.data ?? '')
+  }
+
   async put<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> {
     const finalConfig = await this.injectCookies(config)
     const res = await this.api.put<T>(url, data, finalConfig)

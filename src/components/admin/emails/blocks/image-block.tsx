@@ -1,9 +1,10 @@
 'use client'
 
-import { EmailAPI } from '@/lib/api/email.api'
+import { EmailAPI, getEmailApiErrorMessage } from '@/lib/api/email.api'
 import type { ImageBlock } from '@/lib/api/email-types'
 import { Dialog, DialogActions, DialogBody, DialogTitle } from '@/ui-kit'
 import { PhotoIcon } from '@heroicons/react/24/outline'
+import { AxiosError } from 'axios'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 interface ImageBlockEditorProps {
@@ -74,7 +75,11 @@ export function ImageBlockEditor({ block, onChange }: ImageBlockEditorProps) {
 			closeUploadModal()
 		} catch (err) {
 			console.error(err)
-			setUploadError('Upload failed. Try again.')
+			if (err instanceof AxiosError && err.response?.status === 413) {
+				setUploadError('Image is too large (max 5 MB).')
+			} else {
+				setUploadError(getEmailApiErrorMessage(err, 'Upload failed. Try again.'))
+			}
 		} finally {
 			setUploading(false)
 		}

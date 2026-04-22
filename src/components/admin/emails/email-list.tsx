@@ -121,7 +121,16 @@ function EmailRow({
   onSelect: (id: string) => void
   variant?: 'default' | 'dailyPinned'
 }) {
-  const meta = joinMeta([summarizeSchedule(item), item.recipients.mode === 'all' ? 'All users' : null])
+  const recipientLabel =
+    item.recipients.mode === 'all'
+      ? 'All users'
+      : item.recipients.mode === 'list'
+        ? item.recipients.listIds?.length
+          ? `Lists (${item.recipients.listIds.length})`
+          : 'Lists'
+        : null
+
+  const meta = joinMeta([summarizeSchedule(item), recipientLabel])
 
   return (
     <li key={item.id}>

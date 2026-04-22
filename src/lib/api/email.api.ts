@@ -8,12 +8,34 @@ import {
 import type { EmailItem, EmailItemPayload, ImageUploadResult } from './email-types'
 import { PREDEFINED_BLOCK_TEMPLATES } from './email-types'
 import { api } from './api'
+import { AxiosError } from 'axios'
 
-const USE_MOCK = true
+/**
+ * Set NEXT_PUBLIC_USE_MOCK_EMAILS=true to use in-memory fixtures (no backend).
+ */
+const USE_MOCK =
+	typeof process !== 'undefined' &&
+	process.env.NEXT_PUBLIC_USE_MOCK_EMAILS === 'true'
+
 const MOCK_DELAY_MS = 300
 
 function delay(ms: number): Promise<void> {
 	return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+export function getEmailApiErrorMessage(err: unknown, fallback: string): string {
+	if (err instanceof AxiosError) {
+		const data = err.response?.data
+		if (
+			data &&
+			typeof data === 'object' &&
+			'error' in data &&
+			typeof (data as { error: unknown }).error === 'string'
+		) {
+			return (data as { error: string }).error
+		}
+	}
+	return fallback
 }
 
 function generateMockPreviewHtml(payload: EmailItemPayload): string {
@@ -60,8 +82,13 @@ export const EmailAPI = {
 			await delay(MOCK_DELAY_MS)
 			return getMockEmails()
 		}
-		// return api.get<EmailItem[]>('/emails')
-		return []
+		try {
+			const data = await api.get<EmailItem[]>('/emails')
+			return Array.isArray(data) ? data : []
+		} catch (error) {
+			console.error('Error listing emails:', error)
+			throw error
+		}
 	},
 
 	get: async (id: string): Promise<EmailItem | undefined> => {
@@ -69,8 +96,15 @@ export const EmailAPI = {
 			await delay(MOCK_DELAY_MS)
 			return getMockEmailById(id)
 		}
-		// return api.get<EmailItem>(`/emails/${id}`)
-		return undefined
+		try {
+			return await api.get<EmailItem>(`/emails/${id}`)
+		} catch (error) {
+			if (error instanceof AxiosError && error.response?.status === 404) {
+				return undefined
+			}
+			console.error('Error getting email:', error)
+			throw error
+		}
 	},
 
 	create: async (payload: EmailItemPayload): Promise<EmailItem> => {
@@ -78,17 +112,28 @@ export const EmailAPI = {
 			await delay(MOCK_DELAY_MS)
 			return createMockEmail(payload)
 		}
-		// return api.post<EmailItem>('/emails', payload)
-		throw new Error('Not implemented')
+		try {
+			return await api.post<EmailItem>('/emails', payload)
+		} catch (error) {
+			console.error('Error creating email:', error)
+			throw error
+		}
 	},
 
-	update: async (id: string, payload: Partial<EmailItemPayload>): Promise<EmailItem | undefined> => {
+	update: async (
+		id: string,
+		payload: Partial<EmailItemPayload>
+	): Promise<EmailItem | undefined> => {
 		if (USE_MOCK) {
 			await delay(MOCK_DELAY_MS)
 			return updateMockEmail(id, payload)
 		}
-		// return api.patch<EmailItem>(`/emails/${id}`, payload)
-		return undefined
+		try {
+			return await api.patch<EmailItem>(`/emails/${id}`, payload)
+		} catch (error) {
+			console.error('Error updating email:', error)
+			throw error
+		}
 	},
 
 	delete: async (id: string): Promise<void> => {
@@ -97,7 +142,12 @@ export const EmailAPI = {
 			deleteMockEmail(id)
 			return
 		}
-		// await api.delete(`/emails/${id}`)
+		try {
+			await api.delete(`/emails/${id}`)
+		} catch (error) {
+			console.error('Error deleting email:', error)
+			throw error
+		}
 	},
 
 	sendTest: async (id: string): Promise<{ success: boolean }> => {
@@ -107,8 +157,12 @@ export const EmailAPI = {
 			if (!item) throw new Error('Email not found')
 			return { success: true }
 		}
-		// return api.post<{ success: boolean }>(`/emails/${id}/send-test`)
-		throw new Error('Not implemented')
+		try {
+			return await api.post<{ success: true }>(`/emails/${id}/send-test`)
+		} catch (error) {
+			console.error('Error sending test email:', error)
+			throw error
+		}
 	},
 
 	sendNow: async (id: string): Promise<EmailItem | undefined> => {
@@ -116,8 +170,12 @@ export const EmailAPI = {
 			await delay(MOCK_DELAY_MS * 2)
 			return updateMockEmail(id, {} as Partial<EmailItemPayload>)
 		}
-		// return api.post<EmailItem>(`/emails/${id}/send-now`)
-		return undefined
+		try {
+			return await api.post<EmailItem>(`/emails/${id}/send-now`)
+		} catch (error) {
+			console.error('Error sending email now:', error)
+			throw error
+		}
 	},
 
 	preview: async (payload: EmailItemPayload): Promise<string> => {
@@ -125,12 +183,17 @@ export const EmailAPI = {
 			await delay(MOCK_DELAY_MS * 2)
 			return generateMockPreviewHtml(payload)
 		}
-		// return api.post<string>('/emails/preview', payload)
-		throw new Error('Not implemented')
+		try {
+			return await api.postText('/emails/preview', payload)
+		} catch (error) {
+			console.error('Error generating email preview:', error)
+			throw error
+		}
 	},
 
 	/**
-	 * Upload an image for email body blocks. Backend stores on S3 and returns the public URL.
+	 * Upload an image for email body blocks. Backend stores on S3 and returns
+	 * the public URL. Max 5 MB; 413 if too large.
 	 */
 	uploadEmailImage: async (file: File): Promise<ImageUploadResult> => {
 		if (USE_MOCK) {
@@ -141,6 +204,11 @@ export const EmailAPI = {
 		}
 		const formData = new FormData()
 		formData.append('image', file)
-		return api.post<ImageUploadResult>('/emails/images', formData)
+		try {
+			return await api.post<ImageUploadResult>('/emails/images', formData)
+		} catch (error) {
+			console.error('Error uploading email image:', error)
+			throw error
+		}
 	},
 }

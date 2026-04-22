@@ -2,7 +2,7 @@
 
 import ConfirmDialog from '@/components/ui/confirm-dialog'
 import type { EmailBlock, EmailItem, EmailItemPayload, EmailSchedule } from '@/lib/api/email-types'
-import { EmailAPI } from '@/lib/api/email.api'
+import { EmailAPI, getEmailApiErrorMessage } from '@/lib/api/email.api'
 import { ArrowLeftIcon } from '@heroicons/react/24/outline'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
@@ -56,7 +56,7 @@ export function EmailsManagementClient() {
       setItems(list)
     } catch (e) {
       console.error(e)
-      setError('Failed to load emails.')
+      setError(getEmailApiErrorMessage(e, 'Failed to load emails.'))
     } finally {
       setLoading(false)
     }
@@ -101,7 +101,13 @@ export function EmailsManagementClient() {
       name: item.name,
       description: item.description ?? '',
       subject: item.subject ?? '',
-      recipients: { ...item.recipients, emails: [...item.recipients.emails] },
+      recipients: {
+        ...item.recipients,
+        emails: [...item.recipients.emails],
+        listIds: item.recipients.listIds?.length
+          ? [...item.recipients.listIds]
+          : undefined,
+      },
       blocks: item.blocks.map((b) => ({ ...b })),
       schedule: {
         ...item.schedule,
@@ -116,6 +122,37 @@ export function EmailsManagementClient() {
     hydratedIdRef.current = selectedId
     setHydratedId(selectedId)
   }, [isCreating, items, selectedId])
+
+  useEffect(() => {
+    if (isCreating || !selectedId || loading) return
+    if (items.some((i) => i.id === selectedId)) return
+
+    let cancelled = false
+    void (async () => {
+      try {
+        const fetched = await EmailAPI.get(selectedId)
+        if (cancelled) return
+        if (!fetched) {
+          setError('Email not found.')
+          router.push('/admin/emails')
+          return
+        }
+        setItems((prev) =>
+          prev.some((i) => i.id === fetched.id) ? prev : [...prev, fetched]
+        )
+      } catch (e) {
+        if (!cancelled) {
+          console.error(e)
+          setError(getEmailApiErrorMessage(e, 'Failed to load email.'))
+          router.push('/admin/emails')
+        }
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [isCreating, selectedId, loading, items, router])
 
   const isHydratingSelection = Boolean(
     (pendingSelectionId && hydratedId !== pendingSelectionId) ||
@@ -172,7 +209,7 @@ export function EmailsManagementClient() {
       }
     } catch (e) {
       console.error(e)
-      setError('Save failed.')
+      setError(getEmailApiErrorMessage(e, 'Save failed.'))
     } finally {
       setSaving(false)
     }
@@ -189,7 +226,7 @@ export function EmailsManagementClient() {
       setDeleteTarget(null)
     } catch (e) {
       console.error(e)
-      setError('Delete failed.')
+      setError(getEmailApiErrorMessage(e, 'Delete failed.'))
     }
   }
 
@@ -200,7 +237,7 @@ export function EmailsManagementClient() {
       await EmailAPI.sendTest(selectedId)
     } catch (e) {
       console.error(e)
-      setError('Send test failed.')
+      setError(getEmailApiErrorMessage(e, 'Send test failed.'))
     } finally {
       setSaving(false)
     }
@@ -216,7 +253,7 @@ export function EmailsManagementClient() {
       }
     } catch (e) {
       console.error(e)
-      setError('Send failed.')
+      setError(getEmailApiErrorMessage(e, 'Send failed.'))
     } finally {
       setSaving(false)
     }
@@ -230,7 +267,7 @@ export function EmailsManagementClient() {
       setPreviewHtml(html)
     } catch (e) {
       console.error(e)
-      setError('Failed to generate preview.')
+      setError(getEmailApiErrorMessage(e, 'Failed to generate preview.'))
     } finally {
       setPreviewLoading(false)
     }

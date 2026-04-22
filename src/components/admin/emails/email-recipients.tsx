@@ -1,9 +1,14 @@
 'use client'
 
-import type { EmailRecipients as EmailRecipientsType, RecipientMode } from '@/lib/api/email-types'
+import type {
+	EmailList,
+	EmailRecipients as EmailRecipientsType,
+	RecipientMode,
+} from '@/lib/api/email-types'
+import { EmailListsAPI } from '@/lib/api/email-lists.api'
 import { XMarkIcon } from '@heroicons/react/16/solid'
 import clsx from 'clsx'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 interface EmailRecipientsProps {
 	recipients: EmailRecipientsType
@@ -13,6 +18,7 @@ interface EmailRecipientsProps {
 const MODES: { value: RecipientMode; label: string }[] = [
 	{ value: 'manual', label: 'Manual' },
 	{ value: 'all', label: 'All Users' },
+	{ value: 'list', label: 'Lists' },
 ]
 
 function isValidEmail(email: string): boolean {
@@ -22,9 +28,54 @@ function isValidEmail(email: string): boolean {
 export function EmailRecipients({ recipients, onChange }: EmailRecipientsProps) {
 	const [inputValue, setInputValue] = useState('')
 	const [inputError, setInputError] = useState<string | null>(null)
+	const [savedLists, setSavedLists] = useState<EmailList[]>([])
+	const [listsLoading, setListsLoading] = useState(false)
+	const [listsError, setListsError] = useState<string | null>(null)
+
+	const loadLists = useCallback(async () => {
+		setListsLoading(true)
+		setListsError(null)
+		try {
+			const rows = await EmailListsAPI.list()
+			setSavedLists(rows)
+		} catch {
+			setListsError('Could not load recipient lists.')
+			setSavedLists([])
+		} finally {
+			setListsLoading(false)
+		}
+	}, [])
+
+	useEffect(() => {
+		if (recipients.mode === 'list') {
+			void loadLists()
+		}
+	}, [recipients.mode, loadLists])
 
 	function handleModeChange(mode: RecipientMode) {
-		onChange({ ...recipients, mode })
+		if (mode === 'all') {
+			onChange({ mode: 'all', emails: [], listIds: undefined })
+		} else if (mode === 'manual') {
+			onChange({
+				mode: 'manual',
+				emails: recipients.emails,
+				listIds: undefined,
+			})
+		} else {
+			onChange({
+				mode: 'list',
+				emails: [],
+				listIds: recipients.listIds?.length ? [...recipients.listIds] : [],
+			})
+		}
+	}
+
+	function toggleListId(id: string) {
+		const current = recipients.listIds ?? []
+		const next = current.includes(id)
+			? current.filter((x) => x !== id)
+			: [...current, id]
+		onChange({ ...recipients, mode: 'list', emails: [], listIds: next })
 	}
 
 	function addEmail(raw: string) {
@@ -57,6 +108,8 @@ export function EmailRecipients({ recipients, onChange }: EmailRecipientsProps) 
 		}
 	}
 
+	const selectedListIds = recipients.listIds ?? []
+
 	return (
 		<div className="space-y-3">
 			{/* Mode toggle */}
@@ -81,6 +134,52 @@ export function EmailRecipients({ recipients, onChange }: EmailRecipientsProps) 
 			{recipients.mode === 'all' ? (
 				<div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-700 dark:border-blue-900/50 dark:bg-blue-900/20 dark:text-blue-300">
 					This email will be sent to all eligible users in the app.
+				</div>
+			) : recipients.mode === 'list' ? (
+				<div className="space-y-2">
+					<p className="text-xs text-slate-500 dark:text-slate-400">
+						Choose one or more saved lists. Addresses come from the server.
+					</p>
+					{listsError && (
+						<p className="text-xs text-red-600 dark:text-red-400">{listsError}</p>
+					)}
+					{listsLoading ? (
+						<p className="text-xs text-slate-500 dark:text-slate-400">Loading lists…</p>
+					) : savedLists.length === 0 ? (
+						<p className="text-xs text-slate-500 dark:text-slate-400">
+							No lists yet. Create lists via the email-lists API (admin tooling).
+						</p>
+					) : (
+						<ul className="max-h-48 space-y-1.5 overflow-y-auto rounded-md border border-gray-200 bg-white p-2 dark:border-slate-600 dark:bg-slate-800">
+							{savedLists.map((row) => {
+								const checked = selectedListIds.includes(row.id)
+								return (
+									<li key={row.id}>
+										<label className="flex cursor-pointer items-start gap-2 rounded px-1 py-1 text-xs hover:bg-slate-50 dark:hover:bg-slate-700/80">
+											<input
+												type="checkbox"
+												className="mt-0.5 rounded border-gray-300 text-indigo-600 dark:border-slate-500 dark:bg-slate-900"
+												checked={checked}
+												onChange={() => toggleListId(row.id)}
+											/>
+											<span className="min-w-0 flex-1 text-slate-900 dark:text-slate-100">
+												<span className="font-medium">{row.name}</span>
+												<span className="ml-1.5 text-slate-400 dark:text-slate-500">
+													({row.addressCount} addresses)
+												</span>
+											</span>
+										</label>
+									</li>
+								)
+							})}
+						</ul>
+					)}
+					{selectedListIds.length > 0 && (
+						<p className="text-xs text-slate-400 dark:text-slate-500">
+							{selectedListIds.length} list{selectedListIds.length !== 1 ? 's' : ''}{' '}
+							selected
+						</p>
+					)}
 				</div>
 			) : (
 				<div>

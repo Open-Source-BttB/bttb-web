@@ -1,11 +1,15 @@
 export type EmailStatus = 'draft' | 'scheduled' | 'sent' | 'active'
-export type RecipientMode = 'manual' | 'all'
+
+/** Backend: manual | all | list (list requires listIds) */
+export type RecipientMode = 'manual' | 'all' | 'list'
 export type ScheduleType = 'none' | 'one-time' | 'recurring'
 export type EmailBlockType = 'text' | 'link' | 'image' | 'predefined'
 
 export interface EmailRecipients {
 	mode: RecipientMode
 	emails: string[]
+	/** Required when mode === 'list' */
+	listIds?: string[]
 }
 
 export interface TextBlock {
@@ -52,6 +56,18 @@ export interface ImageUploadResult {
 	filename: string
 }
 
+/** Row from GET/POST/PATCH /email-lists */
+export interface EmailList {
+	id: string
+	name: string
+	description?: string
+	createdByUserId: string
+	createdAt: string
+	updatedAt: string
+	addressCount: number
+	campaignCount: number
+}
+
 export interface EmailItem {
 	id: string
 	name: string
@@ -65,6 +81,7 @@ export interface EmailItem {
 	createdAt: string
 	updatedAt: string
 	createdBy: string
+	lastSentAt?: string
 }
 
 export interface EmailItemPayload {
