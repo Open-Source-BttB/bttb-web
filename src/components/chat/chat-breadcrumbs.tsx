@@ -25,8 +25,7 @@ export default function ChatBreadcrumbs({
   backHref,
   rightActions,
 }: ChatBreadcrumbsProps) {
-  const effectiveShowStock =
-    showStockBreadcrumbLink ?? (site.stockAgentsVisibleToNormalUsers ?? true)
+  const effectiveShowStock = showStockBreadcrumbLink ?? site.stockAgentsVisibleToNormalUsers ?? true
 
   const { typeLabel, typeHref } = useMemo(() => {
     if (agent.is_marketplace) return { typeLabel: 'Marketplace Agents', typeHref: '/agents/marketplace' }
@@ -52,9 +51,7 @@ export default function ChatBreadcrumbs({
     <div
       className={`${CHAT_HEADER_HEIGHT} relative flex shrink-0 items-center border-b border-gray-200 bg-white px-4 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400`}
     >
-      <div
-        className="mx-auto flex h-full w-full max-w-4xl items-center justify-between gap-3 px-2"
-      >
+      <div className="mx-auto flex h-full w-full max-w-4xl items-center justify-between gap-3 px-2">
         {backHref ? (
           <Link
             href={backHref}
@@ -96,9 +93,7 @@ export default function ChatBreadcrumbs({
           ))}
         </nav>
         {rightActions !== undefined ? (
-          <div className="h-9 min-w-[2.25rem] shrink-0 sm:min-w-[8.5rem]">
-            {rightActions}
-          </div>
+          <div className="h-9 min-w-[2.25rem] shrink-0 sm:min-w-[8.5rem]">{rightActions}</div>
         ) : null}
       </div>
     </div>

@@ -7,7 +7,7 @@ import { AuthAPI } from '@/lib/api/auth.api'
 import { ChatAPI } from '@/lib/api/chat.api'
 import { ConversationAPI } from '@/lib/api/conversation.api'
 import { Item } from '@/lib/assistant'
-import { canAccessStockAgents, normalizeRole } from '@/lib/utils/access-control'
+import { canAccessStockAgents, hasMinRole, normalizeRole } from '@/lib/utils/access-control'
 import { AxiosError } from 'axios'
 import { Suspense } from 'react'
 
@@ -46,9 +46,11 @@ export default async function ConversationPage({ params }: { params: Promise<Pro
   }
 
   const alias = conversation?.agent?.alias
-  const showBreadcrumbs = !!conversation?.agent && alias !== 'librarian'
+  const showBreadcrumbs = !!conversation?.agent
   const auth = await AuthAPI.getAuthState()
-  const showStockBreadcrumbLink = canAccessStockAgents(normalizeRole(auth.user?.role))
+  const role = normalizeRole(auth.user?.role)
+  const showStockBreadcrumbLink = canAccessStockAgents(role)
+  const isAdminOrAbove = hasMinRole(role, 'admin')
 
   return (
     <div className="flex h-[calc(100vh-60px)] flex-col overflow-hidden bg-white dark:bg-slate-900">
@@ -63,6 +65,7 @@ export default async function ConversationPage({ params }: { params: Promise<Pro
               showBreadcrumbs={showBreadcrumbs}
               conversationName={conversation.name}
               showStockBreadcrumbLink={showStockBreadcrumbLink}
+              isAdminOrAbove={isAdminOrAbove}
             />
           </Suspense>
         ) : (
