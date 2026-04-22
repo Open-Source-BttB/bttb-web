@@ -46,7 +46,7 @@ export default async function ConversationPage({ params }: { params: Promise<Pro
   }
 
   const alias = conversation?.agent?.alias
-  const showBreadcrumbs = !!conversation?.agent && alias !== 'librarian'
+  const showBreadcrumbs = !!conversation?.agent
   const auth = await AuthAPI.getAuthState()
   const role = normalizeRole(auth.user?.role)
   const showStockBreadcrumbLink = canAccessStockAgents(role)
