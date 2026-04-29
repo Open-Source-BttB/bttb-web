@@ -161,6 +161,14 @@ export function EmailsManagementClient() {
   )
 
   function handleSelect(id: string) {
+    // Clicking the already-active email shouldn't trigger "hydration" UI.
+    // When the route doesn't change, effects won't re-run, so pendingSelectionId
+    // would stay set and the loading feedback would get stuck.
+    if (!isRouteCreating && routeEmailId === id) {
+      setPendingSelectionId(null)
+      return
+    }
+
     setPendingSelectionId(id)
     hydratedIdRef.current = null
     setHydratedId(null)
