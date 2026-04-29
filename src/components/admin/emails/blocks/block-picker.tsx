@@ -20,6 +20,12 @@ const STATIC_BLOCKS = [
   { type: 'image' as const, label: 'Image', description: 'Image with optional link-through' },
 ]
 
+const UNIMPLEMENTED_PREDEFINED_TEMPLATE_KEYS = new Set([
+  'recommended-content',
+  'daily-inspiration',
+  'workout-reminder',
+])
+
 export function BlockPicker({ onAdd }: BlockPickerProps) {
   function addStaticBlock(type: 'text' | 'link' | 'image') {
     const id = nextBlockId()
@@ -81,17 +87,33 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
           </span>
         </div>
         {PREDEFINED_BLOCK_TEMPLATES.map((pt) => (
+          (() => {
+            const isUnimplemented = UNIMPLEMENTED_PREDEFINED_TEMPLATE_KEYS.has(pt.templateKey)
+            const description = isUnimplemented
+              ? `${pt.description} — Not implemented yet`
+              : pt.description
+
+            return (
           <DropdownItem
             key={pt.templateKey}
-            onClick={() => addPredefinedBlock(pt.templateKey)}
-            className="cursor-pointer !col-span-full !grid !grid-cols-[auto_1fr] !items-start !gap-x-3 !rounded-none !border-b !border-gray-100 !px-3 !py-2.5 last:!border-b-0 hover:!bg-violet-50/90 dark:!border-slate-700/80 dark:hover:!bg-violet-950/35 [&_[data-slot=icon]]:!text-indigo-600 data-focus:[&_[data-slot=icon]]:!text-indigo-600 dark:[&_[data-slot=icon]]:!text-indigo-400 dark:data-focus:[&_[data-slot=icon]]:!text-indigo-400"
+            onClick={
+              isUnimplemented ? undefined : () => addPredefinedBlock(pt.templateKey)
+            }
+            aria-disabled={isUnimplemented}
+            className={
+              isUnimplemented
+                ? '!col-span-full !grid !grid-cols-[auto_1fr] !items-start !gap-x-3 !rounded-none !border-b !border-gray-100 !px-3 !py-2.5 opacity-55 last:!border-b-0 dark:!border-slate-700/80'
+                : 'cursor-pointer !col-span-full !grid !grid-cols-[auto_1fr] !items-start !gap-x-3 !rounded-none !border-b !border-gray-100 !px-3 !py-2.5 last:!border-b-0 hover:!bg-violet-50/90 dark:!border-slate-700/80 dark:hover:!bg-violet-950/35 [&_[data-slot=icon]]:!text-indigo-600 data-focus:[&_[data-slot=icon]]:!text-indigo-600 dark:[&_[data-slot=icon]]:!text-indigo-400 dark:data-focus:[&_[data-slot=icon]]:!text-indigo-400'
+            }
           >
             <SparklesIcon data-slot="icon" className="h-4 w-4 shrink-0" />
             <div>
               <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{pt.label}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{pt.description}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p>
             </div>
           </DropdownItem>
+            )
+          })()
         ))}
       </DropdownMenu>
     </Dropdown>
