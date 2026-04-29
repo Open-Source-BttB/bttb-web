@@ -170,12 +170,12 @@ export function ImageBlockEditor({ block, onChange }: ImageBlockEditorProps) {
 				</div>
 			</div>
 			{block.src && (
-				<div className="mt-2 overflow-hidden rounded-md border border-gray-200 dark:border-slate-700">
+				<div className="mt-2 flex justify-center overflow-hidden rounded-md border border-gray-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
 					{/* eslint-disable-next-line @next/next/no-img-element */}
 					<img
 						src={block.src}
 						alt={block.alt ?? ''}
-						className="max-h-40 w-full object-cover"
+						className="max-h-56 h-auto max-w-full object-contain"
 						onError={(e) => {
 							(e.target as HTMLImageElement).style.display = 'none'
 						}}
@@ -205,9 +205,13 @@ export function ImageBlockEditor({ block, onChange }: ImageBlockEditorProps) {
 						{file ? file.name : 'Click to select an image'}
 					</button>
 					{previewUrl && (
-						<div className="overflow-hidden rounded-md border border-gray-200 dark:border-slate-700">
+						<div className="flex justify-center overflow-hidden rounded-md border border-gray-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src={previewUrl} alt="" className="max-h-48 w-full object-contain" />
+							<img
+								src={previewUrl}
+								alt=""
+								className="max-h-72 h-auto max-w-full object-contain"
+							/>
 						</div>
 					)}
 					{uploadError && (

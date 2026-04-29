@@ -97,16 +97,17 @@ export function EmailsManagementClient() {
     const item = items.find((i) => i.id === selectedId)
     if (!item) return
 
+    const normalizedRecipientEmails = Array.isArray(item.recipients?.emails) ? item.recipients.emails : []
+    const normalizedRecipientListIds = Array.isArray(item.recipients?.listIds) ? item.recipients.listIds : undefined
+
     setDraft({
       name: item.name,
       description: item.description ?? '',
       subject: item.subject ?? '',
       recipients: {
         ...item.recipients,
-        emails: [...item.recipients.emails],
-        listIds: item.recipients.listIds?.length
-          ? [...item.recipients.listIds]
-          : undefined,
+        emails: [...normalizedRecipientEmails],
+        listIds: normalizedRecipientListIds?.length ? [...normalizedRecipientListIds] : undefined,
       },
       blocks: item.blocks.map((b) => ({ ...b })),
       schedule: {

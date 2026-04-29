@@ -1,4 +1,3 @@
-import { AdminEmailsDemoBanner } from '@/components/admin/emails/admin-emails-demo-banner'
 import { EmailsManagementClient } from '@/components/admin/emails/emails-management-client'
 import { ProtectedRouteNotice } from '@/components/auth'
 import { SessionRestore } from '@/components/auth/SessionRestore'
@@ -26,7 +25,6 @@ export default async function AdminEmailsLayout({ children }: { children: ReactN
 
   return (
     <>
-      <AdminEmailsDemoBanner />
       <EmailsManagementClient />
       {children}
     </>
