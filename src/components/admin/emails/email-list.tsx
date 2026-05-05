@@ -140,7 +140,21 @@ function EmailRow({
         className={clsx(
           'w-full border-b border-gray-200 px-4 py-3 text-left transition-colors dark:border-slate-700',
           isSelected
-            ? 'bg-white dark:bg-slate-900'
+            ? [
+                'relative',
+                // Distinct active surface vs left panel
+                'bg-gradient-to-r from-indigo-50 via-white to-white',
+                'shadow-sm shadow-indigo-900/5',
+                // Accent rail
+                'before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-indigo-500',
+                // Crisp outline
+                'ring-1 ring-indigo-200/80 ring-inset',
+                // Dark theme
+                'dark:bg-gradient-to-r dark:from-indigo-950/55 dark:via-slate-900 dark:to-slate-900',
+                'dark:shadow-black/20',
+                'dark:before:bg-indigo-400',
+                'dark:ring-indigo-400/25',
+              ]
             : 'hover:bg-white/60 dark:hover:bg-slate-900/40'
         )}
       >

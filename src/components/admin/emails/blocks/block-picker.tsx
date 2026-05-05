@@ -16,18 +16,15 @@ function nextBlockId(): string {
 
 const STATIC_BLOCKS = [
   { type: 'text' as const, label: 'Text', description: 'Plain text paragraph' },
-  { type: 'link' as const, label: 'Link', description: 'Clickable URL with label' },
+  { type: 'link' as const, label: 'Link', description: 'Absolute URL (e.g. https://example.com)' },
+  { type: 'auth-link' as const, label: 'Auth Link', description: 'Relative in-app link (authenticated)' },
   { type: 'image' as const, label: 'Image', description: 'Image with optional link-through' },
 ]
 
-const UNIMPLEMENTED_PREDEFINED_TEMPLATE_KEYS = new Set([
-  'recommended-content',
-  'daily-inspiration',
-  'workout-reminder',
-])
+const UNIMPLEMENTED_PREDEFINED_TEMPLATE_KEYS = new Set(['recommended-content', 'daily-inspiration', 'workout-reminder'])
 
 export function BlockPicker({ onAdd }: BlockPickerProps) {
-  function addStaticBlock(type: 'text' | 'link' | 'image') {
+  function addStaticBlock(type: 'text' | 'link' | 'auth-link' | 'image') {
     const id = nextBlockId()
     let block: EmailBlock
     switch (type) {
@@ -35,7 +32,22 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
         block = { type: 'text', id, content: '' }
         break
       case 'link':
-        block = { type: 'link', id, url: '', label: '' }
+        block = {
+          type: 'link',
+          id,
+          url: '',
+          label: '',
+          renderAsButton: false,
+        }
+        break
+      case 'auth-link':
+        block = {
+          type: 'auth-link',
+          id,
+          url: '',
+          label: '',
+          renderAsButton: false,
+        }
         break
       case 'image':
         block = { type: 'image', id, src: '' }
@@ -61,7 +73,7 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
 
       <DropdownMenu
         anchor="bottom"
-        className="z-[100000] mt-2 w-[min(calc(100vw-2rem),22rem)] max-h-[72vh] overflow-y-auto rounded-xl border-2 border-indigo-200/90 bg-white !p-0 shadow-2xl shadow-indigo-950/20 ring-1 ring-black/5 dark:border-indigo-500/40 dark:bg-slate-800 dark:shadow-black/50 dark:ring-white/10"
+        className="z-[100000] mt-2 max-h-[72vh] w-[min(calc(100vw-2rem),22rem)] overflow-y-auto rounded-xl border-2 border-indigo-200/90 bg-white !p-0 shadow-2xl ring-1 shadow-indigo-950/20 ring-black/5 dark:border-indigo-500/40 dark:bg-slate-800 dark:shadow-black/50 dark:ring-white/10"
       >
         <div className="col-span-full border-b border-indigo-100 bg-gradient-to-r from-indigo-50 to-white px-3 py-2.5 dark:border-indigo-900/50 dark:from-indigo-950/60 dark:to-slate-800">
           <p className="text-xs font-semibold text-indigo-800 dark:text-indigo-200">Add a block</p>
@@ -72,7 +84,7 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
           <DropdownItem
             key={sb.type}
             onClick={() => addStaticBlock(sb.type)}
-            className="cursor-pointer !col-span-full !grid !grid-cols-[1fr] !gap-x-0 !rounded-none !border-b !border-gray-100 !px-3 !py-2.5 last:!border-b-0 hover:!bg-indigo-50/80 dark:!border-slate-700/80 dark:hover:!bg-indigo-950/40"
+            className="!col-span-full !grid cursor-pointer !grid-cols-[1fr] !gap-x-0 !rounded-none !border-b !border-gray-100 !px-3 !py-2.5 last:!border-b-0 hover:!bg-indigo-50/80 dark:!border-slate-700/80 dark:hover:!bg-indigo-950/40"
           >
             <div>
               <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{sb.label}</p>
@@ -86,35 +98,31 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
             Dynamic / personalized
           </span>
         </div>
-        {PREDEFINED_BLOCK_TEMPLATES.map((pt) => (
+        {PREDEFINED_BLOCK_TEMPLATES.map((pt) =>
           (() => {
             const isUnimplemented = UNIMPLEMENTED_PREDEFINED_TEMPLATE_KEYS.has(pt.templateKey)
-            const description = isUnimplemented
-              ? `${pt.description} — Not implemented yet`
-              : pt.description
+            const description = isUnimplemented ? `${pt.description} — Not implemented yet` : pt.description
 
             return (
-          <DropdownItem
-            key={pt.templateKey}
-            onClick={
-              isUnimplemented ? undefined : () => addPredefinedBlock(pt.templateKey)
-            }
-            aria-disabled={isUnimplemented}
-            className={
-              isUnimplemented
-                ? '!col-span-full !grid !grid-cols-[auto_1fr] !items-start !gap-x-3 !rounded-none !border-b !border-gray-100 !px-3 !py-2.5 opacity-55 last:!border-b-0 dark:!border-slate-700/80'
-                : 'cursor-pointer !col-span-full !grid !grid-cols-[auto_1fr] !items-start !gap-x-3 !rounded-none !border-b !border-gray-100 !px-3 !py-2.5 last:!border-b-0 hover:!bg-violet-50/90 dark:!border-slate-700/80 dark:hover:!bg-violet-950/35 [&_[data-slot=icon]]:!text-indigo-600 data-focus:[&_[data-slot=icon]]:!text-indigo-600 dark:[&_[data-slot=icon]]:!text-indigo-400 dark:data-focus:[&_[data-slot=icon]]:!text-indigo-400'
-            }
-          >
-            <SparklesIcon data-slot="icon" className="h-4 w-4 shrink-0" />
-            <div>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{pt.label}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p>
-            </div>
-          </DropdownItem>
+              <DropdownItem
+                key={pt.templateKey}
+                onClick={isUnimplemented ? undefined : () => addPredefinedBlock(pt.templateKey)}
+                aria-disabled={isUnimplemented}
+                className={
+                  isUnimplemented
+                    ? '!col-span-full !grid !grid-cols-[auto_1fr] !items-start !gap-x-3 !rounded-none !border-b !border-gray-100 !px-3 !py-2.5 opacity-55 last:!border-b-0 dark:!border-slate-700/80'
+                    : '!col-span-full !grid cursor-pointer !grid-cols-[auto_1fr] !items-start !gap-x-3 !rounded-none !border-b !border-gray-100 !px-3 !py-2.5 last:!border-b-0 hover:!bg-violet-50/90 dark:!border-slate-700/80 dark:hover:!bg-violet-950/35 [&_[data-slot=icon]]:!text-indigo-600 data-focus:[&_[data-slot=icon]]:!text-indigo-600 dark:[&_[data-slot=icon]]:!text-indigo-400 dark:data-focus:[&_[data-slot=icon]]:!text-indigo-400'
+                }
+              >
+                <SparklesIcon data-slot="icon" className="h-4 w-4 shrink-0" />
+                <div>
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{pt.label}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p>
+                </div>
+              </DropdownItem>
             )
           })()
-        ))}
+        )}
       </DropdownMenu>
     </Dropdown>
   )

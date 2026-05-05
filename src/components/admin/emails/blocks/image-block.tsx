@@ -2,7 +2,7 @@
 
 import { EmailAPI, getEmailApiErrorMessage } from '@/lib/api/email.api'
 import type { ImageBlock } from '@/lib/api/email-types'
-import { Dialog, DialogActions, DialogBody, DialogTitle } from '@/ui-kit'
+import { Description, Dialog, DialogActions, DialogBody, DialogTitle, Field, Input, Label } from '@/ui-kit'
 import { PhotoIcon } from '@heroicons/react/24/outline'
 import { AxiosError } from 'axios'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -87,12 +87,10 @@ export function ImageBlockEditor({ block, onChange }: ImageBlockEditorProps) {
 
 	return (
 		<div className="space-y-2">
-			<div>
+			<Field>
+				<Label>Image source</Label>
 				<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 					<div className="flex items-center gap-2">
-						<label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-							Image source
-						</label>
 						<div className="inline-flex rounded-md border border-gray-200 bg-white p-0.5 text-xs dark:border-slate-600 dark:bg-slate-900">
 							<button
 								type="button"
@@ -130,44 +128,39 @@ export function ImageBlockEditor({ block, onChange }: ImageBlockEditorProps) {
 						</button>
 					)}
 				</div>
-				<input
-					value={block.src}
-					onChange={(e) => onChange({ ...block, src: e.target.value })}
-					placeholder="https://… or /images/…"
-					type="url"
-					disabled={!useManualUrl}
-					className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800 dark:disabled:text-slate-400"
-				/>
-				<p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+				<div className="mt-1">
+					<Input
+						value={block.src}
+						onChange={(e) => onChange({ ...block, src: e.target.value })}
+						placeholder="https://… or /images/…"
+						type="url"
+						disabled={!useManualUrl}
+					/>
+				</div>
+				<Description className="mt-1 text-xs">
 					{useManualUrl
 						? 'Paste an image URL to skip uploading.'
 						: 'Upload is the default. The URL is filled in automatically after upload.'}
-				</p>
-			</div>
+				</Description>
+			</Field>
 			<div className="grid grid-cols-2 gap-2">
-				<div>
-					<label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-						Alt text <span className="font-normal text-slate-400">(optional)</span>
-					</label>
-					<input
+				<Field>
+					<Label>Alt text (optional)</Label>
+					<Input
 						value={block.alt ?? ''}
 						onChange={(e) => onChange({ ...block, alt: e.target.value || undefined })}
 						placeholder="Describe the image"
-						className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
 					/>
-				</div>
-				<div>
-					<label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-						Link-through URL <span className="font-normal text-slate-400">(optional)</span>
-					</label>
-					<input
+				</Field>
+				<Field>
+					<Label>Link-through URL (optional)</Label>
+					<Input
 						value={block.linkUrl ?? ''}
 						onChange={(e) => onChange({ ...block, linkUrl: e.target.value || undefined })}
 						placeholder="https://…"
 						type="url"
-						className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
 					/>
-				</div>
+				</Field>
 			</div>
 			{block.src && (
 				<div className="mt-2 flex justify-center overflow-hidden rounded-md border border-gray-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">

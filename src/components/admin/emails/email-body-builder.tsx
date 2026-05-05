@@ -3,6 +3,7 @@
 import type { EmailBlock } from '@/lib/api/email-types'
 import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from '@heroicons/react/16/solid'
 import { BlockPicker } from './blocks/block-picker'
+import { AuthLinkBlockEditor } from './blocks/auth-link-block'
 import { ImageBlockEditor } from './blocks/image-block'
 import { LinkBlockEditor } from './blocks/link-block'
 import { PredefinedBlockDisplay } from './blocks/predefined-block'
@@ -16,6 +17,7 @@ interface EmailBodyBuilderProps {
 const BLOCK_TYPE_LABELS: Record<EmailBlock['type'], string> = {
   text: 'Text',
   link: 'Link',
+  'auth-link': 'Auth Link',
   image: 'Image',
   predefined: 'Dynamic',
 }
@@ -59,6 +61,12 @@ export function EmailBodyBuilder({ blocks, onChange }: EmailBodyBuilderProps) {
           {/* Block header */}
           <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2 dark:border-slate-700">
             <div className="flex items-center gap-2">
+              <span
+                className="inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-gray-200 bg-white px-2 text-[11px] font-semibold text-slate-600 tabular-nums shadow-sm dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300"
+                title={`Block #${index + 1}`}
+              >
+                {index + 1}
+              </span>
               <div className="inline-flex items-center gap-0.5 rounded-md border border-gray-200 bg-white px-1 py-0.5 shadow-sm dark:border-slate-600 dark:bg-slate-900">
                 <button
                   type="button"
@@ -102,6 +110,9 @@ export function EmailBodyBuilder({ blocks, onChange }: EmailBodyBuilderProps) {
             )}
             {block.type === 'link' && (
               <LinkBlockEditor block={block} onChange={(updated) => updateBlock(index, updated)} />
+            )}
+            {block.type === 'auth-link' && (
+              <AuthLinkBlockEditor block={block} onChange={(updated) => updateBlock(index, updated)} />
             )}
             {block.type === 'image' && (
               <ImageBlockEditor block={block} onChange={(updated) => updateBlock(index, updated)} />
