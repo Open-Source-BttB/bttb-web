@@ -22,6 +22,30 @@ function createEmptyPayload(): EmailItemPayload {
   }
 }
 
+function itemToPayload(item: EmailItem): EmailItemPayload {
+  return {
+    name: item.name,
+    description: item.description ?? '',
+    subject: item.subject ?? '',
+    recipients: {
+      mode: item.recipients.mode,
+      emails: Array.isArray(item.recipients.emails) ? [...item.recipients.emails] : [],
+      listIds: item.recipients.listIds?.length ? [...item.recipients.listIds] : undefined,
+    },
+    blocks: Array.isArray(item.blocks) ? item.blocks.map((b) => ({ ...b })) : [],
+    schedule: {
+      type: item.schedule.type,
+      scheduledDate: item.schedule.scheduledDate,
+      scheduledTime: item.schedule.scheduledTime,
+      scheduledTimezone: item.schedule.scheduledTimezone,
+      recurringDays: item.schedule.recurringDays ? [...item.schedule.recurringDays] : undefined,
+      recurringTime: item.schedule.recurringTime,
+      recurringTimezone: item.schedule.recurringTimezone,
+    },
+    isDailyEmail: item.isDailyEmail,
+  }
+}
+
 export function EmailsManagementClient() {
   const router = useRouter()
   const params = useParams<{ emailId?: string | string[] }>()
@@ -39,14 +63,47 @@ export function EmailsManagementClient() {
   const [draft, setDraft] = useState<EmailItemPayload>(createEmptyPayload)
   const [saving, setSaving] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
-  const [pendingSelectionId, setPendingSelectionId] = useState<string | null>(null)
+  const [hydratingId, setHydratingId] = useState<string | null>(null)
 
   const [previewHtml, setPreviewHtml] = useState<string | null>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
 
   const selectedItem = items.find((i) => i.id === selectedId) ?? null
-  const hydratedIdRef = useRef<string | null>(null)
-  const [hydratedId, setHydratedId] = useState<string | null>(null)
+  const hydrateReqRef = useRef(0)
+
+  const hydrateEmail = useCallback(
+    async (id: string) => {
+      const reqId = ++hydrateReqRef.current
+      setHydratingId(id)
+      setError(null)
+      setPreviewHtml(null)
+
+      try {
+        const fetched = await EmailAPI.get(id)
+        if (hydrateReqRef.current !== reqId) return
+
+        if (!fetched) {
+          setHydratingId(null)
+          setError('Email not found.')
+          router.push('/admin/emails')
+          return
+        }
+
+        setItems((prev) => {
+          const exists = prev.some((i) => i.id === fetched.id)
+          return exists ? prev.map((i) => (i.id === fetched.id ? fetched : i)) : [...prev, fetched]
+        })
+        setDraft(itemToPayload(fetched))
+        setHydratingId(null)
+      } catch (e) {
+        if (hydrateReqRef.current !== reqId) return
+        console.error(e)
+        setHydratingId(null)
+        setError(getEmailApiErrorMessage(e, 'Failed to load email.'))
+      }
+    },
+    [router]
+  )
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -68,11 +125,10 @@ export function EmailsManagementClient() {
 
   useEffect(() => {
     setPreviewHtml(null)
-    hydratedIdRef.current = null
-    setHydratedId(null)
-    setPendingSelectionId(null)
 
     if (!routeEmailId) {
+      hydrateReqRef.current += 1
+      setHydratingId(null)
       setIsCreating(false)
       setSelectedId(null)
       setDraft(createEmptyPayload())
@@ -80,6 +136,8 @@ export function EmailsManagementClient() {
     }
 
     if (isRouteCreating) {
+      hydrateReqRef.current += 1
+      setHydratingId(null)
       setIsCreating(true)
       setSelectedId(null)
       setDraft(createEmptyPayload())
@@ -88,113 +146,40 @@ export function EmailsManagementClient() {
 
     setIsCreating(false)
     setSelectedId(routeEmailId)
-  }, [routeEmailId, isRouteCreating])
+    void hydrateEmail(routeEmailId)
+  }, [routeEmailId, isRouteCreating, hydrateEmail])
 
-  useEffect(() => {
-    if (isCreating) return
-    if (!selectedId) return
-    if (hydratedIdRef.current === selectedId) return
-    const item = items.find((i) => i.id === selectedId)
-    if (!item) return
+  const handleSelect = useCallback(
+    (id: string) => {
+      if (!isRouteCreating && routeEmailId === id) return
 
-    const normalizedRecipientEmails = Array.isArray(item.recipients?.emails) ? item.recipients.emails : []
-    const normalizedRecipientListIds = Array.isArray(item.recipients?.listIds) ? item.recipients.listIds : undefined
-
-    setDraft({
-      name: item.name,
-      description: item.description ?? '',
-      subject: item.subject ?? '',
-      recipients: {
-        ...item.recipients,
-        emails: [...normalizedRecipientEmails],
-        listIds: normalizedRecipientListIds?.length ? [...normalizedRecipientListIds] : undefined,
-      },
-      blocks: item.blocks.map((b) => ({ ...b })),
-      schedule: {
-        ...item.schedule,
-        scheduledTime: item.schedule.scheduledTime,
-        scheduledTimezone: item.schedule.scheduledTimezone,
-        recurringDays: item.schedule.recurringDays ? [...item.schedule.recurringDays] : undefined,
-        recurringTime: item.schedule.recurringTime,
-        recurringTimezone: item.schedule.recurringTimezone,
-      },
-      isDailyEmail: item.isDailyEmail,
-    })
-    hydratedIdRef.current = selectedId
-    setHydratedId(selectedId)
-  }, [isCreating, items, selectedId])
-
-  useEffect(() => {
-    if (isCreating || !selectedId || loading) return
-    if (items.some((i) => i.id === selectedId)) return
-
-    let cancelled = false
-    void (async () => {
-      try {
-        const fetched = await EmailAPI.get(selectedId)
-        if (cancelled) return
-        if (!fetched) {
-          setError('Email not found.')
-          router.push('/admin/emails')
-          return
-        }
-        setItems((prev) =>
-          prev.some((i) => i.id === fetched.id) ? prev : [...prev, fetched]
-        )
-      } catch (e) {
-        if (!cancelled) {
-          console.error(e)
-          setError(getEmailApiErrorMessage(e, 'Failed to load email.'))
-          router.push('/admin/emails')
-        }
-      }
-    })()
-
-    return () => {
-      cancelled = true
-    }
-  }, [isCreating, selectedId, loading, items, router])
-
-  const isHydratingSelection = Boolean(
-    (pendingSelectionId && hydratedId !== pendingSelectionId) ||
-      (hasDetailRoute && !isRouteCreating && selectedId && hydratedId !== selectedId)
+      setIsCreating(false)
+      setSelectedId(id)
+      setHydratingId(id)
+      setPreviewHtml(null)
+      router.push(`/admin/emails/${id}`)
+    },
+    [isRouteCreating, routeEmailId, router]
   )
 
-  function handleSelect(id: string) {
-    // Clicking the already-active email shouldn't trigger "hydration" UI.
-    // When the route doesn't change, effects won't re-run, so pendingSelectionId
-    // would stay set and the loading feedback would get stuck.
-    if (!isRouteCreating && routeEmailId === id) {
-      setPendingSelectionId(null)
-      return
-    }
-
-    setPendingSelectionId(id)
-    hydratedIdRef.current = null
-    setHydratedId(null)
-    setPreviewHtml(null)
-    router.push(`/admin/emails/${id}`)
-  }
-
-  function handleCreate() {
-    setPendingSelectionId(null)
-    hydratedIdRef.current = null
-    setHydratedId(null)
+  const handleCreate = useCallback(() => {
+    hydrateReqRef.current += 1
+    setHydratingId(null)
     setPreviewHtml(null)
     router.push('/admin/emails/new')
-  }
+  }, [router])
 
-  function handleDraftChange(partial: Partial<EmailItemPayload>) {
+  const handleDraftChange = useCallback((partial: Partial<EmailItemPayload>) => {
     setDraft((prev) => ({ ...prev, ...partial }))
-  }
+  }, [])
 
-  function handleBlocksChange(blocks: EmailBlock[]) {
+  const handleBlocksChange = useCallback((blocks: EmailBlock[]) => {
     setDraft((prev) => ({ ...prev, blocks }))
-  }
+  }, [])
 
-  function handleScheduleChange(schedule: EmailSchedule) {
+  const handleScheduleChange = useCallback((schedule: EmailSchedule) => {
     setDraft((prev) => ({ ...prev, schedule }))
-  }
+  }, [])
 
   async function handleSave() {
     if (!draft.name.trim() || !draft.subject.trim()) return
@@ -283,6 +268,7 @@ export function EmailsManagementClient() {
   }
 
   const isEditing = isCreating || selectedId !== null
+  const isHydratingSelection = !isCreating && hydratingId != null && hydratingId === selectedId
 
   return (
     <div className="mx-auto box-border flex h-[calc(100dvh-60px)] min-h-0 max-w-7xl flex-col px-4 py-6">
@@ -295,7 +281,6 @@ export function EmailsManagementClient() {
         </div>
       )}
 
-      {/* Split view — flex-1 fills all space below optional error banner */}
       <div className="flex min-h-0 flex-1 gap-4">
         {/* Left panel */}
         <div

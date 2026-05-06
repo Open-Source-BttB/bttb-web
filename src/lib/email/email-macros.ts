@@ -8,26 +8,26 @@ export interface EmailMacro {
 /**
  * Central registry for email macros usable in free-text fields.
  *
- * Token format intentionally uses angle brackets to match the admin UX
- * expectation: "Hello <username>".
+ * Token format intentionally avoids HTML tag-like syntax.
+ * Example: "Hello {{username}}".
  */
 export const EMAIL_MACROS: EmailMacro[] = [
   {
     id: 'username',
     label: 'Username',
-    token: '<username>',
+    token: '{{username}}',
     description: 'The recipient username / display name.',
   },
   {
     id: 'first_name',
     label: 'First name',
-    token: '<first_name>',
+    token: '{{first_name}}',
     description: "The recipient's first name (if available).",
   },
   {
     id: 'last_name',
     label: 'Last name',
-    token: '<last_name>',
+    token: '{{last_name}}',
     description: "The recipient's last name (if available).",
   },
 ]
