@@ -46,7 +46,8 @@ export function AuthLinkBlockEditor({ block, onChange }: AuthLinkBlockEditorProp
           <ErrorMessage>{urlError}</ErrorMessage>
         ) : (
           <Description>
-            This link is <strong>authenticated</strong> for the recipient at send time and must stay inside the app.
+            This link is <strong>authenticated</strong> for the recipient at send time. Users clicking this link will be
+            authenticated automatically and redirected to link destination.
           </Description>
         )}
       </Field>
