@@ -83,7 +83,11 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
         {STATIC_BLOCKS.map((sb) => (
           <DropdownItem
             key={sb.type}
-            onClick={() => addStaticBlock(sb.type)}
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              addStaticBlock(sb.type)
+            }}
             className="!col-span-full !grid cursor-pointer !grid-cols-[1fr] !gap-x-0 !rounded-none !border-b !border-gray-100 !px-3 !py-2.5 last:!border-b-0 hover:!bg-indigo-50/80 dark:!border-slate-700/80 dark:hover:!bg-indigo-950/40"
           >
             <div>
@@ -106,7 +110,15 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
             return (
               <DropdownItem
                 key={pt.templateKey}
-                onClick={isUnimplemented ? undefined : () => addPredefinedBlock(pt.templateKey)}
+                onClick={
+                  isUnimplemented
+                    ? undefined
+                    : (e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        addPredefinedBlock(pt.templateKey)
+                      }
+                }
                 aria-disabled={isUnimplemented}
                 className={
                   isUnimplemented
