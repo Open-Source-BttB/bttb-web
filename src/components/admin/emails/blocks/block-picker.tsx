@@ -16,15 +16,14 @@ function nextBlockId(): string {
 
 const STATIC_BLOCKS = [
   { type: 'text' as const, label: 'Text', description: 'Plain text paragraph' },
-  { type: 'link' as const, label: 'Link', description: 'Absolute URL (e.g. https://example.com)' },
-  { type: 'auth-link' as const, label: 'Auth Link', description: 'Relative in-app link (authenticated)' },
+  { type: 'link' as const, label: 'Link', description: 'Absolute URL or authenticated in-app link' },
   { type: 'image' as const, label: 'Image', description: 'Image with optional link-through' },
 ]
 
 const UNIMPLEMENTED_PREDEFINED_TEMPLATE_KEYS = new Set(['recommended-content', 'daily-inspiration', 'workout-reminder'])
 
 export function BlockPicker({ onAdd }: BlockPickerProps) {
-  function addStaticBlock(type: 'text' | 'link' | 'auth-link' | 'image') {
+  function addStaticBlock(type: 'text' | 'link' | 'image') {
     const id = nextBlockId()
     let block: EmailBlock
     switch (type) {
@@ -37,15 +36,7 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
           id,
           url: '',
           label: '',
-          renderAsButton: false,
-        }
-        break
-      case 'auth-link':
-        block = {
-          type: 'auth-link',
-          id,
-          url: '',
-          label: '',
+          auth: false,
           renderAsButton: false,
         }
         break
@@ -57,7 +48,14 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
   }
 
   function addPredefinedBlock(templateKey: string) {
-    onAdd({ type: 'predefined', id: nextBlockId(), templateKey })
+    const template = PREDEFINED_BLOCK_TEMPLATES.find((t) => t.templateKey === templateKey)
+    onAdd({
+      type: 'predefined',
+      id: nextBlockId(),
+      templateKey,
+      aiSystemPrompt: '',
+      aiUseMemories: template?.usesAi ? true : undefined,
+    })
   }
 
   return (
@@ -83,11 +81,7 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
         {STATIC_BLOCKS.map((sb) => (
           <DropdownItem
             key={sb.type}
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              addStaticBlock(sb.type)
-            }}
+            onClick={() => addStaticBlock(sb.type)}
             className="!col-span-full !grid cursor-pointer !grid-cols-[1fr] !gap-x-0 !rounded-none !border-b !border-gray-100 !px-3 !py-2.5 last:!border-b-0 hover:!bg-indigo-50/80 dark:!border-slate-700/80 dark:hover:!bg-indigo-950/40"
           >
             <div>
@@ -110,15 +104,7 @@ export function BlockPicker({ onAdd }: BlockPickerProps) {
             return (
               <DropdownItem
                 key={pt.templateKey}
-                onClick={
-                  isUnimplemented
-                    ? undefined
-                    : (e) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                        addPredefinedBlock(pt.templateKey)
-                      }
-                }
+                onClick={isUnimplemented ? undefined : () => addPredefinedBlock(pt.templateKey)}
                 aria-disabled={isUnimplemented}
                 className={
                   isUnimplemented

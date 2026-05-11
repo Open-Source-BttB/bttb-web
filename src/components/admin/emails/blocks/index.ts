@@ -1,6 +1,5 @@
 export { BlockPicker } from './block-picker'
 export { ImageBlockEditor } from './image-block'
 export { LinkBlockEditor } from './link-block'
-export { AuthLinkBlockEditor } from './auth-link-block'
 export { PredefinedBlockDisplay } from './predefined-block'
 export { TextBlockEditor } from './text-block'

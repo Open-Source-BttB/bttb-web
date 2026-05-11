@@ -64,6 +64,14 @@ export const rallysite: SiteConfig = {
       { id: 'my-profile', label: 'My profile', href: '/my-profile', icon: 'users' },
       { id: 'settings', label: 'Preferences', href: '/settings', icon: 'cursorArrowRays' },
       { type: 'divider' },
+      { id: 'workout', label: 'Workout', href: '/workout', icon: 'lightBulb' },
+      {
+        id: 'your-history',
+        label: 'Your History',
+        href: '/conversations?agent_alias=librarian',
+        icon: 'chatBubbleBottomCenterText',
+      },
+      { id: 'admin', label: 'Admin Settings', href: '/admin', icon: 'cog6Tooth', requiredRole: 'admin' },
       {
         id: 'platform-model',
         label: 'Platform Model Settings',

@@ -3,7 +3,6 @@
 import type { EmailBlock } from '@/lib/api/email-types'
 import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from '@heroicons/react/16/solid'
 import { BlockPicker } from './blocks/block-picker'
-import { AuthLinkBlockEditor } from './blocks/auth-link-block'
 import { ImageBlockEditor } from './blocks/image-block'
 import { LinkBlockEditor } from './blocks/link-block'
 import { PredefinedBlockDisplay } from './blocks/predefined-block'
@@ -17,7 +16,6 @@ interface EmailBodyBuilderProps {
 const BLOCK_TYPE_LABELS: Record<EmailBlock['type'], string> = {
   text: 'Text',
   link: 'Link',
-  'auth-link': 'Auth Link',
   image: 'Image',
   predefined: 'Dynamic',
 }
@@ -111,13 +109,15 @@ export function EmailBodyBuilder({ blocks, onChange }: EmailBodyBuilderProps) {
             {block.type === 'link' && (
               <LinkBlockEditor block={block} onChange={(updated) => updateBlock(index, updated)} />
             )}
-            {block.type === 'auth-link' && (
-              <AuthLinkBlockEditor block={block} onChange={(updated) => updateBlock(index, updated)} />
-            )}
             {block.type === 'image' && (
               <ImageBlockEditor block={block} onChange={(updated) => updateBlock(index, updated)} />
             )}
-            {block.type === 'predefined' && <PredefinedBlockDisplay block={block} />}
+            {block.type === 'predefined' && (
+              <PredefinedBlockDisplay
+                block={block}
+                onChange={(updated) => updateBlock(index, updated)}
+              />
+            )}
           </div>
         </div>
       ))}

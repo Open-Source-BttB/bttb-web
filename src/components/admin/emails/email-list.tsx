@@ -169,10 +169,24 @@ function EmailRow({
 }
 
 export function EmailList({ items, selectedId, loading, onSelect, onCreate, showHeader = true }: EmailListProps) {
-  const daily = items.filter((i) => i.isDailyEmail)
-  const dailyPinned = daily[0] ?? null
-  const extraDaily = dailyPinned ? daily.slice(1) : []
-  const nonDailySorted = items.filter((i) => !i.isDailyEmail).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const dailySorted = items
+    .filter((i) => i.isDailyEmail)
+    .toSorted((a, b) => {
+      const byCreated = b.createdAt.localeCompare(a.createdAt)
+      if (byCreated !== 0) return byCreated
+      return a.name.localeCompare(b.name)
+    })
+
+  const dailyPinned = dailySorted[0] ?? null
+  const extraDaily = dailyPinned ? dailySorted.slice(1) : []
+
+  const nonDailySorted = items
+    .filter((i) => !i.isDailyEmail)
+    .toSorted((a, b) => {
+      const byCreated = b.createdAt.localeCompare(a.createdAt)
+      if (byCreated !== 0) return byCreated
+      return a.name.localeCompare(b.name)
+    })
 
   return (
     <div className="flex h-full flex-col">

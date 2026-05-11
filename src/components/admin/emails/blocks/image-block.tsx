@@ -2,7 +2,19 @@
 
 import { EmailAPI, getEmailApiErrorMessage } from '@/lib/api/email.api'
 import type { ImageBlock } from '@/lib/api/email-types'
-import { Description, Dialog, DialogActions, DialogBody, DialogTitle, Field, Input, Label } from '@/ui-kit'
+import {
+	Checkbox,
+	CheckboxField,
+	Description,
+	Dialog,
+	DialogActions,
+	DialogBody,
+	DialogTitle,
+	ErrorMessage,
+	Field,
+	Input,
+	Label,
+} from '@/ui-kit'
 import { PhotoIcon } from '@heroicons/react/24/outline'
 import { AxiosError } from 'axios'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -13,6 +25,14 @@ interface ImageBlockEditorProps {
 }
 
 const ACCEPT = 'image/jpeg,image/png,image/gif,image/webp,image/svg+xml'
+
+function isRelativeAppPath(url: string): boolean {
+	const trimmed = url.trim()
+	if (trimmed.length === 0) return false
+	if (trimmed.startsWith('//')) return false
+	if (!trimmed.startsWith('/')) return false
+	return true
+}
 
 export function ImageBlockEditor({ block, onChange }: ImageBlockEditorProps) {
 	const [uploadOpen, setUploadOpen] = useState(false)
@@ -85,6 +105,23 @@ export function ImageBlockEditor({ block, onChange }: ImageBlockEditorProps) {
 		}
 	}
 
+	const linkUrl = block.linkUrl ?? ''
+	const hasLinkUrl = linkUrl.trim().length > 0
+	const isAuthLink = block.auth === true
+
+	const linkUrlError = (() => {
+		if (!hasLinkUrl) return undefined
+		if (isAuthLink) {
+			return isRelativeAppPath(linkUrl)
+				? undefined
+				: 'Use a relative path like /settings. Authenticated links do not allow absolute URLs.'
+		}
+
+		return isRelativeAppPath(linkUrl)
+			? 'This field expects an absolute URL (e.g. https://example.com). For in-app links like /settings, enable “Authenticated link”.'
+			: undefined
+	})()
+
 	return (
 		<div className="space-y-2">
 			<Field>
@@ -143,7 +180,7 @@ export function ImageBlockEditor({ block, onChange }: ImageBlockEditorProps) {
 						: 'Upload is the default. The URL is filled in automatically after upload.'}
 				</Description>
 			</Field>
-			<div className="grid grid-cols-2 gap-2">
+			<div className="space-y-2">
 				<Field>
 					<Label>Alt text (optional)</Label>
 					<Input
@@ -154,12 +191,40 @@ export function ImageBlockEditor({ block, onChange }: ImageBlockEditorProps) {
 				</Field>
 				<Field>
 					<Label>Link-through URL (optional)</Label>
-					<Input
-						value={block.linkUrl ?? ''}
-						onChange={(e) => onChange({ ...block, linkUrl: e.target.value || undefined })}
-						placeholder="https://…"
-						type="url"
-					/>
+					<div className="space-y-2">
+						<Input
+							value={linkUrl}
+							onChange={(e) =>
+								onChange({
+									...block,
+									linkUrl: e.target.value || undefined,
+									auth: (e.target.value || '').trim().length === 0 ? undefined : isAuthLink || undefined,
+								})
+							}
+							placeholder={isAuthLink ? '/settings' : 'https://…'}
+							type={isAuthLink ? 'text' : 'url'}
+						/>
+
+						<CheckboxField>
+							<Checkbox
+								checked={isAuthLink}
+								onChange={(checked: boolean) =>
+									onChange({
+										...block,
+										auth: checked ? true : undefined,
+									})
+								}
+								color="indigo"
+							/>
+							<Label>Authenticated link (in-app)</Label>
+							<Description>
+								When enabled, use a relative path (e.g. <code>/settings</code>) and the recipient will be
+								authenticated at send time.
+							</Description>
+						</CheckboxField>
+
+						{linkUrlError && <ErrorMessage>{linkUrlError}</ErrorMessage>}
+					</div>
 				</Field>
 			</div>
 			{block.src && (
