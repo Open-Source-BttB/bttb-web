@@ -1,0 +1,181 @@
+'use client'
+
+import { EmailReportDashboard } from '@/components/admin/emails/report'
+import { Spinner } from '@/components/ui'
+import type { EmailItem } from '@/lib/api/email-types'
+import { EmailAPI, getEmailApiErrorMessage } from '@/lib/api/email.api'
+import { Combobox, ComboboxDescription, ComboboxLabel, ComboboxOption, Heading, Text } from '@/ui-kit'
+import { ArrowLeftIcon, ChartBarSquareIcon } from '@heroicons/react/24/outline'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
+export function emailReportHref(campaignId: string): string {
+	return `/admin/reports/emails?campaignId=${encodeURIComponent(campaignId)}`
+}
+
+type CampaignOption = Pick<EmailItem, 'id' | 'name' | 'subject' | 'lastSentAt'>
+
+const EMPTY_CAMPAIGN: CampaignOption = { id: '', name: '', subject: '' }
+
+function formatLastSent(at?: string) {
+  if (!at) return null
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(at))
+}
+
+export function EmailReportsPage() {
+  const searchParams = useSearchParams()
+  const initialCampaignId = searchParams.get('campaignId')
+  const appliedInitialCampaign = useRef(false)
+
+  const [campaigns, setCampaigns] = useState<EmailItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const list = await EmailAPI.list()
+      setCampaigns(list)
+    } catch (e) {
+      setError(getEmailApiErrorMessage(e, 'Failed to load campaigns.'))
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  useEffect(() => {
+    if (appliedInitialCampaign.current || loading || !initialCampaignId) return
+    if (campaigns.some((c) => c.id === initialCampaignId)) {
+      setSelectedId(initialCampaignId)
+      appliedInitialCampaign.current = true
+    }
+  }, [initialCampaignId, campaigns, loading])
+
+  const sortedCampaigns = useMemo(() => {
+    return [...campaigns].sort((a, b) => {
+      const aDate = a.lastSentAt ? new Date(a.lastSentAt).getTime() : 0
+      const bDate = b.lastSentAt ? new Date(b.lastSentAt).getTime() : 0
+      return bDate - aDate
+    })
+  }, [campaigns])
+
+  const campaignOptions = useMemo<CampaignOption[]>(
+    () =>
+      sortedCampaigns.map(({ id, name, subject, lastSentAt }) => ({
+        id,
+        name,
+        subject,
+        lastSentAt,
+      })),
+    [sortedCampaigns]
+  )
+
+  const selectedCampaign = campaigns.find((c) => c.id === selectedId) ?? null
+  const selectedOption = campaignOptions.find((c) => c.id === selectedId) ?? EMPTY_CAMPAIGN
+
+  return (
+    <div className="box-border flex h-[calc(100dvh-60px)] min-h-0 flex-col px-10 py-4 lg:px-16">
+      {error && (
+        <div className="mb-4 shrink-0 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400">
+          {error}
+          <button type="button" onClick={() => setError(null)} className="ml-2 font-medium underline">
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Top toolbar */}
+      <div className="mb-4 flex shrink-0 items-start gap-4">
+        <Link
+          href="/admin/reports"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+          aria-label="Back to reports hub"
+          title="Back"
+        >
+          <ArrowLeftIcon className="h-4 w-4" />
+        </Link>
+        <Heading level={2} className="shrink-0 text-lg font-semibold text-slate-900 dark:text-slate-100">
+          Email Reports
+        </Heading>
+
+        <div className="w-full max-w-md">
+          <div className="relative">
+            <Combobox<CampaignOption>
+              aria-label="Select campaign"
+              placeholder={loading ? 'Loading campaigns…' : 'Select a campaign…'}
+              options={campaignOptions}
+              value={selectedOption}
+              disabled={loading}
+              className={loading ? '[&_input]:pl-10 sm:[&_input]:pl-9' : undefined}
+              onChange={(option) => {
+                setSelectedId(option?.id ? option.id : null)
+              }}
+              displayValue={(option) => (option?.id ? option.name : '')}
+              filter={(option, query) => {
+                const q = query.toLowerCase()
+                return option.name.toLowerCase().includes(q) || option.subject.toLowerCase().includes(q)
+              }}
+              emptyMessage={loading ? 'Loading campaigns…' : 'No matching campaign.'}
+            >
+              {(campaign) => (
+                <ComboboxOption key={campaign.id} value={campaign}>
+                  <ComboboxLabel>{campaign.name}</ComboboxLabel>
+                  {formatLastSent(campaign.lastSentAt) && (
+                    <span className="ml-auto shrink-0 text-xs text-zinc-500 group-data-focus/option:text-white dark:text-zinc-400">
+                      {formatLastSent(campaign.lastSentAt)}
+                    </span>
+                  )}
+                  <ComboboxDescription>{campaign.subject || 'No subject'}</ComboboxDescription>
+                </ComboboxOption>
+              )}
+            </Combobox>
+            {loading && (
+              <div
+                className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 sm:left-2.5"
+                aria-hidden
+              >
+                <Spinner className="h-4 w-4 text-indigo-500 dark:text-indigo-500" />
+              </div>
+            )}
+          </div>
+          <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Search by campaign name or subject to view its report.
+          </Text>
+        </div>
+      </div>
+
+      {/* Dashboard area */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-4">
+        {selectedId && selectedCampaign ? (
+          <EmailReportDashboard
+            emailId={selectedId}
+            campaign={{
+              name: selectedCampaign.name,
+              subject: selectedCampaign.subject,
+              lastSentAt: selectedCampaign.lastSentAt,
+            }}
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <div className="text-center">
+              <ChartBarSquareIcon className="mx-auto mb-3 h-12 w-12 text-slate-300 dark:text-slate-600" />
+              <p className="text-sm text-slate-500 dark:text-slate-400">Select a campaign to view its report</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

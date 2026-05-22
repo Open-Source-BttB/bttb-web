@@ -1,3 +1,4 @@
+import { EmailLinkBanner } from '@/components/email-link-banner'
 import { Header } from '@/components/Header'
 import { GoogleAnalytics } from '@/components/analytics'
 import { config } from '@/config/environment'
@@ -39,6 +40,7 @@ export default function RootLayout({
           <Providers>
             {config.analytics && <GoogleAnalytics measurementId={config.analytics.measurementId} />}
             <Header />
+            <EmailLinkBanner />
             {children}
           </Providers>
         </div>

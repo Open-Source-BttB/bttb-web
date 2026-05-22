@@ -17,6 +17,18 @@ export function getLoginErrorMessage(reason?: string | null): string | null {
   return errorMessages[reason] || `Login error: ${reason}`
 }
 
+export function getEmailLinkBannerMessage(
+  emailLink?: string | null,
+): string | null {
+  if (!emailLink) return null
+
+  const messages: Record<string, string> = {
+    unavailable: 'This link is no longer valid.',
+  }
+
+  return messages[emailLink] ?? null
+}
+
 export function getGenericErrorMessage(error: unknown): string {
   if (error instanceof Error) {
     return error.message
