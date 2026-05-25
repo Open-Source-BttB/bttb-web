@@ -62,7 +62,7 @@ interface MetricGroupProps {
 
 function MetricGroup({ title, tooltip, children }: MetricGroupProps) {
 	return (
-		<Card className="flex flex-col p-4">
+		<Card className="flex flex-col p-4 !shadow-none">
 			<div className="mb-3 flex items-center gap-1.5 border-b border-gray-200 pb-2 dark:border-slate-700">
 				<h4 className="text-xs font-semibold tracking-wider text-slate-700 uppercase dark:text-slate-300">
 					{title}
@@ -116,7 +116,7 @@ export function EmailReportKpiCards({ report }: EmailReportKpiCardsProps) {
 	if (!report) return null
 
 	return (
-		<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+		<div className="grid min-w-0 max-w-full grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
 			<MetricGroup title="Delivery" tooltip={TOOLTIPS.delivery}>
 				<MetricRow
 					label="Sent"

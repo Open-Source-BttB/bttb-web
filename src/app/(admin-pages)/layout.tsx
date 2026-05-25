@@ -19,8 +19,8 @@ export default async function Layout({ children }: AdminPagesLayoutProps) {
   }
 
   return (
-    <div className="mx-auto w-full bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
-      <main>{children}</main>
+    <div className="mx-auto w-full overflow-x-hidden bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+      <main className="min-w-0">{children}</main>
     </div>
   )
 }

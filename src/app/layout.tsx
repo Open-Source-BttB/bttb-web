@@ -1,6 +1,6 @@
+import { GoogleAnalytics } from '@/components/analytics'
 import { EmailLinkBanner } from '@/components/email-link-banner'
 import { Header } from '@/components/Header'
-import { GoogleAnalytics } from '@/components/analytics'
 import { config } from '@/config/environment'
 import { site } from '@/config/sites'
 import clsx from 'clsx'

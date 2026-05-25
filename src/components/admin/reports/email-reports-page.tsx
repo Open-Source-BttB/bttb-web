@@ -11,7 +11,7 @@ import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 export function emailReportHref(campaignId: string): string {
-	return `/admin/reports/emails?campaignId=${encodeURIComponent(campaignId)}`
+  return `/admin/reports/emails?campaignId=${encodeURIComponent(campaignId)}`
 }
 
 type CampaignOption = Pick<EmailItem, 'id' | 'name' | 'subject' | 'lastSentAt'>
@@ -86,9 +86,9 @@ export function EmailReportsPage() {
   const selectedOption = campaignOptions.find((c) => c.id === selectedId) ?? EMPTY_CAMPAIGN
 
   return (
-    <div className="box-border flex h-[calc(100dvh-60px)] min-h-0 flex-col px-10 py-4 lg:px-16">
+    <div className="box-border flex min-h-0 flex-1 flex-col overflow-hidden">
       {error && (
-        <div className="mb-4 shrink-0 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400">
+        <div className="mb-3 shrink-0 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400">
           {error}
           <button type="button" onClick={() => setError(null)} className="ml-2 font-medium underline">
             Dismiss
@@ -96,21 +96,23 @@ export function EmailReportsPage() {
         </div>
       )}
 
-      {/* Top toolbar */}
-      <div className="mb-4 flex shrink-0 items-start gap-4">
-        <Link
-          href="/admin/reports"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
-          aria-label="Back to reports hub"
-          title="Back"
-        >
-          <ArrowLeftIcon className="h-4 w-4" />
-        </Link>
-        <Heading level={2} className="shrink-0 text-lg font-semibold text-slate-900 dark:text-slate-100">
-          Email Reports
-        </Heading>
+      {/* Top toolbar — fixed; does not scroll with report content */}
+      <header className="mb-3 shrink-0 space-y-3 px-4 pt-3 sm:px-6 lg:px-16 lg:pt-4">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/reports"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+            aria-label="Back to reports hub"
+            title="Back"
+          >
+            <ArrowLeftIcon className="h-4 w-4" />
+          </Link>
+          <Heading level={2} className="min-w-0 text-lg font-semibold text-slate-900 dark:text-slate-100">
+            Email Reports
+          </Heading>
+        </div>
 
-        <div className="w-full max-w-md">
+        <div className="w-full min-w-0 sm:max-w-md">
           <div className="relative">
             <Combobox<CampaignOption>
               aria-label="Select campaign"
@@ -154,10 +156,10 @@ export function EmailReportsPage() {
             Search by campaign name or subject to view its report.
           </Text>
         </div>
-      </div>
+      </header>
 
-      {/* Dashboard area */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-4">
+      {/* Report content — sole vertical scroll container */}
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pb-6 sm:px-6 lg:px-16">
         {selectedId && selectedCampaign ? (
           <EmailReportDashboard
             emailId={selectedId}
@@ -168,7 +170,7 @@ export function EmailReportsPage() {
             }}
           />
         ) : (
-          <div className="flex h-full items-center justify-center">
+          <div className="flex min-h-[12rem] items-center justify-center py-12">
             <div className="text-center">
               <ChartBarSquareIcon className="mx-auto mb-3 h-12 w-12 text-slate-300 dark:text-slate-600" />
               <p className="text-sm text-slate-500 dark:text-slate-400">Select a campaign to view its report</p>
