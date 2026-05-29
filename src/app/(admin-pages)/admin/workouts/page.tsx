@@ -10,6 +10,12 @@ import { ArrowLeftIcon } from '@heroicons/react/16/solid'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+// NOTE: the upward loadNewer path is effectively inactive in practice because today always
+// lands in page 0 (offset 0 ⇒ canLoadNewer = false) given future placeholders only span a few days.
+// I hardened it the same way, but if we ever expect >14 future-dated placeholders
+// (pushing today out of page 0), prepending would need scroll-anchor compensation —
+// to be discussed and added if needed.
+
 // Initialize Central Time utilities
 const ct = new DateTimeUtils('America/Chicago')
 
@@ -76,6 +82,7 @@ export default function AdminWorkoutsPage() {
   const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null)
   const [lastSelectedDay, setLastSelectedDay] = useState<string | null>(null)
   const [isMdUp, setIsMdUp] = useState(false)
+  const loadingMoreRef = useRef(false)
   const PAGE = 14
 
   const todayYmd = useMemo(() => ct.getToday(), [])
@@ -181,9 +188,6 @@ export default function AdminWorkoutsPage() {
       const maxDay = items.reduce((max, it) => (it.day > max ? it.day : max), yesterday)
       const nextDay = ct.addDays(maxDay, 1)
 
-
-
-
       await WorkoutAPI.assignWorkoutToDate(nextDay, { name: `Workout ${nextDay}` })
       await load()
       // New placeholder appears at the top (index 0) in desc-sorted list
@@ -227,7 +231,6 @@ export default function AdminWorkoutsPage() {
       setLastSelectedIndex(idx)
       lastSelectedIndexRef.current = idx
 
-
       setLastSelectedDay(day)
     }
     setSelectedDay(day)
@@ -241,41 +244,55 @@ export default function AdminWorkoutsPage() {
   }
 
   const loadOlder = useCallback(async () => {
-    if (loadingBottom || !canLoadOlder) return
+    if (loadingMoreRef.current || loadingBottom || !canLoadOlder) return
+    loadingMoreRef.current = true
     setLoadingBottom(true)
     try {
       const offset = startOffset + items.length
       const res = await WorkoutAPI.listWorkoutsPaged({ offset, limit: PAGE, order: 'desc' })
       const more = (res.items || []).map((w) => ({ ...w, day: ct.toYmd(ct.parseDay(w.day)) }))
-      if (more.length > 0) {
-        const merged = [...items, ...more].filter((v, i, arr) => arr.findIndex((x) => x.id === v.id) === i)
+      // Append older items at the end; de-dupe by id so a repeated page can't
+      // duplicate rows. We keep the existing items first so their indices (and
+      // thus the current scroll position) stay stable.
+      const merged = [...items, ...more].filter((v, i, arr) => arr.findIndex((x) => x.id === v.id) === i)
+      const grew = merged.length > items.length
+      if (grew) {
         merged.sort((a, b) => (a.day > b.day ? -1 : a.day < b.day ? 1 : 0))
         setItems(merged)
       }
-      setCanLoadOlder(res.total ? offset + (res.items || []).length < res.total : (res.items || []).length === PAGE)
+      // Stop paging if we hit the known total or the server returned nothing new
+      // (e.g. an empty/duplicate page). This prevents an endless fetch loop.
+      const reachedTotal = res.total ? offset + (res.items || []).length >= res.total : (res.items || []).length < PAGE
+      setCanLoadOlder(grew && !reachedTotal)
     } finally {
       setLoadingBottom(false)
+      loadingMoreRef.current = false
     }
   }, [loadingBottom, canLoadOlder, startOffset, items])
 
   const loadNewer = useCallback(async () => {
-    if (loadingTop || !canLoadNewer) return
+    if (loadingMoreRef.current || loadingTop || !canLoadNewer) return
+    const newOffset = Math.max(startOffset - PAGE, 0)
+    if (newOffset === startOffset) {
+      setCanLoadNewer(false)
+      return
+    }
+    loadingMoreRef.current = true
     setLoadingTop(true)
     try {
-      const newOffset = Math.max(startOffset - PAGE, 0)
-      if (newOffset === startOffset) {
-        setCanLoadNewer(false)
-        return
-      }
       const res = await WorkoutAPI.listWorkoutsPaged({ offset: newOffset, limit: PAGE, order: 'desc' })
       const more = (res.items || []).map((w) => ({ ...w, day: ct.toYmd(ct.parseDay(w.day)) }))
       const merged = [...more, ...items].filter((v, i, arr) => arr.findIndex((x) => x.id === v.id) === i)
-      merged.sort((a, b) => (a.day > b.day ? -1 : a.day < b.day ? 1 : 0))
-      setItems(merged)
+      const grew = merged.length > items.length
+      if (grew) {
+        merged.sort((a, b) => (a.day > b.day ? -1 : a.day < b.day ? 1 : 0))
+        setItems(merged)
+      }
       setStartOffset(newOffset)
-      setCanLoadNewer(newOffset > 0)
+      setCanLoadNewer(newOffset > 0 && grew)
     } finally {
       setLoadingTop(false)
+      loadingMoreRef.current = false
     }
   }, [loadingTop, canLoadNewer, startOffset, items])
 
@@ -483,6 +500,10 @@ function VirtualizedList<T>({
     overscan: 8,
   })
 
+  // Only scroll programmatically when an explicit trigger (scrollNonce) fires.
+  // Crucially, we do NOT depend on items.length here: appending/prepending a
+  // lazy-loaded batch must not re-run this effect, otherwise the list would
+  // jump back to the previously targeted index on every page load.
   useEffect(() => {
     if (typeof scrollToIndex === 'number' && scrollToIndex >= 0 && scrollToIndex < items.length) {
       requestAnimationFrame(() => {
@@ -490,7 +511,7 @@ function VirtualizedList<T>({
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scrollToIndex, items.length, scrollNonce])
+  }, [scrollNonce])
 
   const virtualItems = rowVirtualizer.getVirtualItems()
   const totalSize = rowVirtualizer.getTotalSize()
@@ -542,4 +563,3 @@ function VirtualizedList<T>({
     </div>
   )
 }
-
