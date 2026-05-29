@@ -7,8 +7,8 @@ import { EmailAPI, getEmailApiErrorMessage } from '@/lib/api/email.api'
 import { Combobox, ComboboxDescription, ComboboxLabel, ComboboxOption, Heading, Text } from '@/ui-kit'
 import { ArrowLeftIcon, ChartBarSquareIcon } from '@heroicons/react/24/outline'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 export function emailReportHref(campaignId: string): string {
   return `/admin/reports/emails?campaignId=${encodeURIComponent(campaignId)}`
@@ -29,9 +29,10 @@ function formatLastSent(at?: string) {
 }
 
 export function EmailReportsPage() {
+  const router = useRouter()
+  const pathname = usePathname()
   const searchParams = useSearchParams()
-  const initialCampaignId = searchParams.get('campaignId')
-  const appliedInitialCampaign = useRef(false)
+  const campaignIdFromUrl = searchParams.get('campaignId')
 
   const [campaigns, setCampaigns] = useState<EmailItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -56,12 +57,28 @@ export function EmailReportsPage() {
   }, [load])
 
   useEffect(() => {
-    if (appliedInitialCampaign.current || loading || !initialCampaignId) return
-    if (campaigns.some((c) => c.id === initialCampaignId)) {
-      setSelectedId(initialCampaignId)
-      appliedInitialCampaign.current = true
+    if (loading || !campaignIdFromUrl) return
+    if (campaigns.some((c) => c.id === campaignIdFromUrl)) {
+      setSelectedId(campaignIdFromUrl)
     }
-  }, [initialCampaignId, campaigns, loading])
+  }, [campaignIdFromUrl, campaigns, loading])
+
+  const handleCampaignChange = useCallback(
+    (option: CampaignOption | null) => {
+      const id = option?.id ? option.id : null
+      setSelectedId(id)
+
+      const params = new URLSearchParams(searchParams.toString())
+      if (id) {
+        params.set('campaignId', id)
+      } else {
+        params.delete('campaignId')
+      }
+      const qs = params.toString()
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+    },
+    [pathname, router, searchParams]
+  )
 
   const sortedCampaigns = useMemo(() => {
     return [...campaigns].sort((a, b) => {
@@ -121,9 +138,7 @@ export function EmailReportsPage() {
               value={selectedOption}
               disabled={loading}
               className={loading ? '[&_input]:pl-10 sm:[&_input]:pl-9' : undefined}
-              onChange={(option) => {
-                setSelectedId(option?.id ? option.id : null)
-              }}
+              onChange={handleCampaignChange}
               displayValue={(option) => (option?.id ? option.name : '')}
               filter={(option, query) => {
                 const q = query.toLowerCase()
