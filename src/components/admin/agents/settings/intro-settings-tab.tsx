@@ -400,8 +400,7 @@ export function IntroSettingsTab({
                 role="status"
                 className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-100"
               >
-                <span className="font-medium">Warning:</span> Preview actions are disabled
-                outside an attached chat.
+                <span className="font-medium">Warning:</span> Preview actions are disabled outside an attached chat.
               </div>
             )}
             <div className="container mx-auto max-w-4xl px-0">
@@ -410,8 +409,7 @@ export function IntroSettingsTab({
                 {introOptionsForPreview.length > 0 ? (
                   <ul className="ml-2 flex max-w-full list-none flex-col gap-2 md:max-w-[80%]" role="list">
                     {introOptionsForPreview.map((option, optionIndex) => {
-                      const introDisabled =
-                        !option.prompt?.trim() || isPreviewReadOnly || !canSendPreview
+                      const introDisabled = !option.prompt?.trim() || isPreviewReadOnly || !canSendPreview
                       return (
                         <li key={`${option.text}-${option.label}-${optionIndex}`} className="list-none">
                           <button
@@ -435,8 +433,8 @@ export function IntroSettingsTab({
                   </ul>
                 ) : (
                   <div className="rounded-lg border border-gray-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                    <span className="font-medium">Info:</span> No options with prompts yet.
-                    Switch to Edit to add prompts, or save options with non-empty prompt fields.
+                    <span className="font-medium">Info:</span> No options with prompts yet. Switch to Edit to add
+                    prompts, or save options with non-empty prompt fields.
                   </div>
                 )}
               </div>

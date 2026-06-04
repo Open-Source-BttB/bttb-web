@@ -3,8 +3,9 @@
 import { AgentAudioProfileTab } from '@/components/admin/agent-audio'
 import { Agent } from '@/components/chat/types'
 import { Listbox, ListboxLabel, ListboxOption } from '@/components/ui/catalyst/listbox'
-import { useAuth } from '@/hooks'
+import { useAuth, useIsDemoAgent } from '@/hooks'
 import type { AgentRightPanelId } from '@/lib/agent-right-panel'
+import { AGENT_SETTINGS_TAB_OPTIONS } from '@/lib/agent-settings-tabs'
 import { Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import { ComponentType, useEffect, useMemo, useState } from 'react'
@@ -12,8 +13,9 @@ import AgentPersonalityPanel from './agent-personality-panel'
 import { AiModelSettingsTab } from './settings/ai-model-settings-tab'
 import { GeneralSettingsTab } from './settings/general-settings-tab'
 import { IntroSettingsTab } from './settings/intro-settings-tab'
+import { GuestSessionSettingsTab } from './settings/guest-session-settings-tab'
 import { SurveyMonkeySettingsTab } from './settings/survey-monkey-settings-tab'
-import { AGENT_SETTINGS_TAB_OPTIONS } from '@/lib/agent-settings-tabs'
+import { GUEST_SESSION_SETTINGS_TAB_ID } from '@/lib/agent-settings-tabs'
 
 type SectionOption = {
   id: AgentRightPanelId
@@ -52,6 +54,7 @@ export default function AgentRightPanels({
   introPreviewChatAttached = false,
 }: AgentRightPanelsProps) {
   const { isOwnerOrHasMinRole } = useAuth()
+  const { isDemoAgent: isDemoAssistant } = useIsDemoAgent(agent)
   const [activeSection, setActiveSection] = useState<AgentRightPanelId>(initialSection)
   const [isBelowLg, setIsBelowLg] = useState(false)
 
@@ -83,12 +86,24 @@ export default function AgentRightPanels({
   const canEditIntro = isOwnerOrHasMinRole(agent.creator_id, 'super-admin')
 
   const visibleSectionOptions = useMemo((): SectionOption[] => {
-    return AGENT_SETTINGS_TAB_OPTIONS.map((tab) => ({
+    return AGENT_SETTINGS_TAB_OPTIONS.filter(
+      (tab) => tab.id !== GUEST_SESSION_SETTINGS_TAB_ID || isDemoAssistant,
+    ).map((tab) => ({
       id: tab.id as AgentRightPanelId,
       label: tab.label,
       icon: tab.icon,
     }))
-  }, [])
+  }, [isDemoAssistant])
+
+  useEffect(() => {
+    if (
+      !isDemoAssistant &&
+      activeSection === GUEST_SESSION_SETTINGS_TAB_ID &&
+      visibleSectionOptions.length > 0
+    ) {
+      setActiveSection(visibleSectionOptions[0].id)
+    }
+  }, [isDemoAssistant, activeSection, visibleSectionOptions])
 
   const activeOption = visibleSectionOptions.find((section) => section.id === activeSection) || visibleSectionOptions[0]
 
@@ -131,6 +146,10 @@ export default function AgentRightPanels({
 
     if (activeSection === 'voice-vibe') {
       return <AgentAudioProfileTab agent={agent} canEdit={canEditAgent} />
+    }
+
+    if (activeSection === 'guest-session') {
+      return <GuestSessionSettingsTab readOnly={!canEditIntro} />
     }
 
     return <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} readOnly={!canEditAgent} />

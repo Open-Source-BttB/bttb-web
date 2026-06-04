@@ -1,6 +1,7 @@
 export { useToast } from '@/components/toast'
 export { useAgentRightPanelOpen } from './use-agent-right-panel-open'
 export { useAuth } from './use-auth'
+export { useIsDemoAgent } from './use-is-demo-agent'
 export { useSpeechToTextWS } from './use-speech-to-text-ws'
 export type { STTConnectionStatus, UseSpeechToTextWSOptions, UseSpeechToTextWSReturn } from './use-speech-to-text-ws'
 export { useTranscriptManager } from './use-transcript-manager'

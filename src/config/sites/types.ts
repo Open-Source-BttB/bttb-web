@@ -95,6 +95,11 @@ export interface PublicAgentConfig {
   /** localStorage key prefix for guest trial UI preferences (unique per site/platform) */
   trialPreferencesStoragePrefix: string
   /**
+   * Agent alias for the demo assistant. When set, agent settings show Guest session
+   * without waiting for `GET /public/agent`.
+   */
+  demoAgentAlias?: string
+  /**
    * @deprecated Trial agent comes from `GET /public/agent` on the API.
    */
   agentId?: string

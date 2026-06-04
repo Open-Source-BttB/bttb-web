@@ -3,6 +3,7 @@ import {
 	ChatBubbleBottomCenterTextIcon,
 	Cog6ToothIcon,
 	CpuChipIcon,
+	GlobeAltIcon,
 	SparklesIcon,
 	SpeakerWaveIcon,
 } from '@heroicons/react/16/solid'
@@ -15,6 +16,7 @@ export const AGENT_SETTINGS_TAB_IDS = [
 	'ai-model',
 	'voice-vibe',
 	'survey-monkey',
+	'guest-session',
 ] as const
 
 export type AgentSettingsTabId = (typeof AGENT_SETTINGS_TAB_IDS)[number]
@@ -42,7 +44,11 @@ export const AGENT_SETTINGS_TAB_OPTIONS: AgentSettingsTabOption[] = [
 	{ id: 'ai-model', label: 'AI Model', icon: CpuChipIcon },
 	{ id: 'voice-vibe', label: 'Voice & vibe', icon: SpeakerWaveIcon },
 	{ id: 'survey-monkey', label: 'Survey Monkey', icon: ChartBarIcon },
+	{ id: 'guest-session', label: 'Guest session', icon: GlobeAltIcon },
 ]
+
+/** Demo-assistant-only tab; filter with `useIsDemoAgent` before showing. */
+export const GUEST_SESSION_SETTINGS_TAB_ID = 'guest-session' as const
 
 export function isAgentSettingsTabId(value: unknown): value is AgentSettingsTabId {
 	return (

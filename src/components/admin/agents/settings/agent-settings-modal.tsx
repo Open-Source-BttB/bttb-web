@@ -3,7 +3,7 @@
 import { AgentAudioProfileTab } from '@/components/admin/agent-audio'
 import AgentPersonalityPanel from '@/components/admin/agents/agent-personality-panel'
 import { Agent } from '@/components/chat/types'
-import { useAuth } from '@/hooks'
+import { useAuth, useIsDemoAgent } from '@/hooks'
 import { Dialog, DialogTitle } from '@/ui-kit'
 import { XMarkIcon } from '@heroicons/react/16/solid'
 import clsx from 'clsx'
@@ -12,7 +12,12 @@ import { AiModelSettingsTab } from './ai-model-settings-tab'
 import { GeneralSettingsTab } from './general-settings-tab'
 import { IntroSettingsTab } from './intro-settings-tab'
 import { SurveyMonkeySettingsTab } from './survey-monkey-settings-tab'
-import { AGENT_SETTINGS_TAB_OPTIONS, AgentSettingsTabId } from '@/lib/agent-settings-tabs'
+import {
+	AGENT_SETTINGS_TAB_OPTIONS,
+	AgentSettingsTabId,
+	GUEST_SESSION_SETTINGS_TAB_ID,
+} from '@/lib/agent-settings-tabs'
+import { GuestSessionSettingsTab } from './guest-session-settings-tab'
 
 interface Props {
   agent?: Agent
@@ -23,6 +28,7 @@ interface Props {
 export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
   const isNew = !agent?.id
   const { isOwnerOrHasMinRole } = useAuth()
+  const { isDemoAgent: isDemoAssistant } = useIsDemoAgent(agent)
   const [activeTab, setActiveTab] = useState<AgentSettingsTabId>(() => (isNew ? 'general' : 'intro'))
 
   const canEditAgent = !isNew && isOwnerOrHasMinRole(agent?.creator_id, 'admin')
@@ -33,11 +39,18 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
 
   const visibleTabs = AGENT_SETTINGS_TAB_OPTIONS.filter((tab) => {
     if (isNew) return tab.id === 'general'
+    if (tab.id === GUEST_SESSION_SETTINGS_TAB_ID) return isDemoAssistant
     if (tab.id === 'ai-model') return showAiModelTab
     if (tab.id === 'voice-vibe') return showVoiceVibeTab
     if (tab.id === 'survey-monkey') return showSurveyMonkeyTab
     return true
   })
+
+  useEffect(() => {
+    if (!isDemoAssistant && activeTab === GUEST_SESSION_SETTINGS_TAB_ID) {
+      setActiveTab('intro')
+    }
+  }, [isDemoAssistant, activeTab])
 
   const nextTabAfterGeneral = !isNew ? 'intro' : null
   const wasNewRef = useRef(isNew)
@@ -142,6 +155,9 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
                   </p>
                 </div>
               ))}
+            {activeTab === 'guest-session' && isDemoAssistant && (
+              <GuestSessionSettingsTab readOnly={!canEditIntro} />
+            )}
           </div>
         </div>
       </div>
