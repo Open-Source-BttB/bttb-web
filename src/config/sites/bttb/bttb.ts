@@ -69,6 +69,16 @@ export const bttb: SiteConfig = {
     surveyMonkeySource: 'survey_monkey',
   },
   stockAgentsVisibleToNormalUsers: true,
+  publicAgent: {
+    enabled: true,
+    trialPreferencesStoragePrefix: 'bttb_public_trial_pref_',
+    cta: {
+      headline: 'Try our AI spiritual coach — no sign-up needed',
+      description:
+        'Experience a guided spiritual conversation right now. Ask questions, explore Scripture, and see how daily workouts can strengthen your faith.',
+      buttonLabel: 'Start a free conversation',
+    },
+  },
   headerMenu: {
     items: [
       {

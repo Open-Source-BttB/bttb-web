@@ -49,6 +49,15 @@ export const rallysite: SiteConfig = {
   redirectPathAfterCompleteProfile: '/agents',
   verifyNoNameRedirect: '/complete-profile',
   stockAgentsVisibleToNormalUsers: true,
+  publicAgent: {
+    enabled: true,
+    trialPreferencesStoragePrefix: 'rs_public_trial_pref_',
+    cta: {
+      headline: 'Try our AI agent — no sign-up needed',
+      description: 'Start a conversation with one of our AI agents and see how it can help you. No account required.',
+      buttonLabel: 'Start a free conversation',
+    },
+  },
   headerMenu: {
     items: [
       {

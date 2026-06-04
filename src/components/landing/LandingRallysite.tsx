@@ -2,6 +2,7 @@
 
 import { EnvironmentIndicator } from '@/components/EnvironmentIndicator'
 import Footer from '@/components/Footer'
+import { TryAgentCta } from '@/components/landing/try-agent-cta'
 import { site } from '@/config/sites'
 import { useAuth } from '@/hooks'
 import { AuthAPI, MagicLinkResponse } from '@/lib/api/auth.api'
@@ -81,7 +82,7 @@ function CtaHero() {
       <div className="flex justify-center">
         <Link
           href="/agents"
-          className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-5 py-3 text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+          className="inline-flex items-center gap-2 rounded-md bg-[var(--color-brand)] px-5 py-3 text-[var(--color-brand-foreground)] transition-colors hover:bg-[var(--color-brand-600)] dark:hover:bg-[var(--color-brand-400)]"
         >
           {auth?.authenticatedCtaTitle ?? 'Go to agents'}
           <ArrowRight className="h-5 w-5" />
@@ -107,7 +108,7 @@ function CtaHero() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email"
-          className="w-full rounded-md border border-gray-200 bg-white px-4 py-3 text-slate-900 shadow-sm transition outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
+          className="w-full rounded-md border border-gray-200 bg-white px-4 py-3 text-slate-900 shadow-sm transition outline-none focus:border-[var(--color-brand-400)] focus:ring-2 focus:ring-[var(--color-brand-200)] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-[var(--color-brand-400)] dark:focus:ring-[var(--color-brand-500)]/30"
           disabled={isLoading}
         />
         {error ? <p className="mt-2 text-sm text-rose-500 dark:text-rose-400">{error}</p> : null}
@@ -115,7 +116,7 @@ function CtaHero() {
       <button
         type="submit"
         disabled={isLoading || !email.trim()}
-        className="inline-flex items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-3 text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+        className="inline-flex items-center justify-center gap-2 rounded-md bg-[var(--color-brand)] px-5 py-3 text-[var(--color-brand-foreground)] transition-colors hover:bg-[var(--color-brand-600)] disabled:cursor-not-allowed disabled:opacity-70 dark:hover:bg-[var(--color-brand-400)]"
       >
         {isLoading ? 'Sending...' : (auth?.nonAuthenticatedCtaTitle ?? 'Send magic link')}
         <ArrowRight className="h-5 w-5" />
@@ -159,6 +160,7 @@ export function LandingRallysite() {
             <div className="mt-8 flex justify-center">
               <CtaHero />
             </div>
+            <TryAgentCta />
           </div>
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3">
             {quickBenefits.map((b) => (
@@ -201,7 +203,7 @@ export function LandingRallysite() {
               </p>
               <Link
                 href="/agents"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-3 text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-[var(--color-brand)] px-5 py-3 text-[var(--color-brand-foreground)] transition-colors hover:bg-[var(--color-brand-600)] dark:hover:bg-[var(--color-brand-400)]"
               >
                 Continue to agents
                 <ArrowRight className="h-5 w-5" />
@@ -211,7 +213,7 @@ export function LandingRallysite() {
             <>
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="rounded-2xl border border-gray-200 bg-white p-8 dark:border-slate-700 dark:bg-slate-900">
-                  <div className="mb-4 flex items-center gap-3 text-indigo-600 dark:text-indigo-400">
+                  <div className="mb-4 flex items-center gap-3 text-[var(--color-brand)] dark:text-[var(--color-brand-400)]">
                     <Sparkles className="h-6 w-6" />
                     <span className="text-sm font-semibold tracking-wide uppercase">Quick Start</span>
                   </div>
@@ -221,7 +223,7 @@ export function LandingRallysite() {
                   </p>
                 </div>
                 <div className="rounded-2xl border border-gray-200 bg-white p-8 dark:border-slate-700 dark:bg-slate-900">
-                  <div className="mb-4 flex items-center gap-3 text-indigo-600 dark:text-indigo-400">
+                  <div className="mb-4 flex items-center gap-3 text-[var(--color-brand)] dark:text-[var(--color-brand-400)]">
                     <Clock className="h-6 w-6" />
                     <span className="text-sm font-semibold tracking-wide uppercase">Returning User</span>
                   </div>
@@ -247,9 +249,9 @@ export function LandingRallysite() {
             {features.map((f) => (
               <div
                 key={f.title}
-                className="rounded-2xl border border-gray-200 p-6 transition-colors hover:border-indigo-300 dark:border-slate-700 dark:hover:border-indigo-500/50"
+                className="rounded-2xl border border-gray-200 p-6 transition-colors hover:border-[var(--color-brand-300)] dark:border-slate-700 dark:hover:border-[var(--color-brand-500)]/50"
               >
-                <f.icon className="mb-4 h-10 w-10 text-indigo-600 dark:text-indigo-400" />
+                <f.icon className="mb-4 h-10 w-10 text-[var(--color-brand)] dark:text-[var(--color-brand-400)]" />
                 <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-100">{f.title}</h3>
                 <p className="text-sm text-slate-700 dark:text-slate-300">{f.description}</p>
               </div>
@@ -259,7 +261,7 @@ export function LandingRallysite() {
             <p className="mb-6 text-center text-slate-700 dark:text-slate-300">
               Coming Soon: Detailed documentation, use cases, and advanced features
             </p>
-            <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-gray-200 px-4 py-3 font-semibold text-indigo-600 transition-colors hover:bg-gray-300 dark:bg-slate-800 dark:text-indigo-400 dark:hover:bg-slate-700">
+            <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-gray-200 px-4 py-3 font-semibold text-[var(--color-brand)] transition-colors hover:bg-gray-300 dark:bg-slate-800 dark:text-[var(--color-brand-400)] dark:hover:bg-slate-700">
               <Sparkles className="h-5 w-5" />
               Stay Updated
               <ArrowRight className="h-5 w-5" />

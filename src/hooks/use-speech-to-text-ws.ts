@@ -98,11 +98,6 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
     const mimeType = getBestMimeType()
     console.log('[useSpeechToTextWS] Using MIME type:', mimeType || 'browser default')
 
-
-
-
-
-
     // Create a new MediaRecorder with the same stream
     const mediaRecorder = new MediaRecorder(mediaStreamRef.current, mimeType ? { mimeType } : undefined)
     mediaRecorderRef.current = mediaRecorder
@@ -188,10 +183,6 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
           console.log('[useSpeechToTextWS] Using MIME type:', mimeType || 'browser default')
 
           const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
-
-
-
-
 
           mediaRecorderRef.current = mediaRecorder
 
@@ -328,4 +319,3 @@ export function useSpeechToTextWS(options: UseSpeechToTextWSOptions = {}): UseSp
     isReconnecting: status === 'reconnecting' || status === 'restarting',
   }
 }
-

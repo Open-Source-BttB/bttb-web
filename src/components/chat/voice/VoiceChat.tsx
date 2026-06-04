@@ -1,5 +1,6 @@
 'use client'
 
+import type { PublicTrialLimitError } from '@/lib/api/public.api'
 import { useEffect } from 'react'
 import { ConversationMode } from '../types'
 import Controls from './Controls'
@@ -16,6 +17,8 @@ interface VoiceChatProps {
   onSessionActive?: () => void
   onSessionEnded?: (manuallyStopped?: boolean) => void
   autoStartSession?: boolean
+  isPublicChat?: boolean
+  onTrialLimitReached?: (error: PublicTrialLimitError) => void
 }
 
 const START_CONVERSATION_MODE: ConversationMode = ConversationMode.Conversation
@@ -31,10 +34,14 @@ export default function VoiceChat({
   onSessionActive,
   onSessionEnded,
   autoStartSession = false,
+  isPublicChat,
+  onTrialLimitReached,
 }: VoiceChatProps) {
   const rt = useRealtime({
     conversationId,
     autoStartSession,
+    isPublicChat,
+    onTrialLimitReached,
     onInputTranscription,
     onInputTranscriptionDone,
     onOutputTranscription,

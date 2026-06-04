@@ -85,6 +85,26 @@ export interface HeaderMenuConfig {
   items: HeaderMenuItem[]
 }
 
+/**
+ * Configuration for the public (anonymous) agent experience.
+ * When enabled, a CTA appears on the landing page and the `/try` route
+ * lets unauthenticated visitors chat with a designated public agent.
+ */
+export interface PublicAgentConfig {
+  enabled: boolean
+  /** localStorage key prefix for guest trial UI preferences (unique per site/platform) */
+  trialPreferencesStoragePrefix: string
+  /**
+   * @deprecated Trial agent comes from `GET /public/agent` on the API.
+   */
+  agentId?: string
+  cta: {
+    headline: string
+    description: string
+    buttonLabel: string
+  }
+}
+
 export interface SiteConfig {
   siteId: SiteId
   name: string
@@ -136,4 +156,6 @@ export interface SiteConfig {
   stockAgentsVisibleToNormalUsers?: boolean
   /** Hamburger menu items; order and visibility differ per site */
   headerMenu: HeaderMenuConfig
+  /** Public agent available to anonymous visitors via /try */
+  publicAgent?: PublicAgentConfig
 }

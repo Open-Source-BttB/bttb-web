@@ -1,7 +1,9 @@
 'use client'
 
 import { AuthAPI } from '@/api/auth.api'
+import { isPublicRoute } from '@/lib/public-routes'
 import { hasMinRole, isOwner, UserRole as UserRoleType } from '@/lib/utils/access-control'
+import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import AuthContextProvider, { AuthContextType } from './AuthContext'
 import { SessionRestore } from './SessionRestore'
@@ -14,6 +16,8 @@ export default function ClientAuthStateProvider({
   children: React.ReactNode
   authState: AuthState
 }) {
+  const pathname = usePathname()
+  const isPublic = isPublicRoute(pathname)
 
   const [unauthorized, setUnauthorized] = useState(authStateFromServer.unauthorized)
   const [user, setUser] = useState(authStateFromServer.user)
@@ -57,7 +61,7 @@ export default function ClientAuthStateProvider({
   // Render SessionRestore only if we have a doSetUser function and are unauthorized
   return (
     <>
-      {unauthorized && <SessionRestore doSetUser={doSetUser} />}
+      {unauthorized && !isPublic && <SessionRestore doSetUser={doSetUser} />}
       <AuthContextProvider value={contextValue}>{children}</AuthContextProvider>
     </>
   )

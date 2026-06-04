@@ -1,12 +1,11 @@
 'use client'
 
 import { AuthAPI } from '@/api/auth.api'
+import { isPublicRoute } from '@/lib/public-routes'
 import { Loader2 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { User } from './types'
-
-const PUBLIC_ROUTES = ['/', '/verify', '/confirmation']
 
 // Track active restore attempts
 let activeRestoreCount = 0
@@ -14,9 +13,15 @@ let activeRestoreCount = 0
 export function SessionRestore({ doSetUser }: { doSetUser?: (user: User | null) => void }) {
   const router = useRouter()
   const pathname = usePathname()
-  const [isRefreshing, setIsRefreshing] = useState(true)
+  const isPublic = isPublicRoute(pathname)
+  const [isRefreshing, setIsRefreshing] = useState(!isPublic)
 
   useEffect(() => {
+    if (isPublic) {
+      setIsRefreshing(false)
+      return
+    }
+
     const attemptRestore = async () => {
       // If another instance is already restoring, wait briefly and check user
       if (activeRestoreCount > 0) {
@@ -43,12 +48,14 @@ export function SessionRestore({ doSetUser }: { doSetUser?: (user: User | null) 
           return
         }
 
-        if (!PUBLIC_ROUTES.includes(pathname)) {
+        if (!isPublicRoute(pathname)) {
           router.push('/login')
         }
       } catch (error) {
         console.error('Session restore error:', error)
-        router.push('/login')
+        if (!isPublicRoute(pathname)) {
+          router.push('/login')
+        }
       } finally {
         activeRestoreCount--
         setIsRefreshing(false)
@@ -61,7 +68,9 @@ export function SessionRestore({ doSetUser }: { doSetUser?: (user: User | null) 
     return () => {
       if (activeRestoreCount > 0) activeRestoreCount--
     }
-  }, [router, pathname, doSetUser])
+  }, [router, pathname, doSetUser, isPublic])
+
+  if (isPublic) return null
 
   // Show the skeleton while refreshing
   if (isRefreshing) {

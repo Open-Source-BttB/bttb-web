@@ -4,6 +4,7 @@ import PushToTalkMode from './modes/PushToTalkMode'
 import TextMode from './modes/TextMode'
 import XMode from './modes/XMode'
 import UnifiedSingleMode from './modes/unified-single-mode'
+import type { PublicTrialLimitError } from '@/lib/api/public.api'
 import XAiMode from './modes/xai-mode'
 import { ChatMode } from './types'
 
@@ -11,6 +12,9 @@ interface Props {
   mode: ChatMode
   conversationId: string
   agentId: string
+  isPublicChat?: boolean
+  onTrialLimitReached?: (error: PublicTrialLimitError) => void
+  publicTrialLimitMessage?: string | null
   onSendText: (text: string) => void
   appendToUserMessages: (text: string) => void
   saveVoiceChatMessage: (text: string, role: 'user' | 'assistant') => void
@@ -20,6 +24,9 @@ export default function ModeUI({
   mode,
   conversationId,
   agentId,
+  isPublicChat,
+  onTrialLimitReached,
+  publicTrialLimitMessage,
   onSendText,
   appendToUserMessages,
   saveVoiceChatMessage,
@@ -94,6 +101,9 @@ export default function ModeUI({
         <XAiMode
           conversationId={conversationId}
           agentId={agentId}
+          isPublicChat={isPublicChat}
+          onTrialLimitReached={onTrialLimitReached}
+          publicTrialLimitMessage={publicTrialLimitMessage}
           onSendText={onSendText}
           appendToUserMessages={appendToUserMessages}
           saveVoiceChatMessage={saveVoiceChatMessage}

@@ -17,6 +17,7 @@ import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
 import { type VideoPlayerEvent } from '../VideoPlayer'
 import { InlineYoutubePlayer } from './inline-youtube-player'
+import TrialLimitMessage from './trial-limit-message'
 
 interface MessageProps {
   message: MessageItem
@@ -28,6 +29,7 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
   const { isAssistantLoading, conversationId } = useConversationStore()
 
   const textContent = content[0]?.text || ''
+  const isTrialLimitMessage = Boolean((message as { publicTrialLimit?: boolean }).publicTrialLimit)
 
   // Split text into segments (text and YouTube IDs) for inline rendering
   const textSegments = useMemo(() => {
@@ -83,6 +85,10 @@ const Message: React.FC<MessageProps> = ({ message, onRetry }) => {
     },
     [conversationId]
   )
+
+  if (isTrialLimitMessage) {
+    return <TrialLimitMessage text={textContent} />
+  }
 
   return (
     <div className="flex flex-col overflow-x-auto">

@@ -1,5 +1,4 @@
 export * from './AuthContext'
-export * from './AuthProvider'
 export * from './ClientAuthStateProvider'
 export * from './ProtectedRouteNotice'
 export * from './SessionRestore'

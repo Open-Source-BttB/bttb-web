@@ -4,6 +4,11 @@ import { AxiosError } from 'axios'
 import { cache } from 'react'
 import { api } from './api'
 
+function isExpectedAnonymousStatus(error: unknown): boolean {
+	const status = (error as AxiosError)?.response?.status
+	return status === 401 || status === 403
+}
+
 export interface MagicLinkResponse {
   success: boolean
   message: string
@@ -53,7 +58,9 @@ export const AuthAPI = {
         role,
       }
     } catch (error) {
-      console.error('NO USER. Error fetching user:', error)
+      if (!isExpectedAnonymousStatus(error)) {
+        console.error('NO USER. Error fetching user:', error)
+      }
       return null
     }
   },
@@ -111,7 +118,9 @@ export const AuthAPI = {
         .post('/auth/refresh')
         .then(() => true)
         .catch((error) => {
-          console.error('Error refreshing token:', error)
+          if (!isExpectedAnonymousStatus(error)) {
+            console.error('Error refreshing token:', error)
+          }
           return false
         })
         .finally(() => {

@@ -5,6 +5,7 @@ import { BASE_URL } from './consts'
 
 import { ConversationMode } from '@/components/chat/types'
 import { ChatAPI } from '@/lib/api/chat.api'
+import { PublicAPI, PublicTrialLimitError } from '@/lib/api/public.api'
 import { YoutubeAPI } from '@/lib/api/youtube.api'
 import { RealtimeTranscriptService } from '@/lib/realtime-transcript'
 import useConversationStore from '@/stores/useConversationStore'
@@ -22,6 +23,8 @@ export interface UseRealtimeArgs {
   onSessionActive?: () => void
   onSessionEnded?: (manuallyStopped?: boolean) => void
   persistMessage?: (role: 'user' | 'assistant', text: string, meta?: { spoken: boolean }) => Promise<void>
+  isPublicChat?: boolean
+  onTrialLimitReached?: (error: PublicTrialLimitError) => void
 }
 
 type ToolCallOutput = {
@@ -40,6 +43,8 @@ export function useRealtime({
   onSessionActive,
   onSessionEnded,
   persistMessage,
+  isPublicChat,
+  onTrialLimitReached,
 }: UseRealtimeArgs) {
   const [conversationMode, setConversationMode] = useState<ConversationMode>(START_CONVERSATION_MODE)
   const [allowAutoStart, setAllowAutoStart] = useState(true)
@@ -64,6 +69,7 @@ export function useRealtime({
   const assistantTextRef = useRef<string>('')
   const userTextRef = useRef<string>('')
   const isStartingRef = useRef<boolean>(false)
+  const stopSessionRef = useRef<(manuallyStopped?: boolean) => void>(() => {})
 
   const getMobileAudioConstraints = useCallback(() => {
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
@@ -314,10 +320,14 @@ export function useRealtime({
       setIsSessionStarted(true)
       onSessionStarting?.()
 
-      const sessionResponse = await ChatAPI.startRealtimeSession({
+      const sessionParams = {
         conversation_id: conversationId,
         instructions: 'Stay silent until I speak. User language: en-US.',
-      })
+      }
+
+      const sessionResponse = isPublicChat
+        ? await PublicAPI.startRealtimeSession(sessionParams)
+        : await ChatAPI.startRealtimeSession(sessionParams)
 
       const sessionToken = sessionResponse.value
 
@@ -347,6 +357,11 @@ export function useRealtime({
       peerConnection.current = pc
     } catch (error) {
       console.error('Error starting session:', error)
+      setIsSessionStarted(false)
+      if (error instanceof PublicTrialLimitError) {
+        onTrialLimitReached?.(error)
+      }
+      onSessionEnded?.(false)
     } finally {
       isStartingRef.current = false
     }
@@ -388,6 +403,7 @@ export function useRealtime({
       console.warn('Error stopping session:', e)
     }
   }
+  stopSessionRef.current = stopSession
 
   const handleConnectClick = useCallback(() => {
     if (isSessionActive) {
@@ -415,6 +431,36 @@ export function useRealtime({
     })
   }
   const transcript = transcriptServiceRef.current
+
+  const saveVoiceChatMessage = useCallback(
+    async (data: {
+      role: 'user' | 'assistant'
+      content: string
+      metadata?: Record<string, unknown>
+    }) => {
+      const payload = {
+        role: data.role,
+        content: data.content,
+        metadata: data.metadata,
+      }
+      try {
+        if (isPublicChat) {
+          await PublicAPI.saveMessage(conversationId, payload)
+        } else {
+          await ChatAPI.saveMessage(conversationId, payload)
+        }
+      } catch (error) {
+        if (error instanceof PublicTrialLimitError) {
+          stopSessionRef.current(false)
+          onTrialLimitReached?.(error)
+          return
+        }
+        throw error
+      }
+    },
+    [conversationId, isPublicChat, onTrialLimitReached],
+  )
+
   const onDataChannelMessage = useCallback(
     async (e: MessageEvent) => {
       const event = JSON.parse(e.data)
@@ -471,7 +517,7 @@ export function useRealtime({
               handleToolCall(output)
             }
           })
-          await ChatAPI.saveMessage(conversationId, {
+          await saveVoiceChatMessage({
             role: 'assistant',
             content,
             metadata: {
@@ -497,7 +543,7 @@ export function useRealtime({
         case 'conversation.item.input_audio_transcription.completed': {
           if (event.item_id) transcript.onUserTranscriptionCompleted(event.item_id, event.transcript)
 
-          await ChatAPI.saveMessage(conversationId, {
+          await saveVoiceChatMessage({
             role: 'user',
             content: event.transcript,
             metadata: {
@@ -543,7 +589,16 @@ export function useRealtime({
         }
       }
     },
-    [generateResponse, handleUserInteraction, sessionUpdate, startRecording, stopRecording]
+    [
+      conversationId,
+      generateResponse,
+      handleToolCall,
+      handleUserInteraction,
+      saveVoiceChatMessage,
+      sessionUpdate,
+      startRecording,
+      stopRecording,
+    ],
   )
 
   const onDataChannelOpen = useCallback(async () => {

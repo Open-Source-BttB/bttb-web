@@ -13,6 +13,7 @@ import ModeUI from './mode-ui'
 import ModeSelectorModal from './modes/ModeSelectorModal'
 import Reasoning from './reasoning'
 import ToolCall from './tool-call'
+import type { PublicTrialLimitError } from '@/lib/api/public.api'
 import { Agent, AGENT_INTRO_DEFAULT, ChatMode, ConversationMode } from './types'
 import VirtualizedChatList from './virtualized-chat-list'
 import { YoutubePlayerProvider } from './youtube-player-context'
@@ -25,6 +26,9 @@ interface ChatProps {
   onSendMessage: (message: string) => void
   onRetryMessage: (messageItem: MessageItem) => void
   onApprovalResponse: (approve: boolean, id: string) => void
+  isPublicChat?: boolean
+  onTrialLimitReached?: (error: PublicTrialLimitError) => void
+  publicTrialLimitMessage?: string | null
 }
 
 const DEFAULT_MODE = ChatMode.XAiMode
@@ -38,6 +42,9 @@ const ChatContent: React.FC<ChatProps> = ({
   onSendMessage,
   onRetryMessage,
   onApprovalResponse,
+  isPublicChat,
+  onTrialLimitReached,
+  publicTrialLimitMessage,
 }) => {
   const { user } = useAuth()
   const chatContainerRef = useRef<HTMLDivElement>(null)
@@ -64,7 +71,7 @@ const ChatContent: React.FC<ChatProps> = ({
   //   }
   //   return pref ?? null
   // })
-  const [selectedMode, setSelectedMode] = useState<ChatMode | null>(ChatMode.XAiMode)
+  const [selectedMode, setSelectedMode] = useState<ChatMode | null>(DEFAULT_MODE)
   const [isModeModalOpen, setIsModeModalOpen] = useState(false)
 
   const scrollToBottom = () => {
@@ -115,7 +122,7 @@ const ChatContent: React.FC<ChatProps> = ({
     } else {
       setChatMessages(itemFromProps)
     }
-  }, [conversationId, itemFromProps, agent.intro, setChatMessages, setConversationId])
+  }, [conversationId, itemFromProps.length, agent.intro, setChatMessages, setConversationId])
 
   const introOptions = useMemo(() => {
     return (agent.intro_options ?? []).filter((option) => option?.prompt?.trim())
@@ -275,6 +282,9 @@ const ChatContent: React.FC<ChatProps> = ({
               mode={selectedMode || DEFAULT_MODE}
               conversationId={conversationId}
               agentId={agentId}
+              isPublicChat={isPublicChat}
+              onTrialLimitReached={onTrialLimitReached}
+              publicTrialLimitMessage={publicTrialLimitMessage}
               onSendText={onSendMessage}
               appendToUserMessages={() => {}}
               saveVoiceChatMessage={() => {}}

@@ -1,5 +1,6 @@
 'use client'
 
+import type { PublicTrialLimitError } from '@/lib/api/public.api'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import AudioVisualizerIcon from './AudioVisualizerIcon'
 import VoiceChat from './VoiceChat'
@@ -19,6 +20,8 @@ interface VoiceSessionProps {
   appendToUserMessages?: (text: string) => void
   saveVoiceChatMessage?: (text: string, role: 'user' | 'assistant') => void
   onSessionState?: (state: VoiceSessionState) => void
+  isPublicChat?: boolean
+  onTrialLimitReached?: (error: PublicTrialLimitError) => void
 }
 export default function VoiceSession({
   verbose = true,
@@ -28,6 +31,8 @@ export default function VoiceSession({
   appendToUserMessages,
   saveVoiceChatMessage,
   onSessionState,
+  isPublicChat,
+  onTrialLimitReached,
 }: VoiceSessionProps) {
   const [activateConversation, setActivateConversation] = useState(autoStartSession)
   const [voiceChatState, setVoiceChatState] = useState<VoiceSessionState>(VoiceSessionState.Idle)
@@ -92,6 +97,8 @@ export default function VoiceSession({
         <VoiceChat
           verbose={verbose}
           conversationId={conversationId}
+          isPublicChat={isPublicChat}
+          onTrialLimitReached={onTrialLimitReached}
           onInputTranscription={onInputTranscription}
           onInputTranscriptionDone={onInputTranscriptionDone}
           onOutputTranscription={onOutputTranscription}

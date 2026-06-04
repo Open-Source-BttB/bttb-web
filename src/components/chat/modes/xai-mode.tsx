@@ -1,13 +1,18 @@
 'use client'
 
 import AudioVisualizerIcon from '@/components/chat/voice/AudioVisualizerIcon'
-import { InfoModal } from '@/components/ui'
 import SpeechToTextV2, { SpeechToTextV2Handle } from '@/components/chat/voice/SpeechToTextV2'
 import SpokenResponsePlayer, { SpokenResponsePlayerHandle } from '@/components/chat/voice/SpokenResponsePlayer'
 import VoiceSession, { VoiceSessionState } from '@/components/chat/voice/VoiceSession'
+import { InfoModal } from '@/components/ui'
 import { useAuth } from '@/hooks'
 import { STTConnectionStatus } from '@/hooks/use-speech-to-text-ws'
+import { PublicTrialLimitError } from '@/lib/api/public.api'
 import { UserAPI } from '@/lib/api/user.api'
+import {
+	getPublicTrialBooleanPreference,
+	setPublicTrialBooleanPreference,
+} from '@/lib/user/public-trial-preferences'
 import { getBooleanPreference } from '@/lib/user/preferences'
 import useConversationStore from '@/stores/useConversationStore'
 import { MicrophoneIcon, PaperAirplaneIcon } from '@heroicons/react/24/solid'
@@ -17,6 +22,9 @@ import { BaseModeProps } from '../types'
 type XAiModeProps = BaseModeProps & {
   startInConversationMode?: boolean
   startReadToMeEnabled?: boolean
+  isPublicChat?: boolean
+  onTrialLimitReached?: (error: PublicTrialLimitError) => void
+  publicTrialLimitMessage?: string | null
 }
 
 interface MicVisualState {
@@ -51,6 +59,9 @@ export default function XAiMode({
   onOpenChangeMode,
   startInConversationMode,
   startReadToMeEnabled,
+  isPublicChat,
+  onTrialLimitReached,
+  publicTrialLimitMessage,
 }: XAiModeProps) {
   const { user } = useAuth()
   const [value, setValue] = useState('')
@@ -121,11 +132,38 @@ export default function XAiMode({
   }, [value])
 
   useEffect(() => {
+    if (isPublicChat) {
+      setHideMobileMicHint(
+        getPublicTrialBooleanPreference(preferenceKeys.mobileMicHintDismissed, false),
+      )
+      setHideListenHint(
+        getPublicTrialBooleanPreference(preferenceKeys.listenHintDismissed, false),
+      )
+      setHideConversationHint(
+        getPublicTrialBooleanPreference(preferenceKeys.conversationHintDismissed, false),
+      )
+      return
+    }
     const prefsSource = user ?? undefined
     setHideMobileMicHint(Boolean(getBooleanPreference(prefsSource, preferenceKeys.mobileMicHintDismissed, false)))
     setHideListenHint(Boolean(getBooleanPreference(prefsSource, preferenceKeys.listenHintDismissed, false)))
     setHideConversationHint(Boolean(getBooleanPreference(prefsSource, preferenceKeys.conversationHintDismissed, false)))
-  }, [user])
+  }, [user, isPublicChat])
+
+  const persistHintDismissed = useCallback(
+    async (key: string) => {
+      if (isPublicChat) {
+        setPublicTrialBooleanPreference(key, true)
+        return
+      }
+      try {
+        await UserAPI.upsertUserPreference(key, true)
+      } catch (error) {
+        console.error('Failed to save hint preference:', error)
+      }
+    },
+    [isPublicChat],
+  )
 
   const canSend = useMemo(() => {
     return value.trim().length > 0 && !conversationActive
@@ -173,6 +211,28 @@ export default function XAiMode({
     [canSend, isComposing, handleSubmit]
   )
 
+  const notifyPublicTrialLimit = useCallback(() => {
+    if (!publicTrialLimitMessage) return false
+    onTrialLimitReached?.(
+      new PublicTrialLimitError({
+        message: publicTrialLimitMessage,
+        limit: 'exchanges',
+      }),
+    )
+    return true
+  }, [publicTrialLimitMessage, onTrialLimitReached])
+
+  const handleRealtimeTrialLimit = useCallback(
+    (error: PublicTrialLimitError) => {
+      setReadToMeEnabled(false)
+      sttRef.current?.stopRecording()
+      setVoiceSessionActive(false)
+      setConversationState(VoiceSessionState.Idle)
+      onTrialLimitReached?.(error)
+    },
+    [onTrialLimitReached]
+  )
+
   const handleToggleConversation = useCallback(() => {
     console.log('handleToggleConversation', conversationState)
 
@@ -186,13 +246,21 @@ export default function XAiMode({
       setVoiceSessionActive(false)
       setConversationState(VoiceSessionState.Idle)
     } else {
+      if (isPublicChat && publicTrialLimitMessage) {
+        notifyPublicTrialLimit()
+        return
+      }
       setMicError(null)
       setVoiceSessionActive(true)
     }
-  }, [conversationState])
+  }, [conversationState, isPublicChat, publicTrialLimitMessage, notifyPublicTrialLimit])
 
   const handleConversationClick = useCallback(() => {
     if (conversationState === VoiceSessionState.Starting) return
+    if (isPublicChat && publicTrialLimitMessage) {
+      notifyPublicTrialLimit()
+      return
+    }
     if (conversationState === VoiceSessionState.Active) {
       handleToggleConversation()
       return
@@ -209,7 +277,15 @@ export default function XAiMode({
       return
     }
     handleToggleConversation()
-  }, [conversationState, handleToggleConversation, hideConversationHint, showConversationModal])
+  }, [
+    conversationState,
+    handleToggleConversation,
+    hideConversationHint,
+    showConversationModal,
+    isPublicChat,
+    publicTrialLimitMessage,
+    notifyPublicTrialLimit,
+  ])
 
   const handleToggleReadToMe = useCallback(() => {
     if (readToMeDisabled) return
@@ -254,43 +330,31 @@ export default function XAiMode({
   const handleCloseMobileMicModal = useCallback(async () => {
     if (mobileMicOptOut) {
       setHideMobileMicHint(true)
-      try {
-        await UserAPI.upsertUserPreference(preferenceKeys.mobileMicHintDismissed, true)
-      } catch (error) {
-        console.error('Failed to save mobile mic hint preference:', error)
-      }
+      await persistHintDismissed(preferenceKeys.mobileMicHintDismissed)
     }
     setShowMobileMicModal(false)
     setMobileMicOptOut(false)
-  }, [mobileMicOptOut])
+  }, [mobileMicOptOut, persistHintDismissed])
 
   const handleCloseListenModal = useCallback(async () => {
     lastListenHintRef.current = Date.now()
     if (listenOptOut) {
       setHideListenHint(true)
-      try {
-        await UserAPI.upsertUserPreference(preferenceKeys.listenHintDismissed, true)
-      } catch (error) {
-        console.error('Failed to save listen hint preference:', error)
-      }
+      await persistHintDismissed(preferenceKeys.listenHintDismissed)
     }
     setShowListenModal(false)
     setListenOptOut(false)
-  }, [listenOptOut])
+  }, [listenOptOut, persistHintDismissed])
 
   const handleCloseConversationModal = useCallback(async () => {
     lastConversationHintRef.current = Date.now()
     if (conversationOptOut) {
       setHideConversationHint(true)
-      try {
-        await UserAPI.upsertUserPreference(preferenceKeys.conversationHintDismissed, true)
-      } catch (error) {
-        console.error('Failed to save conversation hint preference:', error)
-      }
+      await persistHintDismissed(preferenceKeys.conversationHintDismissed)
     }
     setShowConversationModal(false)
     setConversationOptOut(false)
-  }, [conversationOptOut])
+  }, [conversationOptOut, persistHintDismissed])
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
@@ -387,9 +451,7 @@ export default function XAiMode({
               </div>
             </div>
 
-            {readToMeEnabled && (
-              <SpokenResponsePlayer agentId={agentId} ref={spokenRef} onPlayingChange={() => {}} />
-            )}
+            {readToMeEnabled && <SpokenResponsePlayer agentId={agentId} ref={spokenRef} onPlayingChange={() => {}} />}
 
             {voiceSessionActive && (
               <div className="sr-only">
@@ -399,9 +461,11 @@ export default function XAiMode({
                   autoStartSession
                   conversationId={conversationId}
                   agentId={agentId}
+                  isPublicChat={isPublicChat}
                   appendToUserMessages={appendToUserMessages}
                   saveVoiceChatMessage={saveVoiceChatMessage}
                   onSessionState={setConversationState}
+                  onTrialLimitReached={handleRealtimeTrialLimit}
                 />
               </div>
             )}
@@ -585,4 +649,3 @@ function SendButton({ canSend }: { canSend: boolean }) {
     </button>
   )
 }
-
