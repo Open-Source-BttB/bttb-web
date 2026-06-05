@@ -125,7 +125,7 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
           >
             <XMarkIcon className="h-5 w-5" aria-hidden />
           </button>
-          <div className="min-h-0 flex-1 overflow-y-auto pt-7 pr-3 sm:pr-4">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-7 pr-3 sm:pr-4">
             {activeTab === 'general' && (
               <GeneralSettingsTab agent={agent} isNew={isNew} onClose={onClose} onSaved={onSaved} />
             )}
@@ -149,7 +149,7 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
               (agent?.id ? (
                 <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} readOnly={!canEditAgent} />
               ) : (
-                <div className="flex flex-1 flex-col p-4 sm:p-6">
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
                   <p className="text-sm text-slate-500 dark:text-slate-400">
                     Save the agent first to link a survey.
                   </p>

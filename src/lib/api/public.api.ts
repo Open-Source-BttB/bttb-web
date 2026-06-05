@@ -1,6 +1,7 @@
 import type { Agent, ChatConversation } from '@/components/chat/types'
 import type { ChatInput, Item, MessageItem, ReasoningItem } from '../assistant'
 import { api, type SSEData } from './api'
+import { fetchAgentTtsStreamBlob, type TextToSpeechParams } from './tts.api'
 import type { RealtimeSessionParams } from './chat.api'
 import {
 	PublicTrialLimitError,
@@ -88,6 +89,11 @@ export const PublicAPI = {
 				{},
 				onMessage,
 			),
+		),
+
+	textToSpeech: async (data: TextToSpeechParams): Promise<Blob> =>
+		wrapPublicApiCall(() =>
+			fetchAgentTtsStreamBlob('/public/audio/tts/stream', data),
 		),
 }
 

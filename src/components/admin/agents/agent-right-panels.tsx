@@ -190,7 +190,7 @@ export default function AgentRightPanels({
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="px-4 py-4">
+      <div className="shrink-0 px-4 py-4">
         <div className="mb-2 flex items-center gap-2">
           <div className="w-[11rem] flex-none sm:w-[12rem]">
             <Listbox<SectionOption>
@@ -240,7 +240,7 @@ export default function AgentRightPanels({
             <GuestTrialPanelBanner />
           </div>
         ) : null}
-        <div className="min-h-0 flex-1 overflow-hidden">{renderSection()}</div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{renderSection()}</div>
       </div>
     </div>
   )

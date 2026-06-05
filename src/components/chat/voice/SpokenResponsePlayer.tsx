@@ -8,6 +8,7 @@ interface SpokenResponsePlayerProps {
   agentId: string
   text?: string | null
   enabled?: boolean
+  isPublicChat?: boolean
   bufferTargetSec?: number
   bufferMinSec?: number
   crossfadeMs?: number
@@ -41,6 +42,7 @@ const SpokenResponsePlayerInner = (
     agentId,
     text,
     enabled = true,
+    isPublicChat,
     bufferTargetSec = DEFAULTS.bufferTargetSec,
     bufferMinSec = DEFAULTS.bufferMinSec,
     crossfadeMs = DEFAULTS.crossfadeMs,
@@ -58,7 +60,7 @@ const SpokenResponsePlayerInner = (
     if (!audioRef.current) {
       audioRef.current = new Audio()
     }
-    const key = `${agentId}:${bufferTargetSec}:${bufferMinSec}:${crossfadeMs}`
+    const key = `${agentId}:${bufferTargetSec}:${bufferMinSec}:${crossfadeMs}:${isPublicChat ? 'public' : 'auth'}`
     if (!queueRef.current || queueKeyRef.current !== key) {
       queueRef.current?.destroy()
       queueRef.current = new TTSQueue(audioRef.current, {
@@ -66,11 +68,12 @@ const SpokenResponsePlayerInner = (
         bufferTargetSec,
         bufferMinSec,
         crossfadeMs,
+        isPublicChat,
       })
       queueKeyRef.current = key
     }
     return queueRef.current
-  }, [agentId, bufferTargetSec, bufferMinSec, crossfadeMs])
+  }, [agentId, bufferTargetSec, bufferMinSec, crossfadeMs, isPublicChat])
 
   const addDelta = useCallback(
     (delta: string) => {

@@ -41,7 +41,11 @@ async function processPublicMessage(conversationId: string) {
     setAssistantLoading,
     setAssistantStreaming,
     setReasoningStreaming,
+    spokenPlayerRef,
+    speakBackEnabled,
   } = useConversationStore.getState()
+
+  const player = spokenPlayerRef?.current
 
   setReasoningStreaming(false)
 
@@ -74,6 +78,9 @@ async function processPublicMessage(conversationId: string) {
         if (assistantMessageContent.length > 0) {
           setReasoningStreaming(false)
         }
+        if (speakBackEnabled && player) {
+          player.flush()
+        }
         break
 
       case 'response.output_text.delta': {
@@ -82,6 +89,9 @@ async function processPublicMessage(conversationId: string) {
         assistantMessageContent += partial
         captureTimeToFirstByte()
         setAssistantStreaming(true)
+        if (speakBackEnabled && player) {
+          player.addDelta(partial)
+        }
 
         const lastItem = chatMessages[chatMessages.length - 1]
         if (isLastAssistantMessage(lastItem)) {
@@ -155,6 +165,7 @@ async function processPublicMessage(conversationId: string) {
         setAssistantLoading(false)
         setAssistantStreaming(false)
         setReasoningStreaming(false)
+        if (player) player.reset()
         break
       }
     }

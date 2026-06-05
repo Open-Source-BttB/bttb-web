@@ -1,9 +1,9 @@
 import { ChatMessage, RealtimeSessionResponse } from '@/components/chat/types'
 // import { createDummyChatMessage, createDummySpeechToTextResponse, createDummySystemPrompt } from '@/data/chat'
 import { type VideoProgressEvent } from '@/lib/utils/video-progress-utils'
-import { stripYouTubeIdsForSpeech } from '@/lib/utils/youtube-utils'
 import { ChatInput, Item, MessageItem, ReasoningItem } from '../assistant'
 import { api, SSEData } from './api'
+import { fetchAgentTtsStreamBlob, type TextToSpeechParams } from './tts.api'
 
 interface SendMessageRequest {
   message: string
@@ -319,22 +319,9 @@ export const ChatAPI = {
     }
   },
 
-  textToSpeech: async (data: { agent_id: string; text: string }): Promise<Blob> => {
+  textToSpeech: async (data: TextToSpeechParams): Promise<Blob> => {
     try {
-      const sanitizedText = stripYouTubeIdsForSpeech(data.text)
-      const payload = {
-        agent_id: data.agent_id,
-        text: sanitizedText,
-      }
-      const accept = 'audio/wav'
-      const arrayBuffer = await api.post<ArrayBuffer>('/audio/tts/stream', payload, {
-        responseType: 'arraybuffer',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: accept,
-        },
-      })
-      return new Blob([arrayBuffer], { type: accept })
+      return await fetchAgentTtsStreamBlob('/audio/tts/stream', data)
     } catch (error) {
       console.error('Error converting text to speech:', error)
       throw error

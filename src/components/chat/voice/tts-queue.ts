@@ -1,10 +1,12 @@
 import { ChatAPI } from '@/api/chat.api'
+import { PublicAPI } from '@/lib/api/public.api'
 
 export interface TTSQueueConfig {
   agentId: string
   bufferTargetSec: number
   bufferMinSec: number
   crossfadeMs: number
+  isPublicChat?: boolean
 }
 
 interface AudioChunk {
@@ -107,7 +109,8 @@ export class TTSQueue {
     const chunk: AudioChunk = { id, text: nextText, status: 'pending' }
     this.queue.push(chunk)
     try {
-      const blob = (await ChatAPI.textToSpeech({ agent_id: this.cfg.agentId, text: nextText })) as Blob
+      const fetchTTS = this.cfg.isPublicChat ? PublicAPI.textToSpeech : ChatAPI.textToSpeech
+      const blob = (await fetchTTS({ agent_id: this.cfg.agentId, text: nextText })) as Blob
       if (this.destroyed) return
       const url = URL.createObjectURL(blob)
       // naive duration estimate: 180 wpm -> 3 wps
