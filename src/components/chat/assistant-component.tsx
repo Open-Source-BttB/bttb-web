@@ -2,8 +2,7 @@
 import { Agent } from '@/components/chat/types'
 import { Item, MessageItem, processMessages } from '@/lib/assistant'
 import useConversationStore from '@/stores/useConversationStore'
-import useIntroPreviewStore from '@/stores/useIntroPreviewStore'
-import React, { useCallback, useEffect } from 'react'
+import React, { useCallback } from 'react'
 import Chat from './chat'
 
 interface AssistantProps {
@@ -40,16 +39,6 @@ export default function Assistant({ conversationId, agentId, chatItems, agent }:
     },
     [addChatMessage, setAssistantLoading, setChatInput]
   )
-
-  useEffect(() => {
-    const send = (text: string) => {
-      void handleSendMessage(text)
-    }
-    useIntroPreviewStore.getState().setSendFromIntroPreview(send)
-    return () => {
-      useIntroPreviewStore.getState().setSendFromIntroPreview(null)
-    }
-  }, [handleSendMessage])
 
   const handleRetryMessage = async (messageItem: MessageItem) => {
     try {

@@ -4,6 +4,7 @@ import { PanelSectionLoading } from '@/components/admin/agents/settings/panel-se
 import { Card } from '@/components/ui'
 import { Switch } from '@/components/ui/catalyst/switch'
 import { AIModelsAPI } from '@/lib/api/ai-models.api'
+import { PublicAgentSettingsAPI } from '@/lib/api/public-agent-settings.api'
 import { Button, Heading, Text } from '@/ui-kit'
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/16/solid'
 import clsx from 'clsx'
@@ -19,6 +20,8 @@ interface ModelSettingsProps {
   showActions?: boolean
   showParams?: boolean
   readOnly?: boolean
+  /** Use guest `/public/*` read endpoints (no login). */
+  usePublicApi?: boolean
 }
 
 interface ParamState {
@@ -39,6 +42,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
     showActions = true,
     showParams: showParamsInitial = true,
     readOnly = false,
+    usePublicApi = false,
   }: ModelSettingsProps,
   ref
 ) {
@@ -72,12 +76,16 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
         setLoading(true)
         setError(null)
 
-        const [aiModelCfg, modelList, providerList, platformDefaultModelConfig] = await Promise.all([
-          agentId ? AIModelsAPI.getModelConfig(agentId) : Promise.resolve(aiModelConfigInitial),
-          AIModelsAPI.getModels(),
-          AIModelsAPI.getProviders(),
-          AIModelsAPI.getPlatformDefaultModelConfig(),
-        ])
+        const modelsApi = usePublicApi ? PublicAgentSettingsAPI : AIModelsAPI
+        const [aiModelCfg, modelList, providerList, platformDefaultModelConfig] =
+          await Promise.all([
+            agentId
+              ? modelsApi.getModelConfig(agentId)
+              : Promise.resolve(aiModelConfigInitial),
+            modelsApi.getModels(),
+            modelsApi.getProviders(),
+            modelsApi.getPlatformDefaultModelConfig(),
+          ])
         platformDefaultModelConfigRef.current = platformDefaultModelConfig
         setModels((modelList || []).filter((m) => m.is_active && m.is_enabled))
         setProviders(providerList)
@@ -94,7 +102,7 @@ const ModelSettings = forwardRef<ModelSettingsHandle, ModelSettingsProps>(functi
         setLoading(false)
       }
     })()
-  }, [])
+  }, [agentId, usePublicApi])
 
   useEffect(() => {
     if (!aiModelConfig) return

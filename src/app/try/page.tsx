@@ -1,23 +1,33 @@
 'use client'
 
 import TrialLimitMessage from '@/components/chat/trial-limit-message'
-import PublicChatShell from '@/components/public-chat/public-chat-shell'
+import PublicChatWithPanels from '@/components/public-chat/public-chat-with-panels'
 import type { Agent } from '@/components/chat/types'
 import { site } from '@/config/sites'
+import { useAuth } from '@/hooks'
 import { PublicAPI, PublicTrialLimitError } from '@/lib/api/public.api'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 export default function TryPage() {
 	const cfg = site.publicAgent
+	const { isAuthenticated } = useAuth()
+	const router = useRouter()
 	const [agent, setAgent] = useState<Agent | null>(null)
 	const [error, setError] = useState<string | null>(null)
 	const [trialLimitMessage, setTrialLimitMessage] = useState<string | null>(null)
 	const [loading, setLoading] = useState(true)
 
 	useEffect(() => {
-		if (!cfg?.enabled) {
+		if (isAuthenticated) {
+			router.replace('/agents')
+		}
+	}, [isAuthenticated, router])
+
+	useEffect(() => {
+		if (!cfg?.enabled || isAuthenticated) {
 			setLoading(false)
 			return
 		}
@@ -43,7 +53,11 @@ export default function TryPage() {
 		return () => {
 			cancelled = true
 		}
-	}, [cfg?.enabled])
+	}, [cfg?.enabled, isAuthenticated])
+
+	if (isAuthenticated) {
+		return null
+	}
 
 	if (!cfg?.enabled) {
 		return (
@@ -107,20 +121,7 @@ export default function TryPage() {
 
 	return (
 		<div className="flex h-[calc(100vh-60px)] flex-col overflow-hidden bg-white dark:bg-slate-900">
-			<div className="shrink-0 border-b border-gray-200 bg-slate-50 px-4 py-2 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
-				You&apos;re chatting as a guest.{' '}
-				<Link
-					href="/"
-					className="font-medium text-[var(--color-brand)] underline underline-offset-2 hover:text-[var(--color-brand-600)] dark:hover:text-[var(--color-brand-300)]"
-				>
-					Sign up for free
-				</Link>{' '}
-				to unlock the full experience.
-			</div>
-
-			<div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-				<PublicChatShell agent={agent} />
-			</div>
+			<PublicChatWithPanels agent={agent} />
 		</div>
 	)
 }

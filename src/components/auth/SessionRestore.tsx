@@ -58,7 +58,10 @@ export function SessionRestore({ doSetUser }: { doSetUser?: (user: User | null) 
         }
       } finally {
         activeRestoreCount--
-        setIsRefreshing(false)
+        // Keep the overlay on protected routes until navigation completes.
+        if (isPublic) {
+          setIsRefreshing(false)
+        }
       }
     }
 

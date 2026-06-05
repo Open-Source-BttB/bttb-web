@@ -1,4 +1,5 @@
 import AgentCategoryCard from '@/components/admin/agents/agent-category-card'
+import { AuthPageLoadingShell } from '@/components/auth/auth-page-loading-shell'
 import { AuthAPI } from '@/lib/api/auth.api'
 import { canAccessStockAgents, normalizeRole } from '@/lib/utils/access-control'
 
@@ -8,6 +9,11 @@ export const metadata = {
 
 export default async function AgentsLobbyPage() {
   const auth = await AuthAPI.getAuthState()
+
+  if (!auth.isAuthenticated) {
+    return <AuthPageLoadingShell />
+  }
+
   const showStockCategory = canAccessStockAgents(normalizeRole(auth.user?.role))
 
   return (

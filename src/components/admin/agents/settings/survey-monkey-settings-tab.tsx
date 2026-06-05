@@ -7,9 +7,15 @@ interface Props {
   agentId: string
   onClose: () => void
   readOnly?: boolean
+  usePublicApi?: boolean
 }
 
-export function SurveyMonkeySettingsTab({ agentId, onClose, readOnly = false }: Props) {
+export function SurveyMonkeySettingsTab({
+  agentId,
+  onClose,
+  readOnly = false,
+  usePublicApi = false,
+}: Props) {
   const {
     content,
     hasChanges,
@@ -18,7 +24,7 @@ export function SurveyMonkeySettingsTab({ agentId, onClose, readOnly = false }: 
     hasAssociation,
     handleSave,
     handleRemove,
-  } = useAgentSurveyForm(agentId, { readOnly })
+  } = useAgentSurveyForm(agentId, { readOnly, usePublicApi })
 
   const footer = readOnly ? null : (
     <div className="flex flex-wrap items-center justify-end gap-2">

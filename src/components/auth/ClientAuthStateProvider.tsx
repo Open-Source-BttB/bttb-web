@@ -6,6 +6,7 @@ import { hasMinRole, isOwner, UserRole as UserRoleType } from '@/lib/utils/acces
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import AuthContextProvider, { AuthContextType } from './AuthContext'
+import { ProtectedRouteContent } from './protected-route-content'
 import { SessionRestore } from './SessionRestore'
 import { AuthState, User } from './types'
 
@@ -62,7 +63,9 @@ export default function ClientAuthStateProvider({
   return (
     <>
       {unauthorized && !isPublic && <SessionRestore doSetUser={doSetUser} />}
-      <AuthContextProvider value={contextValue}>{children}</AuthContextProvider>
+      <AuthContextProvider value={contextValue}>
+        <ProtectedRouteContent>{children}</ProtectedRouteContent>
+      </AuthContextProvider>
     </>
   )
 }

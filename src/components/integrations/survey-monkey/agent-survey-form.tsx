@@ -7,6 +7,7 @@ import {
   type SurveyMonkeySurveyListItem,
   type SurveyMonkeyVerifySurvey,
 } from '@/lib/api/integration.api'
+import { PublicAgentSettingsAPI } from '@/lib/api/public-agent-settings.api'
 import { PanelSectionLoading } from '@/components/admin/agents/settings/panel-section-loading'
 import { Combobox, ComboboxOption, Field, Input, Label, Text, Textarea } from '@/ui-kit'
 import { ArrowPathIcon, CheckCircleIcon, ExclamationTriangleIcon } from '@heroicons/react/24/solid'
@@ -53,7 +54,10 @@ function toSurveyOptions(
 
 export function useAgentSurveyForm(
   agentId: string,
-  { readOnly = false }: { readOnly?: boolean } = {}
+  {
+    readOnly = false,
+    usePublicApi = false,
+  }: { readOnly?: boolean; usePublicApi?: boolean } = {},
 ): UseAgentSurveyFormResult {
   const [accessToken, setAccessToken] = useState('')
   const [verifyStatus, setVerifyStatus] = useState<VerifyStatus>('idle')
@@ -103,7 +107,9 @@ export function useAgentSurveyForm(
     setLoading(true)
     setError(null)
     try {
-      const agentSurveyRes = await IntegrationAPI.getSurveyMonkeyAgentSurvey(agentId).catch(() => null)
+      const agentSurveyRes = usePublicApi
+        ? await PublicAgentSettingsAPI.getSurveyMonkeyAgentSurvey(agentId)
+        : await IntegrationAPI.getSurveyMonkeyAgentSurvey(agentId).catch(() => null)
       let agentSurvey: SurveyMonkeyAgentSurvey | null = null
       if (agentSurveyRes && typeof agentSurveyRes === 'object') {
         agentSurvey = agentSurveyRes
@@ -151,7 +157,7 @@ export function useAgentSurveyForm(
     } finally {
       setLoading(false)
     }
-  }, [agentId])
+  }, [agentId, usePublicApi])
 
   const loadEffectRunRef = useRef(0)
   const prevAgentIdRef = useRef(agentId)

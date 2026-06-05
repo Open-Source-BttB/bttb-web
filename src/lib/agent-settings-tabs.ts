@@ -50,6 +50,16 @@ export const AGENT_SETTINGS_TAB_OPTIONS: AgentSettingsTabOption[] = [
 /** Demo-assistant-only tab; filter with `useIsDemoAgent` before showing. */
 export const GUEST_SESSION_SETTINGS_TAB_ID = 'guest-session' as const
 
+/** Tabs shown in public guest chat right panel (read-only). */
+export const PUBLIC_GUEST_SETTINGS_TAB_IDS = [
+	'intro',
+	'personality',
+	'general',
+	'ai-model',
+	'voice-vibe',
+	'survey-monkey',
+] as const satisfies readonly AgentSettingsTabId[]
+
 export function isAgentSettingsTabId(value: unknown): value is AgentSettingsTabId {
 	return (
 		typeof value === 'string' &&

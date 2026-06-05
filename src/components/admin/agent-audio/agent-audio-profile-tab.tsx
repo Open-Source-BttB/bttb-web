@@ -12,6 +12,7 @@ import {
   DEFAULT_VOICE_PROVIDER,
   fetchVoiceSampleBlob,
 } from '@/lib/api/agent-audio.api'
+import { PublicAgentSettingsAPI } from '@/lib/api/public-agent-settings.api'
 import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from '@/ui-kit'
 import { ChevronDownIcon } from '@heroicons/react/16/solid'
 import { ArrowPathIcon } from '@heroicons/react/24/outline'
@@ -21,9 +22,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 interface Props {
   agent: Agent
   canEdit?: boolean
+  usePublicApi?: boolean
 }
 
-export function AgentAudioProfileTab({ agent, canEdit = true }: Props) {
+export function AgentAudioProfileTab({
+  agent,
+  canEdit = true,
+  usePublicApi = false,
+}: Props) {
   const { hasMinRole } = useAuth()
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -54,7 +60,9 @@ export function AgentAudioProfileTab({ agent, canEdit = true }: Props) {
     setLoading(true)
     setLoadError(null)
     try {
-      const audio = await AgentAudioAPI.getAudioProfile(agent.id)
+      const audio = usePublicApi
+        ? await PublicAgentSettingsAPI.getAudioProfile(agent.id)
+        : await AgentAudioAPI.getAudioProfile(agent.id)
       setProfileWrap(audio)
 
       const code =
@@ -69,8 +77,12 @@ export function AgentAudioProfileTab({ agent, canEdit = true }: Props) {
       setSavedVibeText(storedVibe)
 
       const [voicesRes, vibesRes] = await Promise.allSettled([
-        AgentAudioAPI.listVoices({ provider_name: DEFAULT_VOICE_PROVIDER }),
-        AgentAudioAPI.listVibes(),
+        usePublicApi
+          ? PublicAgentSettingsAPI.listVoices()
+          : AgentAudioAPI.listVoices({ provider_name: DEFAULT_VOICE_PROVIDER }),
+        usePublicApi
+          ? PublicAgentSettingsAPI.listVibes()
+          : AgentAudioAPI.listVibes(),
       ])
 
       if (voicesRes.status === 'fulfilled') {
@@ -90,7 +102,7 @@ export function AgentAudioProfileTab({ agent, canEdit = true }: Props) {
     } finally {
       setLoading(false)
     }
-  }, [agent.id])
+  }, [agent.id, usePublicApi])
 
   useEffect(() => {
     void reload()

@@ -9,9 +9,15 @@ interface Props {
   agent: Agent
   onClose: () => void
   canEdit?: boolean
+  usePublicApi?: boolean
 }
 
-export function AiModelSettingsTab({ agent, onClose, canEdit = true }: Props) {
+export function AiModelSettingsTab({
+  agent,
+  onClose,
+  canEdit = true,
+  usePublicApi = false,
+}: Props) {
   const settingsRef = useRef<ModelSettingsHandle>(null)
   const [hasChanges, setHasChanges] = useState(false)
   const [justSaved, setJustSaved] = useState(false)
@@ -61,6 +67,7 @@ export function AiModelSettingsTab({ agent, onClose, canEdit = true }: Props) {
           aiModelConfig={agent.ai_model_config}
           showActions={false}
           readOnly={!canEdit}
+          usePublicApi={usePublicApi}
         />
       </div>
     </SettingsSectionLayout>

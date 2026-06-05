@@ -5,6 +5,7 @@ import { UserAPI } from '@/lib/api/user.api'
 import { Item, MessageItem } from '@/lib/assistant'
 import { getPreference } from '@/lib/user/preferences'
 import useConversationStore from '@/stores/useConversationStore'
+import useIntroPreviewStore from '@/stores/useIntroPreviewStore'
 import { MicIcon } from 'lucide-react'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PulsingDots } from '../ui'
@@ -87,6 +88,16 @@ const ChatContent: React.FC<ChatProps> = ({
     },
     [user]
   )
+
+  useEffect(() => {
+    const send = (text: string) => {
+      onSendMessage(text)
+    }
+    useIntroPreviewStore.getState().setSendFromIntroPreview(send)
+    return () => {
+      useIntroPreviewStore.getState().setSendFromIntroPreview(null)
+    }
+  }, [onSendMessage])
 
   const scrollRef = useRef<boolean>(false)
   useEffect(() => {

@@ -6,6 +6,7 @@ import { Listbox, ListboxLabel, ListboxOption } from '@/components/ui/catalyst/l
 import { useAuth, useIsDemoAgent } from '@/hooks'
 import type { AgentRightPanelId } from '@/lib/agent-right-panel'
 import { AGENT_SETTINGS_TAB_OPTIONS } from '@/lib/agent-settings-tabs'
+import GuestTrialPanelBanner from '@/components/public-chat/guest-trial-panel-banner'
 import { Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import { ComponentType, useEffect, useMemo, useState } from 'react'
@@ -15,7 +16,10 @@ import { GeneralSettingsTab } from './settings/general-settings-tab'
 import { IntroSettingsTab } from './settings/intro-settings-tab'
 import { GuestSessionSettingsTab } from './settings/guest-session-settings-tab'
 import { SurveyMonkeySettingsTab } from './settings/survey-monkey-settings-tab'
-import { GUEST_SESSION_SETTINGS_TAB_ID } from '@/lib/agent-settings-tabs'
+import {
+  GUEST_SESSION_SETTINGS_TAB_ID,
+  PUBLIC_GUEST_SETTINGS_TAB_IDS,
+} from '@/lib/agent-settings-tabs'
 
 type SectionOption = {
   id: AgentRightPanelId
@@ -42,6 +46,10 @@ interface AgentRightPanelsProps {
    * (`/c/[conversationId]`). False on agent hub (`/agents/[id]`) and modals.
    */
   introPreviewChatAttached?: boolean
+  /**
+   * Public guest trial chat: all tabs read-only, `/public/*` APIs, no guest-session tab.
+   */
+  guestView?: boolean
 }
 
 export default function AgentRightPanels({
@@ -52,9 +60,11 @@ export default function AgentRightPanels({
   onSectionChange,
   showNewThreadButton = false,
   introPreviewChatAttached = false,
+  guestView = false,
 }: AgentRightPanelsProps) {
   const { isOwnerOrHasMinRole } = useAuth()
   const { isDemoAgent: isDemoAssistant } = useIsDemoAgent(agent)
+  const usePublicApi = guestView
   const [activeSection, setActiveSection] = useState<AgentRightPanelId>(initialSection)
   const [isBelowLg, setIsBelowLg] = useState(false)
 
@@ -82,18 +92,21 @@ export default function AgentRightPanels({
     return () => mq.removeListener(handleChange)
   }, [])
 
-  const canEditAgent = isOwnerOrHasMinRole(agent.creator_id, 'admin')
-  const canEditIntro = isOwnerOrHasMinRole(agent.creator_id, 'super-admin')
+  const canEditAgent = guestView ? false : isOwnerOrHasMinRole(agent.creator_id, 'admin')
+  const canEditIntro = guestView ? false : isOwnerOrHasMinRole(agent.creator_id, 'super-admin')
 
   const visibleSectionOptions = useMemo((): SectionOption[] => {
-    return AGENT_SETTINGS_TAB_OPTIONS.filter(
-      (tab) => tab.id !== GUEST_SESSION_SETTINGS_TAB_ID || isDemoAssistant,
-    ).map((tab) => ({
+    return AGENT_SETTINGS_TAB_OPTIONS.filter((tab) => {
+      if (guestView) {
+        return (PUBLIC_GUEST_SETTINGS_TAB_IDS as readonly string[]).includes(tab.id)
+      }
+      return tab.id !== GUEST_SESSION_SETTINGS_TAB_ID || isDemoAssistant
+    }).map((tab) => ({
       id: tab.id as AgentRightPanelId,
       label: tab.label,
       icon: tab.icon,
     }))
-  }, [isDemoAssistant])
+  }, [guestView, isDemoAssistant])
 
   useEffect(() => {
     if (
@@ -141,18 +154,38 @@ export default function AgentRightPanels({
     }
 
     if (activeSection === 'ai-model') {
-      return <AiModelSettingsTab agent={agent} onClose={onClose} canEdit={canEditAgent} />
+      return (
+        <AiModelSettingsTab
+          agent={agent}
+          onClose={onClose}
+          canEdit={canEditAgent}
+          usePublicApi={usePublicApi}
+        />
+      )
     }
 
     if (activeSection === 'voice-vibe') {
-      return <AgentAudioProfileTab agent={agent} canEdit={canEditAgent} />
+      return (
+        <AgentAudioProfileTab
+          agent={agent}
+          canEdit={canEditAgent}
+          usePublicApi={usePublicApi}
+        />
+      )
     }
 
     if (activeSection === 'guest-session') {
       return <GuestSessionSettingsTab readOnly={!canEditIntro} />
     }
 
-    return <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} readOnly={!canEditAgent} />
+    return (
+      <SurveyMonkeySettingsTab
+        agentId={agent.id}
+        onClose={onClose}
+        readOnly={!canEditAgent}
+        usePublicApi={usePublicApi}
+      />
+    )
   }
 
   return (
@@ -180,7 +213,7 @@ export default function AgentRightPanels({
               ))}
             </Listbox>
           </div>
-          {showNewThreadButton && (
+          {showNewThreadButton && !guestView && (
             <Link
               href="#"
               className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -201,7 +234,14 @@ export default function AgentRightPanels({
         </div>
         <div className="relative mb-3 h-[1px] overflow-hidden bg-gray-200 dark:bg-gray-700" />
       </div>
-      <div className="-mt-6 flex min-h-0 flex-1 flex-col overflow-hidden">{renderSection()}</div>
+      <div className="-mt-6 flex min-h-0 flex-1 flex-col overflow-hidden">
+        {guestView ? (
+          <div className="shrink-0 px-4 pb-3">
+            <GuestTrialPanelBanner />
+          </div>
+        ) : null}
+        <div className="min-h-0 flex-1 overflow-hidden">{renderSection()}</div>
+      </div>
     </div>
   )
 }

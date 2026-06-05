@@ -5,6 +5,11 @@ import { ChatInput, MessageItem } from '../assistant'
 
 const isServer = typeof window === 'undefined'
 
+export function isPublicApiUrl(url: string | undefined): boolean {
+	if (!url) return false
+	return url.includes('/public/')
+}
+
 // Extend the axios request config to include our custom properties
 interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean
@@ -16,6 +21,37 @@ export interface SSEData {
   event?: string
   data: any
 }
+
+type FetchResponseError = Error & {
+  status: number
+  payload: Record<string, unknown>
+}
+
+async function throwIfFetchNotOk(
+  res: Response,
+  fallbackMessage = 'Request failed',
+): Promise<void> {
+  if (res.ok) return
+
+  const text = await res.text()
+  let payload: Record<string, unknown> = {}
+  try {
+    payload = JSON.parse(text) as Record<string, unknown>
+  } catch {
+    if (text) payload = { message: text }
+  }
+
+  const message =
+    (typeof payload.message === 'string' ? payload.message : null) ||
+    (typeof payload.error === 'string' ? payload.error : null) ||
+    `${fallbackMessage}: ${res.status}`
+
+  const err = new Error(message) as FetchResponseError
+  err.status = res.status
+  err.payload = payload
+  throw err
+}
+
 class ApiClient {
   private api: AxiosInstance
   private refreshPromise: Promise<void> | null = null
@@ -74,7 +110,12 @@ class ApiClient {
         // 1. It's not a 401
         // 2. It's already been retried
         // 3. It's a refresh token request itself
-        if (error.response?.status !== 401 || originalRequest._retry || originalRequest.url === '/auth/refresh') {
+        if (
+          error.response?.status !== 401 ||
+          originalRequest._retry ||
+          originalRequest.url === '/auth/refresh' ||
+          isPublicApiUrl(originalRequest.url)
+        ) {
           return Promise.reject(error)
         }
 
@@ -280,9 +321,7 @@ class ApiClient {
       const res = await this.fetchWithAuth(fullUrl.toString(), fetchInit as ExtendedFetchInit)
       const contentType = res.headers.get('content-type') || ''
 
-      if (!res.ok) {
-        throw new Error(`SSE request failed: ${res.status}`)
-      }
+      await throwIfFetchNotOk(res, 'SSE request failed')
 
       if (!contentType.includes('text/event-stream')) {
         // Not a stream, read as text once
@@ -338,9 +377,7 @@ class ApiClient {
       res = await this.fetchWithAuth(fullUrl.toString(), fetchInit as ExtendedFetchInit)
       const contentType = res.headers.get('content-type') || ''
 
-      if (!res.ok) {
-        throw new Error(`SSE request failed: ${res.status}`)
-      }
+      await throwIfFetchNotOk(res, 'SSE request failed')
 
       if (!contentType.includes('text/event-stream')) {
         // Not a stream, read once
@@ -372,7 +409,12 @@ class ApiClient {
 
     // Only handle 401 here; let callers deal with other statuses
     const isRefreshEndpoint = url.includes('/auth/refresh')
-    if (res.status !== 401 || requestInit._retry || isRefreshEndpoint) {
+    if (
+      res.status !== 401 ||
+      requestInit._retry ||
+      isRefreshEndpoint ||
+      isPublicApiUrl(url)
+    ) {
       return res
     }
 
