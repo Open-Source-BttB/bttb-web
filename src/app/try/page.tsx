@@ -116,7 +116,7 @@ export default function TryPage() {
   }
 
   return (
-    <div className="h-app-content flex flex-col overflow-hidden max-lg:overscroll-none bg-white dark:bg-slate-900">
+    <div className="chat-page-shell h-app-content flex flex-col overflow-hidden max-lg:overscroll-none bg-white dark:bg-slate-900">
       <PublicChatWithPanels agent={agent} />
     </div>
   )

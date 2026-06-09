@@ -287,7 +287,7 @@ const ChatContent: React.FC<ChatProps> = ({
         />
 
         {/* Mode area - fixed at bottom */}
-        <div className="mx-auto mb-3 w-full max-w-4xl shrink-0 px-3">
+        <div className="chat-composer mx-auto mb-3 w-full max-w-4xl shrink-0 px-3">
           <ModeUI
             mode={selectedMode || DEFAULT_MODE}
             conversationId={conversationId}

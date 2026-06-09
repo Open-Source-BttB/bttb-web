@@ -49,7 +49,7 @@ export default function ChatBreadcrumbs({
 
   return (
     <div
-      className={`${CHAT_HEADER_HEIGHT} relative flex shrink-0 items-center border-b border-gray-200 bg-white px-4 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400`}
+      className={`${CHAT_HEADER_HEIGHT} chat-breadcrumbs relative z-10 flex shrink-0 items-center border-b border-gray-200 bg-white px-4 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400`}
     >
       <div className="mx-auto flex h-full w-full max-w-4xl items-center justify-between gap-3 px-2">
         {backHref ? (

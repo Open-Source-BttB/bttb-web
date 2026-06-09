@@ -37,10 +37,30 @@ html.viewport-synced .h-app-content {
 }
 
 /*
- * Mobile chat: keep breadcrumbs/header bar fixed in the column while only
- * messages scroll. Prevents the page from growing taller than the viewport.
+ * Mobile/tablet chat shell: fill the visible viewport below the app header so
+ * breadcrumbs stay put and the composer sits on the bottom (no body scroll gap).
  */
 @media (max-width: 1023px) {
+  body:has(.chat-page-shell) {
+    overflow: hidden;
+  }
+
+  body:has(.chat-page-shell) .isolate {
+    display: flex;
+    flex-direction: column;
+    height: var(--viewport-height, 100svh);
+    max-height: var(--viewport-height, 100svh);
+    overflow: hidden;
+  }
+
+  .chat-page-shell {
+    flex: 1 1 0%;
+    min-height: 0;
+    height: auto !important;
+    max-height: none !important;
+    overflow: hidden;
+  }
+
   .chat-left-column {
     height: 0;
     min-height: 0;
@@ -53,6 +73,10 @@ html.viewport-synced .h-app-content {
     min-height: 0;
     flex: 1 1 0%;
     overflow: hidden;
+  }
+
+  .chat-composer {
+    margin-bottom: 0;
   }
 }
 
