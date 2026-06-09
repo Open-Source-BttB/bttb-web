@@ -38,10 +38,11 @@ export default function ChatWithAgentPanels({
   showStockBreadcrumbLink,
   isAdminOrAbove,
 }: ChatWithAgentPanelsProps) {
-  const [panelState, setPanelState] = useAgentRightPanelOpen({
+  const [panelState, setPanelState, isPanelStateResolved] = useAgentRightPanelOpen({
     consumeNextChatPanel: true,
   })
   const isPanelsOpen = panelState !== null
+  const showOpenPanelsButton = isPanelStateResolved && !isPanelsOpen
   const [currentAgent, setCurrentAgent] = useState(agent)
 
   const handleOpenPanels = () => setPanelState(panelState ?? DEFAULT_AGENT_RIGHT_PANEL_ID)
@@ -61,12 +62,14 @@ export default function ChatWithAgentPanels({
   // When breadcrumbs are hidden (e.g. librarian chats), there is no header
   // bar to host the Open Panels button. Show a floating top-right button
   // for super-admins (and above) only, per product requirement.
-  const showFloatingOpenButton = !showBreadcrumbs && !isPanelsOpen && isAdminOrAbove
+  const showFloatingOpenButton =
+    !showBreadcrumbs && showOpenPanelsButton && isAdminOrAbove
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <SplitRightPanelLayout
         isOpen={isPanelsOpen}
+        deferOpenState={!isPanelStateResolved}
         left={
           <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
             {showBreadcrumbs ? (
@@ -75,7 +78,7 @@ export default function ChatWithAgentPanels({
                 conversationName={conversationName}
                 showStockBreadcrumbLink={showStockBreadcrumbLink}
                 backHref={`/agents/${agentId}`}
-                rightActions={!isPanelsOpen ? openPanelsButton : null}
+                rightActions={showOpenPanelsButton ? openPanelsButton : null}
               />
             ) : null}
             <Assistant conversationId={conversationId} agentId={agentId} chatItems={chatItems} agent={currentAgent} />

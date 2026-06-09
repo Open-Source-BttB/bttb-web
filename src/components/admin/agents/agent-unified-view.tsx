@@ -29,8 +29,9 @@ export default function AgentUnifiedView({
   initialConversations,
   showStockBreadcrumbLink,
 }: Props) {
-  const [panelState, setPanelState] = useAgentRightPanelOpen()
+  const [panelState, setPanelState, isPanelStateResolved] = useAgentRightPanelOpen()
   const isSettingsOpen = panelState !== null
+  const showOpenPanelsButton = isPanelStateResolved && !isSettingsOpen
   const [currentAgent, setCurrentAgent] = useState(agent)
 
   const effectiveShowStock =
@@ -68,6 +69,7 @@ export default function AgentUnifiedView({
 
       <SplitRightPanelLayout
         isOpen={isSettingsOpen}
+        deferOpenState={!isPanelStateResolved}
         left={
           <ConversationList
             agentId={agentId}
@@ -78,7 +80,7 @@ export default function AgentUnifiedView({
               setNextChatAgentRightPanel(isSettingsOpen ? panelState : null)
             }}
             toolbarRightActions={
-              !isSettingsOpen ? (
+              showOpenPanelsButton ? (
                 <button
                   type="button"
                   onClick={() => {

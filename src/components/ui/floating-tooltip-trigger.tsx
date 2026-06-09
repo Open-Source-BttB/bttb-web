@@ -3,6 +3,7 @@
 import {
   cloneElement,
   useEffect,
+  useId,
   useRef,
   useState,
   type FocusEvent,
@@ -43,9 +44,7 @@ export function FloatingTooltipTrigger({
   tooltipClassName,
 }: FloatingTooltipTriggerProps) {
   const anchorRef = useRef<HTMLSpanElement>(null)
-  const describedById = useRef(
-    `floating-tooltip-${Math.random().toString(36).slice(2, 10)}`
-  )
+  const describedById = useId()
   const showTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [open, setOpen] = useState(false)
@@ -104,7 +103,7 @@ export function FloatingTooltipTrigger({
       ? childProps['aria-describedby']
       : ''
   const describedBy = enabled
-    ? [existingDescribedBy, describedById.current].filter(Boolean).join(' ')
+    ? [existingDescribedBy, describedById].filter(Boolean).join(' ')
     : existingDescribedBy || undefined
 
   return (
@@ -122,7 +121,7 @@ export function FloatingTooltipTrigger({
       }}
     >
       {enabled && (
-        <span id={describedById.current} className="sr-only">
+        <span id={describedById} className="sr-only">
           {content}
         </span>
       )}

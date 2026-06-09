@@ -3,8 +3,8 @@
 import AgentRightPanels from '@/components/admin/agents/agent-right-panels'
 import type { Agent } from '@/components/chat/types'
 import SplitRightPanelLayout from '@/components/layout/split-right-panel-layout'
+import { useAgentRightPanelOpen } from '@/hooks'
 import { DEFAULT_AGENT_RIGHT_PANEL_ID } from '@/lib/agent-right-panel'
-import type { AgentRightPanelId } from '@/lib/agent-right-panel'
 import { PanelRightOpen } from 'lucide-react'
 import { useState } from 'react'
 import PublicChatHeader from './public-chat-header'
@@ -15,9 +15,10 @@ interface PublicChatWithPanelsProps {
 }
 
 export default function PublicChatWithPanels({ agent }: PublicChatWithPanelsProps) {
-	const [panelState, setPanelState] = useState<AgentRightPanelId | null>(null)
+	const [panelState, setPanelState, isPanelStateResolved] = useAgentRightPanelOpen()
 	const [currentAgent, setCurrentAgent] = useState(agent)
 	const isPanelsOpen = panelState !== null
+	const showOpenPanelsButton = isPanelStateResolved && !isPanelsOpen
 
 	const openPanelsButton = (
 		<button
@@ -35,10 +36,11 @@ export default function PublicChatWithPanels({ agent }: PublicChatWithPanelsProp
 		<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
 			<SplitRightPanelLayout
 				isOpen={isPanelsOpen}
+				deferOpenState={!isPanelStateResolved}
 				left={
 					<div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
 						<PublicChatHeader
-							rightActions={!isPanelsOpen ? openPanelsButton : null}
+							rightActions={showOpenPanelsButton ? openPanelsButton : null}
 						/>
 						<PublicChatShell agent={currentAgent} />
 					</div>
