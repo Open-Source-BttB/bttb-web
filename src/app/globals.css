@@ -36,6 +36,26 @@ html.viewport-synced .h-app-content {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
 }
 
+/*
+ * Mobile chat: keep breadcrumbs/header bar fixed in the column while only
+ * messages scroll. Prevents the page from growing taller than the viewport.
+ */
+@media (max-width: 1023px) {
+  .chat-left-column {
+    height: 0;
+    min-height: 0;
+    flex: 1 1 0%;
+    overflow: hidden;
+  }
+
+  .chat-main-column {
+    height: 0;
+    min-height: 0;
+    flex: 1 1 0%;
+    overflow: hidden;
+  }
+}
+
 /* Utility class to hide scrollbars while maintaining functionality */
 .scrollbar-hide {
   -ms-overflow-style: none;  /* IE and Edge */

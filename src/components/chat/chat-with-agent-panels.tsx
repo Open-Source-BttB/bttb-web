@@ -66,12 +66,12 @@ export default function ChatWithAgentPanels({
     !showBreadcrumbs && showOpenPanelsButton && isAdminOrAbove
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden max-lg:overscroll-none">
       <SplitRightPanelLayout
         isOpen={isPanelsOpen}
         deferOpenState={!isPanelStateResolved}
         left={
-          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="chat-left-column relative flex min-h-0 flex-1 flex-col overflow-hidden">
             {showBreadcrumbs ? (
               <ChatBreadcrumbs
                 agent={currentAgent}
@@ -81,7 +81,12 @@ export default function ChatWithAgentPanels({
                 rightActions={showOpenPanelsButton ? openPanelsButton : null}
               />
             ) : null}
-            <Assistant conversationId={conversationId} agentId={agentId} chatItems={chatItems} agent={currentAgent} />
+            <Assistant
+              conversationId={conversationId}
+              agentId={agentId}
+              chatItems={chatItems}
+              agent={currentAgent}
+            />
             {showFloatingOpenButton ? (
               <div className="pointer-events-none absolute top-3 right-3 z-30">
                 <div className="pointer-events-auto">{openPanelsButton}</div>

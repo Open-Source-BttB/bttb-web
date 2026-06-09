@@ -337,7 +337,7 @@ export default function PublicChatShell({ agent }: PublicChatShellProps) {
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-900">
+    <div className="chat-main-column relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-900">
       <Chat
         conversationId={conversationId}
         agentId={agent.id}

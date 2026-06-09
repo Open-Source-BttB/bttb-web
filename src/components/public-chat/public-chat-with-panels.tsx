@@ -33,12 +33,12 @@ export default function PublicChatWithPanels({ agent }: PublicChatWithPanelsProp
 	)
 
 	return (
-		<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+		<div className="flex min-h-0 flex-1 flex-col overflow-hidden max-lg:overscroll-none">
 			<SplitRightPanelLayout
 				isOpen={isPanelsOpen}
 				deferOpenState={!isPanelStateResolved}
 				left={
-					<div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+					<div className="chat-left-column relative flex min-h-0 flex-1 flex-col overflow-hidden">
 						<PublicChatHeader
 							rightActions={showOpenPanelsButton ? openPanelsButton : null}
 						/>
