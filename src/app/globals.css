@@ -10,74 +10,6 @@
 
 :root {
   --vh: 1vh;
-  --app-header-height: 60px;
-  --viewport-height: 100dvh;
-}
-
-/* Full-height app shell below the sticky header (chat, try, etc.) */
-.h-app-content {
-  height: calc(100dvh - var(--app-header-height));
-  max-height: calc(100dvh - var(--app-header-height));
-  min-height: 0;
-}
-
-html.viewport-synced .h-app-content {
-  height: calc(var(--viewport-height) - var(--app-header-height));
-  max-height: calc(var(--viewport-height) - var(--app-header-height));
-}
-
-/* Scroll regions that should feel native on iOS */
-.mobile-scroll {
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-}
-
-.pb-safe {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
-}
-
-/*
- * Mobile/tablet chat shell: fill the visible viewport below the app header so
- * breadcrumbs stay put and the composer sits on the bottom (no body scroll gap).
- */
-@media (max-width: 1023px) {
-  body:has(.chat-page-shell) {
-    overflow: hidden;
-  }
-
-  body:has(.chat-page-shell) .isolate {
-    display: flex;
-    flex-direction: column;
-    height: var(--viewport-height, 100svh);
-    max-height: var(--viewport-height, 100svh);
-    overflow: hidden;
-  }
-
-  .chat-page-shell {
-    flex: 1 1 0%;
-    min-height: 0;
-    height: auto !important;
-    max-height: none !important;
-    overflow: hidden;
-  }
-
-  .chat-left-column {
-    height: 0;
-    min-height: 0;
-    flex: 1 1 0%;
-    overflow: hidden;
-  }
-
-  .chat-main-column {
-    height: 0;
-    min-height: 0;
-    flex: 1 1 0%;
-    overflow: hidden;
-  }
-
-  .chat-composer {
-    margin-bottom: 0;
-  }
 }
 
 /* Utility class to hide scrollbars while maintaining functionality */
@@ -138,7 +70,7 @@ html.viewport-synced .h-app-content {
 }
 
 .chat-window-height {
-  height: calc(var(--viewport-height, 100dvh) - 200px);
+  height: calc(100vh - 200px);
   > div {
       padding-bottom: 2rem;
   }

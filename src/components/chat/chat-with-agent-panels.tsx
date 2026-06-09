@@ -8,7 +8,7 @@ import { useAgentRightPanelOpen } from '@/hooks'
 import { DEFAULT_AGENT_RIGHT_PANEL_ID } from '@/lib/agent-right-panel'
 import { Item } from '@/lib/assistant'
 import { PanelRightOpen } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Assistant from './assistant-component'
 
 interface ChatWithAgentPanelsProps {
@@ -45,12 +45,6 @@ export default function ChatWithAgentPanels({
   const showOpenPanelsButton = isPanelStateResolved && !isPanelsOpen
   const [currentAgent, setCurrentAgent] = useState(agent)
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    if (!window.matchMedia('(max-width: 1023px)').matches) return
-    window.scrollTo(0, 0)
-  }, [conversationId])
-
   const handleOpenPanels = () => setPanelState(panelState ?? DEFAULT_AGENT_RIGHT_PANEL_ID)
 
   const openPanelsButton = (
@@ -72,12 +66,12 @@ export default function ChatWithAgentPanels({
     !showBreadcrumbs && showOpenPanelsButton && isAdminOrAbove
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden max-lg:overscroll-none">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <SplitRightPanelLayout
         isOpen={isPanelsOpen}
         deferOpenState={!isPanelStateResolved}
         left={
-          <div className="chat-left-column relative flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
             {showBreadcrumbs ? (
               <ChatBreadcrumbs
                 agent={currentAgent}

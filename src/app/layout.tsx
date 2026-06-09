@@ -5,7 +5,7 @@ import { config } from '@/config/environment'
 import { site } from '@/config/sites'
 import clsx from 'clsx'
 import { GeistMono } from 'geist/font/mono'
-import type { Metadata, Viewport } from 'next'
+import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
 import { Providers } from './providers'
@@ -21,12 +21,6 @@ const InterVariable = localFont({
 export const metadata: Metadata = {
   title: site.metadata.title,
   description: site.metadata.description,
-}
-
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
 }
 
 export default function RootLayout({
