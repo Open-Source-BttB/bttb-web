@@ -1,6 +1,7 @@
 'use client'
 
 import { useAuth } from '@/hooks'
+import type { PublicTrialLimitError } from '@/lib/api/public.api'
 import { UserAPI } from '@/lib/api/user.api'
 import { Item, MessageItem } from '@/lib/assistant'
 import { getPreference } from '@/lib/user/preferences'
@@ -14,7 +15,6 @@ import ModeUI from './mode-ui'
 import ModeSelectorModal from './modes/ModeSelectorModal'
 import Reasoning from './reasoning'
 import ToolCall from './tool-call'
-import type { PublicTrialLimitError } from '@/lib/api/public.api'
 import { Agent, AGENT_INTRO_DEFAULT, ChatMode, ConversationMode } from './types'
 import VirtualizedChatList from './virtualized-chat-list'
 import { YoutubePlayerProvider } from './youtube-player-context'
@@ -208,7 +208,7 @@ const ChatContent: React.FC<ChatProps> = ({
           followOutput={true}
           scrollToEndSignal={scrollToEndSignal}
           contentScrollSignal={contentScrollSignal}
-          className="scrollbar-gutter-stable -mb-8 min-h-0 flex-1 overflow-y-auto pb-6"
+          className="mobile-scroll scrollbar-gutter-stable -mb-8 min-h-0 flex-1 overflow-y-auto pb-6"
           onReachTop={() => {
             /* TODO: wire paging when API available */
           }}
@@ -287,7 +287,7 @@ const ChatContent: React.FC<ChatProps> = ({
         />
 
         {/* Mode area - fixed at bottom */}
-        <div className="mx-auto mb-3 w-full max-w-4xl shrink-0 px-3">
+        <div className="pb-safe mx-auto mb-3 w-full max-w-4xl shrink-0 px-3">
           {
             <ModeUI
               mode={selectedMode || DEFAULT_MODE}

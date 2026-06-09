@@ -59,7 +59,7 @@ export default async function ConversationsPage({ searchParams }: Props) {
   const initialPath: FolderPathItem[] = [{ id: null, name: null }]
 
   return (
-    <div className="flex h-[calc(100vh-60px)] flex-col bg-white dark:bg-gray-900">
+    <div className="h-app-content flex flex-col overflow-hidden bg-white dark:bg-gray-900">
       <div className="relative mx-auto w-full max-w-4xl bg-gray-50 dark:bg-gray-900">
         <Suspense fallback={<ConversationListLoading />}>
           <ConversationList

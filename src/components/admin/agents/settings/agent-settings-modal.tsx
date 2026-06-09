@@ -4,20 +4,20 @@ import { AgentAudioProfileTab } from '@/components/admin/agent-audio'
 import AgentPersonalityPanel from '@/components/admin/agents/agent-personality-panel'
 import { Agent } from '@/components/chat/types'
 import { useAuth, useIsDemoAgent } from '@/hooks'
+import {
+  AGENT_SETTINGS_TAB_OPTIONS,
+  AgentSettingsTabId,
+  GUEST_SESSION_SETTINGS_TAB_ID,
+} from '@/lib/agent-settings-tabs'
 import { Dialog, DialogTitle } from '@/ui-kit'
 import { XMarkIcon } from '@heroicons/react/16/solid'
 import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { AiModelSettingsTab } from './ai-model-settings-tab'
 import { GeneralSettingsTab } from './general-settings-tab'
+import { GuestSessionSettingsTab } from './guest-session-settings-tab'
 import { IntroSettingsTab } from './intro-settings-tab'
 import { SurveyMonkeySettingsTab } from './survey-monkey-settings-tab'
-import {
-	AGENT_SETTINGS_TAB_OPTIONS,
-	AgentSettingsTabId,
-	GUEST_SESSION_SETTINGS_TAB_ID,
-} from '@/lib/agent-settings-tabs'
-import { GuestSessionSettingsTab } from './guest-session-settings-tab'
 
 interface Props {
   agent?: Agent
@@ -150,14 +150,10 @@ export default function AgentSettingsModal({ agent, onClose, onSaved }: Props) {
                 <SurveyMonkeySettingsTab agentId={agent.id} onClose={onClose} readOnly={!canEditAgent} />
               ) : (
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Save the agent first to link a survey.
-                  </p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">Save the agent first to link a survey.</p>
                 </div>
               ))}
-            {activeTab === 'guest-session' && isDemoAssistant && (
-              <GuestSessionSettingsTab readOnly={!canEditIntro} />
-            )}
+            {activeTab === 'guest-session' && isDemoAssistant && <GuestSessionSettingsTab readOnly={!canEditIntro} />}
           </div>
         </div>
       </div>

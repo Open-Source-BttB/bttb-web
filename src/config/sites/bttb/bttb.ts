@@ -5,6 +5,7 @@ export const bttb: SiteConfig = {
   siteId: 'bttb',
   name: 'bttb.ai',
   logoAlt: 'bttb.ai logo',
+  defaultTheme: 'system',
   metadata: {
     title: 'bttb.ai - Spiritual Workouts',
     description: 'Daily spiritual workouts and mindfulness exercises',

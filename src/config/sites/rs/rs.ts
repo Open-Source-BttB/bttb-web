@@ -4,6 +4,7 @@ export const rallysite: SiteConfig = {
   siteId: 'rallysite',
   name: 'RALLYSITE.ai',
   logoAlt: 'RALLYSITE.ai logo',
+  defaultTheme: 'dark',
   metadata: {
     title: 'RS.ai - AI Agents',
     description: 'AI Agents for your business',

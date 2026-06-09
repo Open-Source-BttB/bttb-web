@@ -53,7 +53,7 @@ export default async function ConversationPage({ params }: { params: Promise<Pro
   const isAdminOrAbove = hasMinRole(role, 'admin')
 
   return (
-    <div className="flex h-[calc(100vh-60px)] flex-col overflow-hidden bg-white dark:bg-slate-900">
+    <div className="h-app-content flex flex-col overflow-hidden bg-white dark:bg-slate-900">
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-900">
         {conversation ? (
           <Suspense fallback={<ChatPageSkeleton />}>

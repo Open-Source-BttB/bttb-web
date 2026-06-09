@@ -5,6 +5,8 @@
 
 export type SiteId = 'rallysite' | 'bttb' | 'local'
 
+export type ThemePreference = 'light' | 'dark' | 'system'
+
 export interface SocialLink {
   name: string
   href: string
@@ -114,6 +116,11 @@ export interface SiteConfig {
   siteId: SiteId
   name: string
   logoAlt: string
+  /**
+   * Default theme for new visitors (guests) who have not chosen one yet.
+   * Applied via next-themes when no stored preference exists.
+   */
+  defaultTheme?: ThemePreference
   metadata: SiteMetadata
   /** Brand palette applied to the root; used by button color="brand" and other brand UI */
   brandPalette: BrandPalette
