@@ -70,6 +70,7 @@ export default function CallToAction({ variant = 'default' }: CallToActionProps)
               <Input
                 name="email"
                 type="email"
+                focusColor="brand"
                 placeholder="Enter your email address"
                 aria-label="Email"
                 value={email}
@@ -111,6 +112,7 @@ export default function CallToAction({ variant = 'default' }: CallToActionProps)
               <Input
                 name="email"
                 type="email"
+                focusColor="brand"
                 placeholder="Enter your email address"
                 aria-label="Email"
                 value={email}

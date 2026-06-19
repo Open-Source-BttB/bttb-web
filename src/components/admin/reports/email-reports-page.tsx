@@ -4,6 +4,7 @@ import { EmailReportDashboard } from '@/components/admin/emails/report'
 import { Spinner } from '@/components/ui'
 import type { EmailItem } from '@/lib/api/email-types'
 import { EmailAPI, getEmailApiErrorMessage } from '@/lib/api/email.api'
+import { getLegacySystemEmailDisplayName, isLegacySystemEmail, partitionEmailsByLegacy } from '@/lib/utils/legacy-system-email'
 import { Combobox, ComboboxDescription, ComboboxLabel, ComboboxOption, Heading, Text } from '@/ui-kit'
 import { ArrowLeftIcon, ChartBarSquareIcon } from '@heroicons/react/24/outline'
 import Link from 'next/link'
@@ -14,9 +15,26 @@ export function emailReportHref(campaignId: string): string {
   return `/admin/reports/emails?campaignId=${encodeURIComponent(campaignId)}`
 }
 
-type CampaignOption = Pick<EmailItem, 'id' | 'name' | 'subject' | 'lastSentAt'>
+type CampaignOption = Pick<EmailItem, 'id' | 'name' | 'subject' | 'lastSentAt'> & {
+  displayName: string
+  isLegacy: boolean
+}
 
-const EMPTY_CAMPAIGN: CampaignOption = { id: '', name: '', subject: '' }
+const EMPTY_CAMPAIGN: CampaignOption = {
+  id: '',
+  name: '',
+  subject: '',
+  displayName: '',
+  isLegacy: false,
+}
+
+function LegacyCampaignBadge() {
+  return (
+    <span className="inline-flex shrink-0 items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-slate-600 uppercase group-data-focus/option:bg-white/20 group-data-focus/option:text-white dark:bg-slate-700 dark:text-slate-300">
+      Legacy
+    </span>
+  )
+}
 
 function formatLastSent(at?: string) {
   if (!at) return null
@@ -81,11 +99,15 @@ export function EmailReportsPage() {
   )
 
   const sortedCampaigns = useMemo(() => {
-    return [...campaigns].sort((a, b) => {
+    const sortByLastSent = (a: EmailItem, b: EmailItem) => {
       const aDate = a.lastSentAt ? new Date(a.lastSentAt).getTime() : 0
       const bDate = b.lastSentAt ? new Date(b.lastSentAt).getTime() : 0
       return bDate - aDate
-    })
+    }
+
+    const { regular, legacy } = partitionEmailsByLegacy(campaigns)
+
+    return [...regular.toSorted(sortByLastSent), ...legacy.toSorted(sortByLastSent)]
   }, [campaigns])
 
   const campaignOptions = useMemo<CampaignOption[]>(
@@ -95,6 +117,8 @@ export function EmailReportsPage() {
         name,
         subject,
         lastSentAt,
+        displayName: getLegacySystemEmailDisplayName(name),
+        isLegacy: isLegacySystemEmail(name),
       })),
     [sortedCampaigns]
   )
@@ -139,16 +163,23 @@ export function EmailReportsPage() {
               disabled={loading}
               className={loading ? '[&_input]:pl-10 sm:[&_input]:pl-9' : undefined}
               onChange={handleCampaignChange}
-              displayValue={(option) => (option?.id ? option.name : '')}
+              displayValue={(option) => (option?.id ? option.displayName : '')}
               filter={(option, query) => {
                 const q = query.toLowerCase()
-                return option.name.toLowerCase().includes(q) || option.subject.toLowerCase().includes(q)
+                return (
+                  option.displayName.toLowerCase().includes(q) ||
+                  option.name.toLowerCase().includes(q) ||
+                  option.subject.toLowerCase().includes(q)
+                )
               }}
               emptyMessage={loading ? 'Loading campaigns…' : 'No matching campaign.'}
             >
               {(campaign) => (
                 <ComboboxOption key={campaign.id} value={campaign}>
-                  <ComboboxLabel>{campaign.name}</ComboboxLabel>
+                  <ComboboxLabel className="flex min-w-0 items-center gap-2">
+                    {campaign.isLegacy && <LegacyCampaignBadge />}
+                    <span className="min-w-0 truncate">{campaign.displayName}</span>
+                  </ComboboxLabel>
                   {formatLastSent(campaign.lastSentAt) && (
                     <span className="ml-auto shrink-0 text-xs text-zinc-500 group-data-focus/option:text-white dark:text-zinc-400">
                       {formatLastSent(campaign.lastSentAt)}
@@ -179,7 +210,7 @@ export function EmailReportsPage() {
           <EmailReportDashboard
             emailId={selectedId}
             campaign={{
-              name: selectedCampaign.name,
+              name: getLegacySystemEmailDisplayName(selectedCampaign.name),
               subject: selectedCampaign.subject,
               lastSentAt: selectedCampaign.lastSentAt,
             }}

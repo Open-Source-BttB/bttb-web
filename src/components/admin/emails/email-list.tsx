@@ -1,7 +1,7 @@
 'use client'
 
 import type { EmailItem } from '@/lib/api/email-types'
-import { PlusIcon } from '@heroicons/react/16/solid'
+import { CalendarDaysIcon, PlusIcon } from '@heroicons/react/16/solid'
 import clsx from 'clsx'
 
 interface EmailListProps {
@@ -110,6 +110,9 @@ function joinMeta(parts: Array<string | null | undefined>): string {
     .join(' | ')
 }
 
+const SUPPRESSES_DAILY_LABEL =
+  'Suppresses the default daily email on the days this email is scheduled to send'
+
 function EmailRow({
   item,
   isSelected,
@@ -119,7 +122,7 @@ function EmailRow({
   item: EmailItem
   isSelected: boolean
   onSelect: (id: string) => void
-  variant?: 'default' | 'dailyPinned'
+  variant?: 'default' | 'suppressesDaily'
 }) {
   const recipientLabel =
     item.recipients.mode === 'all'
@@ -152,14 +155,23 @@ function EmailRow({
         )}
       >
         <div className="flex items-start justify-between gap-2">
-          <span className="min-w-0 truncate text-sm font-medium text-slate-900 dark:text-slate-100">
-            {item.name}
-            {variant === 'dailyPinned' && (
-              <span className="ml-2 inline-flex items-center rounded-full bg-(--color-brand) px-2 py-0.5 align-middle text-[10px] font-semibold text-white">
-                Daily
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <span
+              className="min-w-0 truncate text-sm font-medium text-slate-900 dark:text-slate-100"
+              title={item.name}
+            >
+              {item.name}
+            </span>
+            {variant === 'suppressesDaily' && (
+              <span
+                className="inline-flex shrink-0 items-center rounded-md bg-[var(--color-brand)]/15 p-0.5 text-[var(--color-brand)] dark:bg-[var(--color-brand)]/20 dark:text-[var(--color-brand-300)]"
+                title={SUPPRESSES_DAILY_LABEL}
+              >
+                <CalendarDaysIcon className="h-3.5 w-3.5" aria-hidden />
+                <span className="sr-only">{SUPPRESSES_DAILY_LABEL}</span>
               </span>
             )}
-          </span>
+          </div>
           <span className="shrink-0 text-[10px] text-slate-400 dark:text-slate-500">{formatDate(item.updatedAt)}</span>
         </div>
         {meta && <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">{meta}</div>}
@@ -176,9 +188,6 @@ export function EmailList({ items, selectedId, loading, onSelect, onCreate, show
       if (byCreated !== 0) return byCreated
       return a.name.localeCompare(b.name)
     })
-
-  const dailyPinned = dailySorted[0] ?? null
-  const extraDaily = dailyPinned ? dailySorted.slice(1) : []
 
   const nonDailySorted = items
     .filter((i) => !i.isDailyEmail)
@@ -228,17 +237,17 @@ export function EmailList({ items, selectedId, loading, onSelect, onCreate, show
                 <p className="mt-0.5 text-xs text-emerald-700 dark:text-emerald-300">Unsaved</p>
               </li>
             )}
-            {dailyPinned && (
+            {dailySorted.map((item) => (
               <EmailRow
-                key={dailyPinned.id}
-                item={dailyPinned}
-                isSelected={dailyPinned.id === selectedId}
+                key={item.id}
+                item={item}
+                isSelected={item.id === selectedId}
                 onSelect={onSelect}
-                variant="dailyPinned"
+                variant="suppressesDaily"
               />
-            )}
+            ))}
 
-            {[...extraDaily, ...nonDailySorted].map((item) => (
+            {nonDailySorted.map((item) => (
               <EmailRow key={item.id} item={item} isSelected={item.id === selectedId} onSelect={onSelect} />
             ))}
           </ul>

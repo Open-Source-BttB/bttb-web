@@ -36,7 +36,7 @@ export const Input = forwardRef(function Input(
 ) {
   const focusRing =
     focusColor === 'brand'
-      ? 'sm:focus-within:after:ring-2 sm:focus-within:after:ring-brand-500'
+      ? 'sm:focus-within:after:ring-2 sm:focus-within:after:ring-[var(--color-brand-500)]'
       : 'sm:focus-within:after:ring-2 sm:focus-within:after:ring-blue-500'
 
   return (

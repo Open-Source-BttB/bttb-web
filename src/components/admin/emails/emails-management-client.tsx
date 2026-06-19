@@ -3,10 +3,11 @@
 import ConfirmDialog from '@/components/ui/confirm-dialog'
 import type { EmailBlock, EmailItem, EmailItemPayload, EmailSchedule } from '@/lib/api/email-types'
 import { EmailAPI, getEmailApiErrorMessage } from '@/lib/api/email.api'
+import { isLegacySystemEmail } from '@/lib/utils/legacy-system-email'
 import { ArrowLeftIcon } from '@heroicons/react/24/outline'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EmailEditor } from './email-editor'
 import { EmailList } from './email-list'
 
@@ -69,6 +70,10 @@ export function EmailsManagementClient() {
   const [previewLoading, setPreviewLoading] = useState(false)
 
   const selectedItem = items.find((i) => i.id === selectedId) ?? null
+  const visibleItems = useMemo(
+    () => items.filter((item) => !isLegacySystemEmail(item.name)),
+    [items]
+  )
   const hydrateReqRef = useRef(0)
 
   const hydrateEmail = useCallback(
@@ -149,6 +154,15 @@ export function EmailsManagementClient() {
     void hydrateEmail(routeEmailId)
   }, [routeEmailId, isRouteCreating, hydrateEmail])
 
+  useEffect(() => {
+    if (loading || isRouteCreating || !routeEmailId) return
+
+    const item = items.find((i) => i.id === routeEmailId)
+    if (item && isLegacySystemEmail(item.name)) {
+      router.replace('/admin/emails')
+    }
+  }, [loading, isRouteCreating, routeEmailId, items, router])
+
   const handleSelect = useCallback(
     (id: string) => {
       if (!isRouteCreating && routeEmailId === id) return
@@ -193,12 +207,7 @@ export function EmailsManagementClient() {
       } else if (selectedId) {
         const updated = await EmailAPI.update(selectedId, draft)
         if (updated) {
-          if (draft.isDailyEmail) {
-            const refreshed = await EmailAPI.list()
-            setItems(refreshed)
-          } else {
-            setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)))
-          }
+          setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)))
         }
       }
     } catch (e) {
@@ -319,7 +328,7 @@ export function EmailsManagementClient() {
           </div>
           <div className="min-h-0 flex-1">
             <EmailList
-              items={items}
+              items={visibleItems}
               selectedId={isCreating ? '__new__' : selectedId}
               loading={loading}
               onSelect={handleSelect}

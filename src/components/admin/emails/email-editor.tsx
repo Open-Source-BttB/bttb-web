@@ -84,8 +84,6 @@ export function EmailEditor({
     setMode('edit')
   }
 
-  const hasDailyElsewhere = existingItem ? !existingItem.isDailyEmail : true
-
   const showSendNow = draft.schedule.type === 'none'
   const canSave = Boolean(draft.name.trim() && draft.subject.trim())
 
@@ -299,8 +297,8 @@ export function EmailEditor({
               )}
             </section>
 
-            {/* Daily toggle */}
-            <section aria-label="Daily email" className="space-y-4">
+            {/* Default daily suppression */}
+            <section aria-label="Suppress default daily" className="space-y-4">
               <button
                 type="button"
                 onClick={() => toggleSection('daily')}
@@ -308,7 +306,7 @@ export function EmailEditor({
                 className="-mx-6 flex w-[calc(100%+3rem)] items-center justify-between border-y border-l-4 border-gray-200 border-l-indigo-500 bg-gradient-to-r from-slate-100 to-white px-6 py-2.5 text-left transition-colors hover:from-slate-200 hover:to-white dark:border-slate-700 dark:border-l-indigo-400 dark:from-slate-800 dark:to-slate-900 dark:hover:from-slate-700 dark:hover:to-slate-900"
               >
                 <h3 className="text-xs font-semibold tracking-wider text-slate-600 uppercase dark:text-slate-300">
-                  Daily email
+                  Suppress default daily
                 </h3>
                 {expandedSections.daily ? (
                   <ChevronUpIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden />
@@ -324,17 +322,14 @@ export function EmailEditor({
                       onChange={(checked: boolean) => onChange({ isDailyEmail: checked })}
                       color="indigo"
                     />
-                    <Label className="text-slate-900 dark:text-slate-100">Set as daily email</Label>
+                    <Label className="text-slate-900 dark:text-slate-100">
+                      Suppress default daily on scheduled days
+                    </Label>
                     <Description>
-                      Replaces the default daily email sent to all eligible users. Only one email can be set as daily at
-                      a time.
+                      Suppresses the default daily email on the days this email is scheduled to send. Multiple emails
+                      can suppress the default daily.
                     </Description>
                   </CheckboxField>
-                  {draft.isDailyEmail && hasDailyElsewhere && !isNew && (
-                    <div className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-300">
-                      Saving will set this email as the daily email and remove the daily flag from any other email.
-                    </div>
-                  )}
                 </>
               )}
             </section>
