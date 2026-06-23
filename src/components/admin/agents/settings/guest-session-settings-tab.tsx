@@ -21,6 +21,7 @@ function toPayload(settings: GuestSessionSettings): GuestSessionSettingsPayload 
     token_cookie: settings.token_cookie,
     max_exchanges: settings.max_exchanges,
     max_tokens: settings.max_tokens,
+    max_output_tokens: settings.max_output_tokens,
     max_sessions_per_ip: settings.max_sessions_per_ip,
     session_ttl_hours: settings.session_ttl_hours,
     purge_after_hours: settings.purge_after_hours,
@@ -39,6 +40,7 @@ type EditableGuestSessionField = Exclude<
 const EDITABLE_FIELD_KEYS: EditableGuestSessionField[] = [
 	'max_exchanges',
 	'max_tokens',
+	'max_output_tokens',
 	'max_sessions_per_ip',
 	'session_ttl_hours',
 	'purge_after_hours',
@@ -72,15 +74,21 @@ const FIELD_META: {
 	},
   {
     key: 'max_exchanges',
-    label: 'Max exchanges',
-    hint: 'Maximum chat turns per guest session.',
+    label: 'Max messages per trial session',
+    hint: 'How many chat turns a guest can send in a trial session.',
     min: 0,
   },
   {
     key: 'max_tokens',
-    label: 'Max tokens',
-    hint: 'Estimated token budget per guest session.',
+    label: 'Total trial token budget',
+    hint: 'Sum of user and assistant tokens allowed across the whole session.',
     min: 0,
+  },
+  {
+    key: 'max_output_tokens',
+    label: 'Max tokens per assistant reply',
+    hint: 'Caps the length of a single assistant message.',
+    min: 1,
   },
   {
     key: 'max_sessions_per_ip',
@@ -200,7 +208,9 @@ export function GuestSessionSettingsTab({ readOnly = false }: Props) {
         <div>
           <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Guest session settings</h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Limits and lifecycle for anonymous trial chat on the demo assistant. Changes apply to new guest sessions.
+            Limits and lifecycle for anonymous trial chat on the demo assistant. Trial usage is
+            capped separately by message count, total token budget, and per-reply length. Changes
+            apply to new guest sessions.
           </p>
           {effectiveReadOnly ? (
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
