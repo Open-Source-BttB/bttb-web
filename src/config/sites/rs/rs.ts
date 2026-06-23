@@ -56,7 +56,7 @@ export const rallysite: SiteConfig = {
     cta: {
       headline: 'Try our AI agent — no sign-up needed',
       description: 'Start a conversation with one of our AI agents and see how it can help you. No account required.',
-      buttonLabel: 'Start a free conversation',
+      buttonLabel: 'Try now',
     },
   },
   headerMenu: {
