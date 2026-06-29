@@ -1,36 +1,120 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# bttb-ai-web
 
-## Getting Started
+The web frontend for the bttb.ai / RALLYSITE.ai platform — a multi-brand
+Next.js application for conversational AI agents, with text, voice, surveys,
+guided "workouts", and an admin console.
 
-First, run the development server:
+This repository contains the **frontend only**. It talks to a separate backend
+API (configured via environment variables).
+
+## Tech stack
+
+- [Next.js 15](https://nextjs.org) (App Router) + [React 19](https://react.dev)
+- [TypeScript](https://www.typescriptlang.org/) (strict mode)
+- [Tailwind CSS 4](https://tailwindcss.com/)
+- [Zustand](https://zustand-demo.pmnd.rs/) for state management
+- [Headless UI](https://headlessui.com/) + a local Catalyst component library
+- [Chart.js](https://www.chartjs.org/) for reporting
+- [Jest](https://jestjs.io/) + React Testing Library for tests
+
+## Multi-site / multi-brand
+
+The app can be built and run as one of several "sites", selected with the
+`NEXT_PUBLIC_SITE` environment variable:
+
+| Site value | Brand                  |
+| ---------- | ---------------------- |
+| `rallysite`| RALLYSITE.ai           |
+| `bttb`     | bttb.ai                |
+| `local`    | Local dev (violet)     |
+
+Each site has its own branding, palette, logos, and API defaults under
+[`src/config/sites`](src/config/sites).
+
+## Getting started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) 18+
+- [Yarn](https://classic.yarnpkg.com/) 1.x (the repo uses Yarn classic)
+- A running instance of the backend API
+
+### Install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+yarn install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Configure environment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy the example env file and adjust the values:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.example .env.local
+```
 
-## Learn More
+See [`.env.example`](.env.example) for the full list of variables. At minimum
+you'll want to set `NEXT_PUBLIC_SITE` and `NEXT_PUBLIC_API_URL`.
 
-To learn more about Next.js, take a look at the following resources:
+### Run the dev server
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+yarn dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Deploy on Vercel
+## Available scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Script        | Description                                  |
+| ------------- | -------------------------------------------- |
+| `yarn dev`    | Start the dev server (Turbopack)             |
+| `yarn build`  | Production build                             |
+| `yarn start`  | Run the production build                     |
+| `yarn lint`   | Run ESLint                                   |
+| `yarn test`   | Run the Jest test suite                      |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project structure
+
+```
+src/
+  app/            Next.js App Router pages (user-pages + admin-pages)
+  components/     Composed feature components
+  components/ui/  Reusable UI primitives (incl. Catalyst)
+  config/         Environment + per-site configuration
+  lib/            API clients, utilities, helpers
+  stores/         Zustand stores
+  data/           Static/seed data
+```
+
+See [`project.md`](project.md) for a deeper overview of the app architecture
+and page flows, and [`db.sql`](db.sql) for a sketch of the backend data model.
+
+## Docker
+
+A multi-stage [`Dockerfile`](Dockerfile) is included. Build arguments mirror the
+`NEXT_PUBLIC_*` environment variables:
+
+```bash
+docker build \
+  --build-arg NEXT_PUBLIC_SITE=bttb \
+  --build-arg NEXT_PUBLIC_ENV=production \
+  --build-arg NEXT_PUBLIC_API_URL=https://api.bttb.ai \
+  -t bttb-ai-web .
+
+docker run -p 3000:3000 bttb-ai-web
+```
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our
+[Code of Conduct](CODE_OF_CONDUCT.md) before opening an issue or pull request.
+
+## Security
+
+To report a security vulnerability, please follow the process in
+[SECURITY.md](SECURITY.md) rather than opening a public issue.
+
+## License
+
+Released under the [MIT License](LICENSE).
