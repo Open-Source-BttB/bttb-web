@@ -1,6 +1,8 @@
 {
   "name": "bttb-ai-web",
   "version": "0.1.0",
+  "description": "Web frontend for the bttb.ai / RALLYSITE.ai conversational AI agent platform",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "node scripts/copy-favicon.js && next dev --turbopack",

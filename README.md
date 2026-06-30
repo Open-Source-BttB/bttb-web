@@ -7,6 +7,9 @@ guided "workouts", and an admin console.
 This repository contains the **frontend only**. It talks to a separate backend
 API (configured via environment variables).
 
+> **Important:** By using this code, you agree to use it for **Christian
+> purposes**.
+
 ## Tech stack
 
 - [Next.js 15](https://nextjs.org) (App Router) + [React 19](https://react.dev)
@@ -104,6 +107,13 @@ docker build \
 
 docker run -p 3000:3000 bttb-ai-web
 ```
+
+## Further development
+
+If you want to build on this app, reach out for technical support and content
+guidance:
+
+- [Justin Manes on LinkedIn](https://www.linkedin.com/in/justinmanes/)
 
 ## Contributing
 
