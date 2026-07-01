@@ -15,7 +15,8 @@ interface PublicChatWithPanelsProps {
 }
 
 export default function PublicChatWithPanels({ agent }: PublicChatWithPanelsProps) {
-	const [panelState, setPanelState, isPanelStateResolved] = useAgentRightPanelOpen()
+	const [panelState, setPanelState, isPanelStateResolved] =
+		useAgentRightPanelOpen({ openOnDesktopByDefault: false })
 	const [currentAgent, setCurrentAgent] = useState(agent)
 	const isPanelsOpen = panelState !== null
 
@@ -37,7 +38,7 @@ export default function PublicChatWithPanels({ agent }: PublicChatWithPanelsProp
 		<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
 			<SplitRightPanelLayout
 				isOpen={isPanelsOpen}
-				deferOpenState={!isPanelStateResolved}
+				deferOpenState={false}
 				left={
 					<div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
 						<PublicChatHeader
