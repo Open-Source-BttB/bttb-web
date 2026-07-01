@@ -48,3 +48,4 @@ next-env.d.ts
 /src/app/favicon.ico
 /src/app/images
 /project.md
+/db.sql

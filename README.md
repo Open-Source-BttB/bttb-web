@@ -90,9 +90,6 @@ src/
   data/           Static/seed data
 ```
 
-See [`project.md`](project.md) for a deeper overview of the app architecture
-and page flows, and [`db.sql`](db.sql) for a sketch of the backend data model.
-
 ## Docker
 
 A multi-stage [`Dockerfile`](Dockerfile) is included. Build arguments mirror the
