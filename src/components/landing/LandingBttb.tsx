@@ -21,7 +21,6 @@ export function LandingBttb() {
           <div className="mt-10 flex w-full items-center justify-center">
             <CallToAction variant="hero" />
           </div>
-          <TryAgentCta />
         </div>
         <svg
           viewBox="0 0 1024 1024"
@@ -78,6 +77,9 @@ export function LandingBttb() {
           priority={false}
         />
       </section>
+
+      <TryAgentCta />
+
       <Footer />
     </div>
   )
