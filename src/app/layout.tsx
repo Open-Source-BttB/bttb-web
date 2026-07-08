@@ -36,7 +36,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
-        {config.analytics && (
+        {config.features.analytics && config.analytics && (
           <GoogleAnalytics measurementId={config.analytics.measurementId} />
         )}
         {config.features.analytics && site.metaPixel?.enabled && site.metaPixel.pixelId && (
