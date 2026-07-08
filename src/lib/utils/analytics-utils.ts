@@ -2,15 +2,10 @@ import { config } from '@/config/environment'
 import { site } from '@/config/sites'
 
 /**
- * Analytics utility functions for Google Analytics tracking
+ * Analytics utility functions for Google Analytics tracking.
+ * The `window.gtag`/`window.dataLayer` globals are declared in
+ * `src/types/analytics.d.ts`.
  */
-
-declare global {
-  interface Window {
-    gtag: (...args: any[]) => void
-    dataLayer: any[]
-  }
-}
 
 /**
  * Track a custom event

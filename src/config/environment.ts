@@ -45,7 +45,7 @@ const configurations: Record<Environment, EnvironmentConfig> = {
       retries: 3,
     },
     features: {
-      analytics: false,
+      analytics: true,
       debug: true,
     },
   },

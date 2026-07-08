@@ -1,78 +1,38 @@
-'use client'
-
-import { config } from '@/config/environment'
-import { usePathname, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect } from 'react'
+import Script from 'next/script'
+import GoogleAnalyticsTracker from './GoogleAnalyticsTracker'
 
 interface GoogleAnalyticsProps {
   measurementId: string
 }
 
-function GoogleAnalyticsInner({ measurementId }: GoogleAnalyticsProps) {
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
-
-  useEffect(() => {
-    // Only load Google Analytics if enabled in environment config
-    if (!config.features.analytics) {
-      return
-    }
-
-    // Load Google Analytics script
-    const script = document.createElement('script')
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`
-    script.async = true
-    document.head.appendChild(script)
-
-    // Initialize Google Analytics
-    window.gtag = function () {
-      // eslint-disable-next-line prefer-rest-params
-      window.dataLayer?.push(arguments)
-    }
-
-    window.gtag('js', new Date())
-    window.gtag('config', measurementId, {
-      page_path: pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : ''),
-    })
-
-    return () => {
-      // Cleanup script on unmount
-      const existingScript = document.querySelector(`script[src*="${measurementId}"]`)
-      if (existingScript) {
-        document.head.removeChild(existingScript)
-      }
-    }
-  }, [measurementId, pathname, searchParams])
-
-  // Track page views when pathname changes
-  useEffect(() => {
-    if (!config.features.analytics || !window.gtag) {
-      return
-    }
-
-    window.gtag('config', measurementId, {
-      page_path: pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : ''),
-    })
-  }, [pathname, searchParams, measurementId])
-
-  // Don't render anything
-  return null
-}
-
-function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
+/**
+ * Loads Google Analytics (gtag.js) using the `afterInteractive` strategy
+ * (Next.js recommended for analytics). SPA route-change tracking is handled
+ * by GoogleAnalyticsTracker.
+ *
+ * Kept as a Server Component so the inline init snippet is not shipped in
+ * the client bundle.
+ */
+export default function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
   return (
-    <Suspense fallback={null}>
-      <GoogleAnalyticsInner measurementId={measurementId} />
-    </Suspense>
+    <>
+      <Script
+        src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
+        strategy="afterInteractive"
+      />
+      <Script
+        id="google-analytics-init"
+        strategy="afterInteractive"
+        dangerouslySetInnerHTML={{
+          __html: `
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${measurementId}', { page_path: window.location.pathname + window.location.search });
+          `,
+        }}
+      />
+      <GoogleAnalyticsTracker measurementId={measurementId} />
+    </>
   )
 }
-
-// Declare gtag function globally
-declare global {
-  interface Window {
-    gtag: (...args: any[]) => void
-    dataLayer: any[]
-  }
-}
-
-export default GoogleAnalytics

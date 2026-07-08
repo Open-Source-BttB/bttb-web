@@ -1,4 +1,4 @@
-import { GoogleAnalytics } from '@/components/analytics'
+import { GoogleAnalytics, MetaPixel } from '@/components/analytics'
 import { EmailLinkBanner } from '@/components/email-link-banner'
 import { Header } from '@/components/Header'
 import { config } from '@/config/environment'
@@ -36,9 +36,14 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+        {config.analytics && (
+          <GoogleAnalytics measurementId={config.analytics.measurementId} />
+        )}
+        {config.features.analytics && site.metaPixel?.enabled && site.metaPixel.pixelId && (
+          <MetaPixel pixelId={site.metaPixel.pixelId} />
+        )}
         <div className="isolate">
           <Providers>
-            {config.analytics && <GoogleAnalytics measurementId={config.analytics.measurementId} />}
             <Header />
             <EmailLinkBanner />
             {children}

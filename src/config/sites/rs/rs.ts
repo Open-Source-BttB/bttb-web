@@ -38,6 +38,9 @@ export const rallysite: SiteConfig = {
     development: 'http://localhost:8001',
     analyticsMeasurementId: '',
   },
+  metaPixel: {
+    enabled: false,
+  },
   auth: {
     authenticatedTitle: 'Welcome back!',
     authenticatedDescription: "You're already signed in. Continue to your personalized AI experience.",

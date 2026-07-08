@@ -6,12 +6,24 @@ This document explains how Google Analytics is integrated into the bttb.ai appli
 
 Google Analytics is configured in `src/config/environment.ts` and is enabled for staging and production environments only.
 
+### Meta Pixel
+
+Meta Pixel is configured per site via `src/config/sites/*` and mounted from the root layout. Like Google Analytics, it only loads in the production environment (`config.features.analytics`), so dev/staging traffic is never sent to Meta. Each site's `metaPixel.pixelId` falls back to a hardcoded default and can be overridden with a single generic env var (no site suffix needed, since `NEXT_PUBLIC_SITE` already determines which site config is active per deployment):
+
+- `NEXT_PUBLIC_SITE=bttb` enables Meta Pixel support for the BTTB site, defaulting to pixel ID `1917950226276747`.
+- `NEXT_PUBLIC_META_PIXEL_ID=<id>` overrides the pixel ID for whichever site is active.
+- `NEXT_PUBLIC_SITE=rallysite` does not load a Meta Pixel by default.
+- `NEXT_PUBLIC_SITE=local` does not load a Meta Pixel.
+
+Both integrations require `NEXT_PUBLIC_ENV=production` to actually load.
+
 ### Environment Variables
 
 Add the following environment variable to your `.env.local` (staging/production):
 
 ```bash
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-JBHV90YTBK
+NEXT_PUBLIC_META_PIXEL_ID=1917950226276747
 ```
 
 ### Environment Configuration

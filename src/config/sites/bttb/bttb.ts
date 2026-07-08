@@ -53,6 +53,10 @@ export const bttb: SiteConfig = {
     development: 'http://localhost:8001',
     analyticsMeasurementId: 'G-JBHV90YTBK',
   },
+  metaPixel: {
+    enabled: true,
+    pixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID || '1917950226276747',
+  },
   auth: {
     authenticatedTitle: 'Ready for Your Daily Workout?',
     authenticatedDescription: "Continue your spiritual journey with today's guided session.",

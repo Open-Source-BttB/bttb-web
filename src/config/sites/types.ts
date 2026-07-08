@@ -112,6 +112,11 @@ export interface PublicAgentConfig {
   }
 }
 
+export interface MetaPixelConfig {
+  enabled: boolean
+  pixelId?: string
+}
+
 export interface SiteConfig {
   siteId: SiteId
   name: string
@@ -170,4 +175,6 @@ export interface SiteConfig {
   headerMenu: HeaderMenuConfig
   /** Public agent available to anonymous visitors via /try */
   publicAgent?: PublicAgentConfig
+  /** Optional Meta Pixel settings for this site */
+  metaPixel?: MetaPixelConfig
 }
