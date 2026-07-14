@@ -8,6 +8,7 @@ import { ArrowLeftIcon } from '@heroicons/react/24/outline'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { DuplicateEmailDialog } from './duplicate-email-dialog'
 import { EmailEditor } from './email-editor'
 import { EmailList } from './email-list'
 
@@ -64,6 +65,7 @@ export function EmailsManagementClient() {
   const [draft, setDraft] = useState<EmailItemPayload>(createEmptyPayload)
   const [saving, setSaving] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
+  const [duplicateSource, setDuplicateSource] = useState<EmailItem | null>(null)
   const [hydratingId, setHydratingId] = useState<string | null>(null)
 
   const [previewHtml, setPreviewHtml] = useState<string | null>(null)
@@ -233,6 +235,13 @@ export function EmailsManagementClient() {
     }
   }
 
+  function handleDuplicateSuccess(created: EmailItem) {
+    setItems((prev) => [created, ...prev.filter((item) => item.id !== created.id)])
+    setSelectedId(created.id)
+    setDraft(itemToPayload(created))
+    router.push(`/admin/emails/${created.id}`)
+  }
+
   async function handleSendTest() {
     if (!selectedId) return
     setSaving(true)
@@ -373,6 +382,7 @@ export function EmailsManagementClient() {
               onScheduleChange={handleScheduleChange}
               onSave={() => void handleSave()}
               onDelete={selectedId ? () => setDeleteTarget(selectedId) : undefined}
+              onDuplicate={selectedItem ? () => setDuplicateSource(selectedItem) : undefined}
               onSendTest={selectedId ? () => void handleSendTest() : undefined}
               onSendNow={selectedId ? () => void handleSendNow() : undefined}
               onRequestPreview={() => void handleRequestPreview()}
@@ -403,6 +413,12 @@ export function EmailsManagementClient() {
         description="This email item will be permanently deleted. This action cannot be undone."
         confirmText="Delete"
         variant="destructive"
+      />
+
+      <DuplicateEmailDialog
+        source={duplicateSource}
+        onClose={() => setDuplicateSource(null)}
+        onSuccess={handleDuplicateSuccess}
       />
     </div>
   )

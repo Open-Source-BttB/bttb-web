@@ -36,6 +36,7 @@ interface EmailEditorProps {
   onScheduleChange: (schedule: EmailSchedule) => void
   onSave: () => void
   onDelete?: () => void
+  onDuplicate?: () => void
   onSendTest?: () => void
   onSendNow?: () => void
   onRequestPreview: () => void
@@ -54,6 +55,7 @@ export function EmailEditor({
   onScheduleChange,
   onSave,
   onDelete,
+  onDuplicate,
   onSendTest,
   onSendNow,
   onRequestPreview,
@@ -341,8 +343,17 @@ export function EmailEditor({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {!isPreview && onDelete && (
-              <Button plain onClick={onDelete} className="text-red-600 dark:text-red-400">
+              <Button
+                plain
+                onClick={onDelete}
+                className="!text-red-600 hover:!text-red-700 data-hover:!text-red-700 dark:!text-red-400 dark:hover:!text-red-300 dark:data-hover:!text-red-300"
+              >
                 Delete
+              </Button>
+            )}
+            {!isPreview && onDuplicate && (
+              <Button plain onClick={onDuplicate}>
+                Duplicate
               </Button>
             )}
           </div>

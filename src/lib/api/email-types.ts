@@ -124,6 +124,10 @@ export interface EmailItemPayload {
   isDailyEmail: boolean
 }
 
+export interface DuplicateEmailPayload {
+  name: string
+}
+
 export interface PredefinedBlockTemplate {
   templateKey: string
   label: string
