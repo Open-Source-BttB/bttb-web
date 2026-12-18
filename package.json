@@ -9,7 +9,8 @@
     "build": "node scripts/copy-favicon.js && next build --turbopack",
     "start": "next start",
     "lint": "next lint",
-    "test": "jest"
+    "test": "jest",
+    "test:live": "jest --config jest.live.config.js --runInBand"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.6",
